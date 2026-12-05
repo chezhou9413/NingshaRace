@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef Name="NingshaRoad_State" Abstract="True">
+    <isBad>false</isBad><everCurableByItem>false</everCurableByItem>
+    <makesAlert>false</makesAlert><tendable>false</tendable>
+    <keepOnBodyPartRestoration>true</keepOnBodyPartRestoration>
+    <defaultLabelColor>(0.83, 0.68, 0.43)</defaultLabelColor>
+  </HediffDef>
+
+  <HediffDef ParentName="NingshaRoad_State">
+    <defName>NingshaRoad_DiverSoul</defName>
+    <label>灵魂态</label>
+    <description>这具独立的身体正游历历史。它无需饮食、休息、娱乐或社交，可以承受极端温度，并额外携带五千公斤。</description>
+    <hediffClass>NingshaRaceLib.Rogue.Hediff_RoadSoul</hediffClass>
+    <blocksSocialInteraction>true</blocksSocialInteraction>
+    <stages><li>
+      <blocksMentalBreaks>true</blocksMentalBreaks>
+      <overrideMoodBase>1</overrideMoodBase>
+      <disablesNeeds>
+        <li>Mood</li><li>Food</li><li>Rest</li><li>Joy</li>
+        <li MayRequire="Dubwise.DubsBadHygiene">Hygiene</li>
+        <li MayRequire="Dubwise.DubsBadHygiene">Bladder</li>
+        <li MayRequire="Dubwise.DubsBadHygiene">DBHThirst</li>
+      </disablesNeeds>
+      <statOffsets>
+        <ComfyTemperatureMin>-100</ComfyTemperatureMin><ComfyTemperatureMax>100</ComfyTemperatureMax>
+        <CarryingCapacity>5000</CarryingCapacity>
+      </statOffsets>
+    </li></stages>
+  </HediffDef>
+
+  <HediffDef ParentName="NingshaRoad_State">
+    <defName>NingshaRoad_OriginalDiving</defName>
+    <label>潜入态</label>
+    <description>灵魂已离开现实。身体静置于深潜祭坛，需求、心情与工作全部暂停，直到灵魂归来。</description>
+    <blocksSocialInteraction>true</blocksSocialInteraction>
+  </HediffDef>
+
+  <HediffDef ParentName="NingshaRoad_State">
+    <defName>NingshaRoad_ReviveProtection</defName>
+    <label>重塑庇护</label>
+    <description>灵魂刚刚重塑，短暂免疫伤害。</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <comps><li Class="HediffCompProperties_Disappears"><disappearsAfterTicks>180</disappearsAfterTicks></li></comps>
+    <stages><li><statFactors><IncomingDamageFactor>0</IncomingDamageFactor></statFactors></li></stages>
+  </HediffDef>
+
+  <HediffDef ParentName="NingshaRoad_State">
+    <defName>NingshaRoad_EchoGuard</defName>
+    <label>守泉人的架势</label>
+    <description>守泉人举盾迎敌，钝击护甲提高，移速降低。</description>
+    <stages><li><statOffsets><ArmorRating_Blunt>0.45</ArmorRating_Blunt><MoveSpeed>-0.7</MoveSpeed></statOffsets></li></stages>
+  </HediffDef>
+
+  <HediffDef ParentName="NingshaRoad_State">
+    <defName>NingshaRoad_EchoScout</defName>
+    <label>轻砂之躯</label>
+    <description>沙哨的身躯更轻，也更容易被击伤。</description>
+    <stages><li><statFactors><IncomingDamageFactor>1.25</IncomingDamageFactor></statFactors></li></stages>
+  </HediffDef>
+</Defs>

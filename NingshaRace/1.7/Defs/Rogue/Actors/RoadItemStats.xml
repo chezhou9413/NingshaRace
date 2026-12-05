@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <StatDef>
+    <defName>NingshaRoad_CanEnter</defName>
+    <label>可入虚</label>
+    <description>可入虚为真的物品可以随潜入者进入历史。</description>
+    <category>BasicsNonPawn</category>
+    <workerClass>NingshaRaceLib.Rogue.RoadItemStatWorker</workerClass>
+    <defaultBaseValue>0</defaultBaseValue>
+    <displayPriorityInCategory>415</displayPriorityInCategory>
+    <showIfUndefined>true</showIfUndefined>
+  </StatDef>
+
+  <StatDef>
+    <defName>NingshaRoad_CanExport</defName>
+    <label>虚实相渐</label>
+    <description>虚实相渐为真的物品可以在结算时带回现实。</description>
+    <category>BasicsNonPawn</category>
+    <workerClass>NingshaRaceLib.Rogue.RoadItemStatWorker</workerClass>
+    <defaultBaseValue>0</defaultBaseValue>
+    <displayPriorityInCategory>414</displayPriorityInCategory>
+    <showIfUndefined>true</showIfUndefined>
+  </StatDef>
+
+  <StatDef>
+    <defName>NingshaRoad_ExportValue</defName>
+    <label>带出价值点</label>
+    <description>在本局获得的物品，每件需要占用的带出点数。进入历史前就携带的实物免费。</description>
+    <category>BasicsNonPawn</category>
+    <workerClass>NingshaRaceLib.Rogue.RoadItemStatWorker</workerClass>
+    <defaultBaseValue>1</defaultBaseValue>
+    <displayPriorityInCategory>413</displayPriorityInCategory>
+    <showIfUndefined>true</showIfUndefined>
+  </StatDef>
+</Defs>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <SoundDef>
+    <defName>NingshaRoad_UITurn</defName>
+    <maxSimultaneous>1</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>true</onCamera>
+        <grains><li Class="AudioGrain_Clip"><clipPath>UI/Rogue/Turn</clipPath></li></grains>
+        <volumeRange>18~22</volumeRange>
+        <pitchRange>0.98~1.02</pitchRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>NingshaRoad_UIImpact</defName>
+    <maxSimultaneous>2</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>true</onCamera>
+        <grains><li Class="AudioGrain_Clip"><clipPath>UI/Rogue/Impact</clipPath></li></grains>
+        <volumeRange>30~34</volumeRange>
+        <pitchRange>0.97~1.04</pitchRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>NingshaRoad_UIClaim</defName>
+    <maxSimultaneous>1</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>true</onCamera>
+        <grains><li Class="AudioGrain_Clip"><clipPath>UI/Rogue/Claim</clipPath></li></grains>
+        <volumeRange>31~35</volumeRange>
+        <pitchRange>0.99~1.01</pitchRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+  <SoundDef>
+    <defName>NingshaRoad_UIRevive</defName>
+    <maxSimultaneous>1</maxSimultaneous>
+    <subSounds>
+      <li>
+        <onCamera>true</onCamera>
+        <grains><li Class="AudioGrain_Clip"><clipPath>UI/Rogue/Revive</clipPath></li></grains>
+        <volumeRange>36~40</volumeRange>
+        <pitchRange>1~1</pitchRange>
+      </li>
+    </subSounds>
+  </SoundDef>
+</Defs>

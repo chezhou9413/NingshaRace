@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <NingshaRaceLib.Rogue.RoadDropPoolDef>
+    <defName>NingshaRoad_OrdinaryDrops</defName>
+    <label>普通战斗掉落</label>
+    <entries>
+      <li><tier>1</tier><items><li>NingshaRoad_Ash</li></items><amount>3~6</amount></li>
+      <li><tier>1</tier><items><li>NingshaRoad_Soul</li></items><chance>0.10</chance><onceTag>NingshaRoad_SoulAwarded</onceTag></li>
+      <li><tier>1</tier><items><li>NingshaRoad_Reason</li></items><chance>0.08</chance></li>
+      <li><tier>2</tier><items><li>NingshaRoad_Ash</li></items><amount>5~9</amount></li>
+      <li><tier>2</tier><items><li>NingshaRoad_Soul</li></items><chance>0.15</chance><overflowAshPerSoul>10</overflowAshPerSoul><onceTag>NingshaRoad_SoulAwarded</onceTag></li>
+      <li><tier>2</tier><items><li>NingshaRoad_Reason</li></items><chance>0.12</chance></li>
+      <li><tier>2</tier><items><li>NingshaRoad_SandTablet</li></items><chance>0.03</chance></li>
+      <li><tier>3</tier><items><li>NingshaRoad_Ash</li></items><amount>8~14</amount></li>
+      <li><tier>3</tier><items><li>NingshaRoad_Reason</li></items><chance>0.15</chance></li>
+      <li><tier>3</tier><items><li>NingshaRoad_SandTablet</li><li>NingshaRoad_BladeTablet</li></items><chance>0.06</chance></li>
+    </entries>
+  </NingshaRaceLib.Rogue.RoadDropPoolDef>
+  <NingshaRaceLib.Rogue.RoadDropPoolDef>
+    <defName>NingshaRoad_EliteDrops</defName>
+    <label>精英战斗掉落</label>
+    <entries>
+      <li><items><li>NingshaRoad_Ash</li></items><amount>8~14</amount></li>
+      <li><items><li>NingshaRoad_Soul</li></items><chance>0.20</chance><amount>1~2</amount><onceTag>NingshaRoad_SoulAwarded</onceTag></li>
+      <li><items><li>NingshaRoad_Reason</li></items><chance>0.15</chance></li>
+      <li><items><li>NingshaRoad_SandTablet</li><li>NingshaRoad_BladeTablet</li></items><chance>0.06</chance></li>
+      <li><items><li>NingshaRoad_RecruitScroll</li></items><chance>0.02</chance></li>
+    </entries>
+  </NingshaRaceLib.Rogue.RoadDropPoolDef>
+  <NingshaRaceLib.Rogue.RoadDropPoolDef>
+    <defName>NingshaRoad_BossDrops</defName>
+    <label>守关首领固定掉落</label>
+    <entries>
+      <li><items><li>NingshaRoad_Soul</li></items><amount>2</amount></li>
+      <li><items><li>NingshaRoad_Reason</li></items><amount>2</amount></li>
+      <li><items><li>NingshaRoad_Ash</li></items><amount>20~30</amount></li>
+    </entries>
+  </NingshaRaceLib.Rogue.RoadDropPoolDef>
+  <NingshaRaceLib.Rogue.RoadDropPoolDef>
+    <defName>NingshaRoad_SummonDrops</defName>
+    <label>召唤物 · 无掉落</label>
+  </NingshaRaceLib.Rogue.RoadDropPoolDef>
+</Defs>

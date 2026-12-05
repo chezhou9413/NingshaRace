@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MapGeneratorDef>
+    <defName>NingshaRoad_Battlefield</defName>
+    <label>往昔之路战场</label>
+    <genSteps><li>CL_MapTemplateEditingGround</li></genSteps>
+    <customMapComponents><li>ChezhouLib.CustomMission.Levels.ClLevelMountHost</li></customMapComponents>
+    <pocketMapProperties>
+      <biome>CL_MapTemplateEditingBiome</biome>
+      <temperature>21</temperature>
+      <destroyOnParentMapAbandoned>false</destroyOnParentMapAbandoned>
+      <canBeCleaned>true</canBeCleaned>
+    </pocketMapProperties>
+    <ignoreAreaRevealedLetter>true</ignoreAreaRevealedLetter>
+    <validScenarioMap>false</validScenarioMap>
+    <defaultUnderGridTerrain>Soil</defaultUnderGridTerrain>
+  </MapGeneratorDef>
+  <ChezhouLib.CustomMission.MapTemplates.ClMapTemplateDef>
+    <defName>NingshaRoad_TrainingOutpostMap</defName>
+    <label>教学区 · 失守关隘</label>
+    <variantProjectPath>1.7/Data/CustomMission/Rogue/TrainingOutpost/TrainingOutpost.clvariants.xml</variantProjectPath>
+    <tags><li>NingshaRoad_Training</li></tags>
+  </ChezhouLib.CustomMission.MapTemplates.ClMapTemplateDef>
+  <ChezhouLib.CustomMission.MapTemplates.ClMapTemplateDef>
+    <defName>NingshaRoad_TrainingGateMap</defName>
+    <label>教学区 · 归途之门</label>
+    <variantProjectPath>1.7/Data/CustomMission/Rogue/TrainingGate/TrainingGate.clvariants.xml</variantProjectPath>
+    <tags><li>NingshaRoad_Training</li></tags>
+  </ChezhouLib.CustomMission.MapTemplates.ClMapTemplateDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_TrainingBattle</defName>
+    <label>失守关隘</label>
+    <description>沿石道进入关隘，清除镇尼守卫后，前往东侧出口。</description>
+    <kind>battle</kind>
+    <row>0</row><lane>0</lane>
+    <difficulty>教学 · 常规作战</difficulty>
+    <rewardPreview>敌人掉落未熄之灰。过关后从关卡奖励中选择一项。</rewardPreview>
+    <guaranteedRewards><NingshaRoad_RecruitScroll>1</NingshaRoad_RecruitScroll><NingshaRoad_Reason>2</NingshaRoad_Reason></guaranteedRewards>
+    <recruitAfter>true</recruitAfter>
+    <iconPath>UI/Rogue/Battle</iconPath>
+    <rewardPools><li>NingshaRoad_RewardA</li><li>NingshaRoad_RewardB</li><li>NingshaRoad_RewardC</li></rewardPools>
+    <next><li>NingshaRoad_TrainingSpring</li><li>NingshaRoad_TrainingFinal</li></next>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadLevelExtension"><template>NingshaRoad_TrainingOutpostMap</template></li></modExtensions>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_TrainingSpring</defName>
+    <label>回响之泉</label>
+    <description>石壁的裂隙间涌出一泓泉水。整顿队伍，或在这里结束本次潜入。</description>
+    <kind>spring</kind>
+    <row>1</row><lane>0</lane>
+    <difficulty>休整地点</difficulty>
+    <rewardPreview>泉水提供一次休整或主动撤离的机会。</rewardPreview>
+    <iconPath>UI/Rogue/Spring</iconPath>
+    <next><li>NingshaRoad_TrainingFinal</li></next>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_TrainingFinal</defName>
+    <label>归途之门</label>
+    <description>归门的两道石梁下驻守着持斧的镇尼与随从。击败全部守卫，再从北侧出口归来。</description>
+    <kind>final</kind>
+    <row>2</row><lane>1</lane>
+    <difficulty>教学 · 关底作战</difficulty>
+    <rewardPreview>击败守门者可得可塑之魂、蛇之理性和未熄之灰。通过出口完成教学区。</rewardPreview>
+    <iconPath>UI/Rogue/Final</iconPath>
+    <rewardPools><li>NingshaRoad_RewardA</li><li>NingshaRoad_RewardB</li><li>NingshaRoad_RewardC</li></rewardPools>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadLevelExtension"><template>NingshaRoad_TrainingGateMap</template></li></modExtensions>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+</Defs>

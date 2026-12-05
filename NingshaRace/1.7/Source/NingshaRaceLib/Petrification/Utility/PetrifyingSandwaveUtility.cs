@@ -221,16 +221,7 @@ namespace NingshaRaceLib.Petrification.Utility
             float lifetime)
         {
             string effectKey = modId + "_" + effectName;
-#if RW_1_7
             NingshaParticleUtility.Spawn(effectKey, map, position, rotation, scale, lifetime);
-#else
-            DirectPrefabEffectUtility.Spawn(
-                effectKey,
-                position,
-                rotation,
-                Vector3.one * scale,
-                lifetime);
-#endif
         }
 
         //函数职责：把地图平面上的任意方向归一化，并为同格输入提供稳定默认方向。

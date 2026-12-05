@@ -19,9 +19,11 @@ namespace NingshaRaceLib.DesertPit.AntColony.Components
         {
             forageCandidates.Clear();
             if (colonies.Count == 0) return;
+            var storage = new HashSet<IntVec3>();
+            foreach (var colony in colonies) storage.UnionWith(colony.StorageCells);
             MapComponent_AntHabitats habitats = map.GetComponent<MapComponent_AntHabitats>();
             foreach (Thing thing in map.listerThings.AllThings)
-                if (thing.Spawned && IsForageThing(thing) && !IsColonyStorageCell(thing.Position)
+                if (thing.Spawned && IsForageThing(thing) && !storage.Contains(thing.Position)
                     && !habitats.IsRepelled(thing.Position)) forageCandidates.Add(thing);
         }
 
@@ -38,9 +40,6 @@ namespace NingshaRaceLib.DesertPit.AntColony.Components
         private Thing GetStorageOccupant(IntVec3 cell) => cell.GetThingList(map)
             .FirstOrDefault(thing => thing is Corpse || thing.def.category == ThingCategory.Item);
 
-        //同一物资只允许一份搬运任务，覆盖不同巢群间的竞争。
-        private bool HaulReserved(Thing thing) => colonies.Any(state => state.Tasks.Any(task => task.Kind == AntTaskKind.Haul && task.Target == thing));
-
         //优先蜜露收集，普通物资按八十、一百六十、二百四十格分层。
         private void PlanHauling(AntColonyState state)
         {
@@ -50,28 +49,34 @@ namespace NingshaRaceLib.DesertPit.AntColony.Components
                     || !CanHaulTo(state, task.Target, task.Destination, task.Cell)));
             int budget = Math.Max(1, state.Population.WorkerTarget) - state.Tasks.Count(task => task.Kind == AntTaskKind.Haul);
             if (budget <= 0) return;
-            List<Thing> candidates = new List<Thing>();
-            foreach (Building_AntHoneyTower tower in state.Buildings.OfType<Building_AntHoneyTower>()) candidates.AddRange(tower.Contents);
-            candidates.AddRange(forageCandidates);
-            bool needsStone = state.Tasks.Any(task => task.Kind == AntTaskKind.Build && task.Worker == null)
+            var reserved = new HashSet<Thing>();
+            foreach (var colony in colonies)
+                foreach (var task in colony.Tasks)
+                    if (task.Kind == AntTaskKind.Haul && task.Target != null) reserved.Add(task.Target);
+
+            var candidates = state.Buildings.OfType<Building_AntHoneyTower>().SelectMany(tower => tower.Contents)
+                .Concat(forageCandidates).Select(thing => (Thing: thing, Priority: foodOnly ? 5 : HaulPriority(state, thing)));
+            if (!foodOnly) candidates = candidates.OrderBy(candidate => candidate.Priority);
+            bool needsStone = !foodOnly && state.Tasks.Any(task => task.Kind == AntTaskKind.Build && task.Worker == null)
                 && StoredStone(state).Sum(thing => thing.stackCount) < 8;
-            foreach (Thing thing in candidates.OrderBy(thing => HaulPriority(state, thing, foodOnly)))
+            foreach (var (thing, priority) in candidates)
             {
                 if (budget <= 0) break;
-                if (thing.Destroyed || HaulReserved(thing) || !thing.Spawned && !(thing.ParentHolder is Building_AntHoneyTower)) continue;
+                if (thing.Destroyed || reserved.Contains(thing) || !thing.Spawned && !(thing.ParentHolder is Building_AntHoneyTower)) continue;
                 if (thing.Spawned && IsColonyStorageCell(thing.Position)) continue;
                 bool food = IsStoredFood(thing);
                 if (foodOnly && !food || !food && IsStoneChunk(thing) && !needsStone) continue;
                 if (!foodOnly && thing.PositionHeld.DistanceTo(state.NestPosition) > 240f) continue;
                 if (state.WorkerDanger.Contains(state, Settings, thing.PositionHeld, Find.TickManager.TicksGame)) continue;
-                if (TryPlanHaul(state, thing, false, HaulPriority(state, thing, foodOnly))) budget--;
+                if (!TryPlanHaul(state, thing, false, priority)) continue;
+                reserved.Add(thing);
+                budget--;
             }
         }
 
         //距离以蚁巢为中心，缺粮时食物不受距离上限限制。
-        private int HaulPriority(AntColonyState state, Thing thing, bool foodOnly)
+        private int HaulPriority(AntColonyState state, Thing thing)
         {
-            if (foodOnly) return 5;
             if (thing.ParentHolder is Building_AntHoneyTower) return 8;
             int band = Math.Min(2, (int)(Math.Max(0f, thing.PositionHeld.DistanceTo(state.NestPosition) - 0.001f) / 80f));
             if (IsStoneChunk(thing)) return 65;

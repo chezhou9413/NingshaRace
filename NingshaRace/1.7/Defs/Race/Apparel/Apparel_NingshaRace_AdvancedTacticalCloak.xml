@@ -5,6 +5,9 @@
   <!-- Def 职责：承载后层斗篷、主斗篷和围巾贴图，并作为可覆盖作战内衬的外层服装。 -->
   <ThingDef ParentName="NingshaRaceOutfitBase">
     <defName>NingshaRace_Apparel_AdvancedTacticalCloak</defName>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>1</exportValue></li>
+    </modExtensions>
     <label>凝砂族高阶战术斗篷</label>
     <description>由幸存的第二王朝匠人们为后侵蚀时代凝砂族精锐法里斯设计的高阶战术斗篷，由后层披布、主斗篷与围巾构成。\n 尽管法里斯们一开始依然对自己的蛇鳞重甲念念不忘，但很快她们就发现，面对异象与侵蚀，这些斗篷明显更加实用。</description>
     <generateAllowChance>0</generateAllowChance>

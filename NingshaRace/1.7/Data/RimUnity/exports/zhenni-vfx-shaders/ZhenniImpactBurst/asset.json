@@ -1,0 +1,183 @@
+{
+  "formatVersion": 1,
+  "key": "RimUnity_Custom_ZhenniImpactBurst_6c1bcad0a8b636439616a0f7c893ba788bccd1f81ec6b5279c38ea0f3359b176",
+  "sourceName": "NingshaRace/Zhenni/VFX/ImpactBurst",
+  "profile": "world",
+  "colorSpace": "Linear",
+  "vertexFile": "exports/zhenni-vfx-shaders/ZhenniImpactBurst/shader.vert.glsl",
+  "fragmentFile": "exports/zhenni-vfx-shaders/ZhenniImpactBurst/shader.frag.glsl",
+  "descriptorFile": "exports/zhenni-vfx-shaders/ZhenniImpactBurst/shader.json",
+  "defaults": [
+    {
+      "name": "_Color",
+      "property": false,
+      "value": {
+        "kind": "vector",
+        "number": 0.0,
+        "vector": [
+          0.58,
+          0.12,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "_SecondaryColor",
+      "property": false,
+      "value": {
+        "kind": "vector",
+        "number": 0.0,
+        "vector": [
+          0.38,
+          0.78,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "_NoiseAtlasTex_ST",
+      "property": false,
+      "value": {
+        "kind": "vector",
+        "number": 0.0,
+        "vector": [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "_NoiseAtlasTex",
+      "property": false,
+      "value": {
+        "kind": "textureDefault",
+        "text": "gray",
+        "number": 0.0
+      }
+    },
+    {
+      "name": "_SlashPatternTex_ST",
+      "property": false,
+      "value": {
+        "kind": "vector",
+        "number": 0.0,
+        "vector": [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "_SlashPatternTex",
+      "property": false,
+      "value": {
+        "kind": "textureDefault",
+        "text": "gray",
+        "number": 0.0
+      }
+    },
+    {
+      "name": "_PolarVfxTex_ST",
+      "property": false,
+      "value": {
+        "kind": "vector",
+        "number": 0.0,
+        "vector": [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "_PolarVfxTex",
+      "property": false,
+      "value": {
+        "kind": "textureDefault",
+        "text": "gray",
+        "number": 0.0
+      }
+    },
+    {
+      "name": "_EffectTime",
+      "property": false,
+      "value": {
+        "kind": "number",
+        "number": 0.0
+      }
+    },
+    {
+      "name": "_Progress",
+      "property": false,
+      "value": {
+        "kind": "number",
+        "number": 0.0
+      }
+    },
+    {
+      "name": "_Intensity",
+      "property": false,
+      "value": {
+        "kind": "number",
+        "number": 1.0
+      }
+    },
+    {
+      "name": "_Distortion",
+      "property": false,
+      "value": {
+        "kind": "number",
+        "number": 0.8
+      }
+    },
+    {
+      "name": "_Seed",
+      "property": false,
+      "value": {
+        "kind": "number",
+        "number": 0.0
+      }
+    },
+    {
+      "name": "_Mode",
+      "property": false,
+      "value": {
+        "kind": "number",
+        "number": 0.0
+      }
+    }
+  ],
+  "keywords": [],
+  "approximations": [
+    "程序按 Linear 计算后编码到宿主 UNorm 场景；透明叠加沿用宿主的 Gamma 混合，HDR 超出场景格式范围的部分仍会截断。"
+  ],
+  "blend": true,
+  "depthTest": true,
+  "depthWrite": false,
+  "colorWrite": true,
+  "stencil": false,
+  "srcColor": "One",
+  "dstColor": "OneMinusSrcAlpha",
+  "srcAlpha": "One",
+  "dstAlpha": "OneMinusSrcAlpha",
+  "colorOp": "Add",
+  "alphaOp": "Add",
+  "cull": "None",
+  "stencilCompare": "Always",
+  "stencilPass": "Keep",
+  "stencilFail": "Keep",
+  "stencilZFail": "Keep",
+  "stencilRef": 0,
+  "stencilReadMask": 255,
+  "stencilWriteMask": 255,
+  "renderQueue": 3000,
+  "depthBiasConstant": 0.0,
+  "depthBiasSlope": 0.0
+}

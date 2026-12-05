@@ -5,6 +5,9 @@
   <!-- Def 职责：提供可隔墙召唤单列巨型地刺并击退路径敌人的开发者测试武器。 -->
   <ThingDef ParentName="BaseWeapon">
     <defName>NingshaRace_GroundSpikeSummoner</defName>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>1</exportValue></li>
+    </modExtensions>
     <label>锐沙方块</label>
     <description>奇异工匠们将自身深层之力凝固为凝砂术式，再将固体术式重叠为岩核，一个锐沙方块就诞生了。持有者可以唤醒地下砂岩，使巨型尖刺破土而出，刺穿或掀飞沿途的敌人。\n 如今，这份技艺早已失传。</description>
     <techLevel>Medieval</techLevel>
@@ -38,6 +41,7 @@
     </weaponTags>
     <comps>
       <li Class="ChezhouLib.Comp.CompProperties_AbilityGiver_Direct">
+        <compClass>NingshaRaceLib.Rogue.CompRoadSkillWeapon</compClass>
         <abilityDef>
           <li>NingshaRace_Ability_SandstoneSpikeRing</li>
         </abilityDef>

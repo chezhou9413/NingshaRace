@@ -3,6 +3,7 @@ using Verse;
 using Verse.AI;
 
 using NingshaRaceLib.Altar.Components;
+using NingshaRaceLib.Core.Defs;
 
 namespace NingshaRaceLib.Altar.Jobs
 {
@@ -14,6 +15,11 @@ namespace NingshaRaceLib.Altar.Jobs
 
         //属性职责：规定搬运者接触生肉时采用最近接触寻路。
         public override PathEndMode PathEndMode => PathEndMode.ClosestTouch;
+
+        //没有已占用、允许供奉且尚未充满的祭坛时，跳过整张地图的原料搜索。
+        public override bool ShouldSkip(Pawn pawn, bool forced = false) =>
+            !pawn.Map.listerThings.ThingsOfDef(DefOfRefs.NingshaRace_Altar)
+                .Exists(altar => altar.TryGetComp<CompAltarOffering>()?.CanAcceptOffering == true);
 
         //函数职责：检查生肉是否可预留，并确认地图上存在可达且未充满的祭坛。
         public override bool HasJobOnThing(Pawn pawn, Thing thing, bool forced = false)

@@ -1,4 +1,5 @@
 using System.Linq;
+using NingshaRaceLib.Zhenni.VFX;
 using UnityEngine;
 using Verse;
 
@@ -91,7 +92,25 @@ namespace NingshaRaceLib.Combat.MeleeAnimation
                 || !targetStartedDowned && focusTarg.Pawn != null && focusTarg.Pawn.Downed)
             { owner.Playback.Stop = stop = 0; return; }
             releasingImpact = true; owner.ResolvingVerb = verb;
-            try { verb.WarmupComplete(); }
+            try
+            {
+                //接触瞬间在目标受击处生成商业级立体斩击冲击、冲击环、重斧地裂与碎晶喷射。
+                if (owner.Playback.Move != null && Pawn.Map != null)
+                {
+                    var move = owner.Playback.Move;
+                    Vector3 targetPos = focusTarg.Thing.DrawPos;
+                    Vector3 toTarget = targetPos - Pawn.DrawPos;
+                    toTarget.y = 0f;
+                    float strikeAngle = toTarget.sqrMagnitude > 0.0001f ? Mathf.Atan2(toTarget.x, toTarget.z) * Mathf.Rad2Deg : aimAngle;
+                    Vector3 hitPos = Vector3.Lerp(Pawn.DrawPos, targetPos, 0.78f);
+                    hitPos.y = targetPos.y + 0.05f;
+                    Pawn.Map.GetComponent<MapComponent_ZhenniVfx>()?.SpawnMeleeImpact(
+                        hitPos, strikeAngle, move.color,
+                        MeleeAnimationTrail.IsHeavyMove(move),
+                        MeleeAnimationTrail.IsThrustMove(move));
+                }
+                verb.WarmupComplete();
+            }
             finally
             {
                 releasingImpact = false; owner.ResolvingVerb = null;

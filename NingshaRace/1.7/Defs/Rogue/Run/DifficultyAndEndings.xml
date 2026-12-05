@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <NingshaRaceLib.Rogue.RoadDifficultyDef>
+    <defName>NingshaRoad_HistoryDifficulty</defName>
+    <label>历史颤音难度表</label>
+    <tiers>
+      <li><label>黄昏</label><minEcho>0</minEcho></li>
+      <li>
+        <label>午夜</label><minEcho>20</minEcho><enemyEffect>NingshaRoad_MidnightEnemy</enemyEffect>
+        <priceFactor>1.10</priceFactor><qualityBonus>1</qualityBonus><extraEnemies>1~3</extraEnemies><entryDistance>15</entryDistance>
+        <enemies>
+          <li><pawnKind>NingshaRace_Zhenni_Bladebearer_Kind</pawnKind><dropPool>NingshaRoad_OrdinaryDrops</dropPool><weight>1</weight></li>
+          <li><pawnKind>NingshaRace_Zhenni_Axebearer_Kind</pawnKind><dropPool>NingshaRoad_OrdinaryDrops</dropPool><weight>1</weight></li>
+        </enemies>
+      </li>
+      <li>
+        <label>永暗</label><minEcho>50</minEcho><enemyEffect>NingshaRoad_DarkEnemy</enemyEffect>
+        <qualityBonus>2</qualityBonus><priceFactor>1.10</priceFactor><hiddenChanceBonus>0.10</hiddenChanceBonus>
+        <extraEnemies>2~5</extraEnemies><entryDistance>15</entryDistance>
+        <enemies>
+          <li><pawnKind>NingshaRace_Zhenni_Bowbearer_Kind</pawnKind><dropPool>NingshaRoad_OrdinaryDrops</dropPool><weight>1</weight></li>
+          <li><pawnKind>NingshaRace_Zhenni_Axebearer_Kind</pawnKind><dropPool>NingshaRoad_EliteDrops</dropPool><weight>1</weight></li>
+        </enemies>
+      </li>
+    </tiers>
+  </NingshaRaceLib.Rogue.RoadDifficultyDef>
+
+  <NingshaRaceLib.Rogue.RoadEndingDef>
+    <defName>NingshaRoad_TrainingEnd</defName><label>教学通关</label><kind>Tutorial</kind>
+    <description>穿过归途之门，祭坛的火重新亮起。</description>
+  </NingshaRaceLib.Rogue.RoadEndingDef>
+  <NingshaRaceLib.Rogue.RoadEndingDef>
+    <defName>NingshaRoad_CourtEnd</defName><label>假结局 · 尘封的王庭</label><kind>False</kind><ripples>15</ripples>
+    <description>归门打开，旧王庭的回声留在门后。</description>
+  </NingshaRaceLib.Rogue.RoadEndingDef>
+  <NingshaRaceLib.Rogue.RoadEndingDef>
+    <defName>NingshaRoad_HiddenEnd</defName><label>真结局 · 末路荣光</label><kind>True</kind><ripples>20</ripples>
+    <description>密钥点亮最深处的石碑，王庭的最后一段历史得以重现。</description>
+    <rewards><NingshaRoad_Reason>2</NingshaRoad_Reason></rewards>
+  </NingshaRaceLib.Rogue.RoadEndingDef>
+</Defs>

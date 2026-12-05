@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RulePackDef>
+    <defName>NingshaRoad_EmberBookText</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>title->余烬集</li>
+        <li>desc->余烬间保存着地下墓穴的旧事。将散落的记载读通，便能循着书中的石阶进入往昔。</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+
+  <ThingDef ParentName="BookBase">
+    <defName>NingshaRoad_EmberBook</defName>
+    <label>余烬集</label>
+    <description>从地下墓穴中发掘的古籍。读通它可以完成研究「坠入历史」。书不会因阅读消失，可作为深潜祭坛的核心。</description>
+    <graphicData>
+      <texPath>Things/Rogue/EmberBook</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>0.8</drawSize>
+    </graphicData>
+    <uiIconPath>Things/Rogue/EmberBook</uiIconPath>
+    <thingSetMakerTags Inherit="False" />
+    <tradeability>None</tradeability>
+    <generateAllowChance>0</generateAllowChance>
+    <statBases><MarketValue>500</MarketValue></statBases>
+    <comps>
+      <li Class="CompProperties_Book">
+        <nameMaker>NingshaRoad_EmberBookText</nameMaker>
+        <descriptionMaker>NingshaRoad_EmberBookText</descriptionMaker>
+        <pickWeight>0</pickWeight>
+        <openGraphic><texPath>Things/Rogue/EmberBook</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.7</drawSize></openGraphic>
+        <verticalGraphic><texPath>Things/Rogue/EmberBook</texPath><graphicClass>Graphic_Single</graphicClass><drawSize>0.6</drawSize></verticalGraphic>
+        <doers><li Class="NingshaRaceLib.Rogue.RoadBookOutcomeProperties"><readTicks>2500</readTicks></li></doers>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ResearchTabDef>
+    <defName>NingshaRoad_HistoryTab</defName>
+    <label>往昔之路</label>
+    <generalTitle>重访往昔</generalTitle>
+    <generalDescription>解读从地下墓穴发掘的记载。</generalDescription>
+  </ResearchTabDef>
+  <ResearchProjectDef>
+    <defName>NingshaRoad_IntoHistory</defName>
+    <label>坠入历史</label>
+    <description>解读余烬集，建造一座通往地下旧日历史的深潜祭坛。</description>
+    <tab>NingshaRoad_HistoryTab</tab>
+    <techLevel>Medieval</techLevel>
+    <baseCost>1000</baseCost>
+    <researchViewX>1</researchViewX>
+    <researchViewY>1</researchViewY>
+    <!-- 深潜祭坛不是研究台，常规研究作业无法推进此项目；只通过读书直接完成。 -->
+    <requiredResearchBuilding>NingshaRoad_DiveAltar</requiredResearchBuilding>
+    <discoveredLetterTitle>坠入历史</discoveredLetterTitle>
+    <discoveredLetterText>殖民地已读通余烬集。现在可以用一本余烬集和三百块石材建造深潜祭坛。</discoveredLetterText>
+  </ResearchProjectDef>
+
+  <ThingDef ParentName="BuildingBase">
+    <defName>NingshaRoad_DiveAltar</defName>
+    <label>深潜祭坛</label>
+    <description>余烬集镶嵌在石碑中央。走上中央石床并操纵祭坛，让灵魂进入往昔之路。</description>
+    <thingClass>NingshaRaceLib.Rogue.Building_RoadAltar</thingClass>
+    <designationCategory>Misc</designationCategory>
+    <size>(3,3)</size>
+    <passability>Standable</passability>
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,0)</interactionCellOffset>
+    <fillPercent>0.2</fillPercent>
+    <altitudeLayer>Building</altitudeLayer>
+    <rotatable>true</rotatable>
+    <graphicData>
+      <texPath>Things/Rogue/DiveAltar</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3,3)</drawSize>
+    </graphicData>
+    <costList><NingshaRoad_EmberBook>1</NingshaRoad_EmberBook></costList>
+    <costStuffCount>300</costStuffCount>
+    <stuffCategories><li>Stony</li></stuffCategories>
+    <researchPrerequisites><li>NingshaRoad_IntoHistory</li></researchPrerequisites>
+    <statBases><MaxHitPoints>400</MaxHitPoints><WorkToBuild>7500</WorkToBuild><Flammability>0</Flammability></statBases>
+    <building>
+      <isEdifice>false</isEdifice>
+      <forcedCostLeavings><li>NingshaRoad_EmberBook</li></forcedCostLeavings>
+    </building>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadAltarExtension"><workTicks>2500</workTicks><cooldownTicks>420000</cooldownTicks></li>
+    </modExtensions>
+  </ThingDef>
+
+  <JobDef>
+    <defName>NingshaRoad_OperateAltar</defName>
+    <driverClass>NingshaRaceLib.Rogue.JobDriver_OperateRoadAltar</driverClass>
+    <reportString>正在操纵深潜祭坛。</reportString>
+    <playerInterruptible>true</playerInterruptible>
+  </JobDef>
+  <JobDef>
+    <defName>NingshaRoad_CollectPayout</defName>
+    <driverClass>NingshaRaceLib.Rogue.JobDriver_CollectRoadPayout</driverClass>
+    <reportString>正在取回祭坛寄存的物资。</reportString>
+  </JobDef>
+</Defs>

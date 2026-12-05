@@ -115,14 +115,16 @@ namespace NingshaRaceLib.Zhenni.Bladebearer
                 Vector3 along = forward * (particle.Size * particle.Stretch * shrink * 0.5f);
                 Vector3 across = new Vector3(forward.z, 0, -forward.x) * (particle.Size * 0.38f * shrink * 0.5f);
                 float alpha = Mathf.SmoothStep(0, 1, life / 0.06f) * (1 - Mathf.SmoothStep(0, 1, (life - 0.6f) / 0.4f));
-                //少量高亮火星保留 HDR 亮芯，后半段才冷却，不让整团一起闪烁。
+                //少量高亮火星切换为尖锐菱形灵晶，与弯曲火屑交错形成更华丽的层次。
+                bool shard = particle.Brightness > 1.6f;
+                float u0 = shard ? 2f : 0f, u1 = shard ? 3f : 1f;
                 float heat = particle.Brightness * part.lightIntensity * Mathf.Lerp(1, 0.55f, Mathf.SmoothStep(0, 1, (life - 0.5f) / 0.5f));
                 Color color = new Color(heat, heat, heat, alpha);
                 int start = vertices.Count;
-                vertices.Add(position - across - along); uvs.Add(Vector2.zero); colors.Add(color);
-                vertices.Add(position - across + along); uvs.Add(Vector2.up); colors.Add(color);
-                vertices.Add(position + across + along); uvs.Add(Vector2.one); colors.Add(color);
-                vertices.Add(position + across - along); uvs.Add(Vector2.right); colors.Add(color);
+                vertices.Add(position - across - along); uvs.Add(new Vector2(u0, 0f)); colors.Add(color);
+                vertices.Add(position - across + along); uvs.Add(new Vector2(u0, 1f)); colors.Add(color);
+                vertices.Add(position + across + along); uvs.Add(new Vector2(u1, 1f)); colors.Add(color);
+                vertices.Add(position + across - along); uvs.Add(new Vector2(u1, 0f)); colors.Add(color);
                 triangles.Add(start); triangles.Add(start + 1); triangles.Add(start + 2);
                 triangles.Add(start); triangles.Add(start + 2); triangles.Add(start + 3);
             }

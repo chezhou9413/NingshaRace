@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="ApparelNoQualityBase">
+    <defName>NingshaRoad_SpringShield</defName>
+    <label>守泉人的手盾</label>
+    <description>守泉人握在左手的小盾，能用自身耐久承受正面九十度内袭来的弹丸和兵刃。</description>
+    <thingClass>NingshaRaceLib.Rogue.Apparel_RoadGuardShield</thingClass>
+    <graphicData><texPath>Things/Pawn/Mechanoid/Apparel/HeavyPersonalShield</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <techLevel>Medieval</techLevel>
+    <smeltable>false</smeltable>
+    <tradeability>None</tradeability><generateAllowChance>0</generateAllowChance>
+    <statBases><MaxHitPoints>80</MaxHitPoints><Mass>2</Mass><MarketValue>40</MarketValue></statBases>
+    <apparel>
+      <bodyPartGroups><li>LeftHand</li></bodyPartGroups>
+      <layers><li>Belt</li></layers>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <careIfWornByCorpse>false</careIfWornByCorpse>
+      <wearPerDay>0</wearPerDay>
+    </apparel>
+  </ThingDef>
+  <ThingDef ParentName="BaseMeleeWeapon_Sharp_Quality">
+    <defName>NingshaRoad_ScoutScimitar</defName>
+    <label>沙哨弯刀</label>
+    <description>一把向内弯曲的短刃。沙哨带着它用于近身劈砍，常用的远程武器则是沙瓶。</description>
+    <graphicData><texPath>Zhenni/Bladebearer/Weapon/Bladebearer_Dagger</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <recipeMaker IsNull="True" />
+    <techLevel>Medieval</techLevel>
+    <smeltable>false</smeltable>
+    <tradeability>None</tradeability><generateAllowChance>0</generateAllowChance>
+    <statBases><Mass>0.7</Mass><MarketValue>42</MarketValue></statBases>
+    <tools>
+      <li><label>弯刃</label><capacities><li>Cut</li></capacities><power>12</power><cooldownTime>1.6</cooldownTime></li>
+    </tools>
+  </ThingDef>
+</Defs>

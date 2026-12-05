@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using NingshaRaceLib.Zhenni.VFX;
 using UnityEngine;
 
 namespace NingshaRaceLib.Zhenni.Bladebearer
@@ -20,6 +21,7 @@ namespace NingshaRaceLib.Zhenni.Bladebearer
             //RG 置换图保存的是线性数值；宿主属性块不会触发 RimUnity 材质的纹理编码同步。
             w.Float("_RimUnitySrgb_DisplacementTex", 0);
 #endif
+            ZhenniVfxResources.BindNoiseTextures(block, immediate, includeSlash: false, includePolar: false);
             //粒子由独立网格绘制，渲染树占位请求不套用火焰位移。
             w.Pair("_Displacement", p.particle ? Vector2.zero : p.displacement); w.Pair("_Root", p.root); w.Pair("_Tip", p.tip);
             w.Pair("_NoiseScale", p.noiseScale); w.Pair("_BreakupScale", p.breakupScale);

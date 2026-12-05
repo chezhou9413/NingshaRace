@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ClMapVariantProject version="1" name="往昔之路 · 归途之门">
+  <Variant id="base" name="成功 · 石梁下的守门者" file="GateSuccess.clmap" enabled="true" weight="1" />
+  <Variant id="failure" name="失败 · 两翼增援" file="GateFailure.clmap" enabled="true" weight="1" />
+</ClMapVariantProject>

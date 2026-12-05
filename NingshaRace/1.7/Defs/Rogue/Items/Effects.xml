@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>NingshaRoad_Studied</defName><label>往昔技艺</label>
+    <description>已通过技艺书习得的能力，离开授予同名技艺的装备后依然可用。</description>
+    <hediffClass>NingshaRaceLib.Rogue.Hediff_RoadStudy</hediffClass><isBad>false</isBad>
+  </HediffDef>
+  <HediffDef>
+    <defName>NingshaRoad_AsceticVitality</defName><label>苦修者的空囊</label>
+    <description>全队各部位生命提高 10%。</description>
+    <isBad>false</isBad>
+    <stages><li><statFactors><HealthMultiplier>1.10</HealthMultiplier></statFactors></li></stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>NingshaRoad_FarisStrength</defName><label>法里斯的残刃</label>
+    <description>全队近战伤害提高 15%。</description>
+    <isBad>false</isBad>
+    <stages><li><statFactors><MeleeDamageFactor>1.15</MeleeDamageFactor></statFactors></li></stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>NingshaRoad_SnakeVitality</defName><label>蛇蜕之环</label>
+    <description>携带蛇蜕之环时，各部位生命提高 15%。</description>
+    <hediffClass>NingshaRaceLib.Rogue.Hediff_RoadRelic</hediffClass>
+    <isBad>false</isBad>
+    <stages><li><statFactors><HealthMultiplier>1.15</HealthMultiplier></statFactors></li></stages>
+  </HediffDef>
+</Defs>

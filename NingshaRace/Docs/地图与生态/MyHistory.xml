@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 复制到 1.7/Defs/Rogue/Run/ 后生效。制作第二条线路时，全文替换 NingshaRoad_MyHistory 前缀。 -->
+<Defs>
+  <NingshaRaceLib.Rogue.RoadRegionDef>
+    <defName>NingshaRoad_MyHistory</defName>
+    <label>驿道巡行</label>
+    <description>沿废弃驿道寻找补给，穿过守备院，从归门返回祭坛。</description>
+    <order>20</order>
+    <difficulty>NingshaRoad_HistoryDifficulty</difficulty>
+    <ending>NingshaRoad_MyHistory_End</ending>
+
+    <!-- layers 的每个 li 对应一层。按顺序推进，最后一层结束时采用上方的 ending。 -->
+    <layers>
+      <li>
+        <label>驿站残径</label>
+        <rows>
+          <!-- 首行默认必现一次且只有一个位置。这里复用现有驿站事件。 -->
+          <li><pool><li><node>NingshaRoad_FindCache</node></li></pool></li>
+          <li>
+            <!-- 中段生成 2～3 行，每行两个位置。每个位置分别抽取，普通战 75%，商店 25%。 -->
+            <repeat>2~3</repeat>
+            <count>2</count>
+            <pool>
+              <li><node>NingshaRoad_RoadsideFight</node><weight>3</weight></li>
+              <li><node>NingshaRoad_MyHistory_Shop</node><weight>1</weight></li>
+            </pool>
+          </li>
+          <li>
+            <!-- chance 用 0～1 小数。此处判断整行，因此有一半机会在补给站前遇到泉水。 -->
+            <chance>0.5</chance>
+            <pool><li><node>NingshaRoad_TrainingSpring</node></li></pool>
+          </li>
+          <li><pool><li><node>NingshaRoad_MyHistory_Cache</node></li></pool></li>
+        </rows>
+      </li>
+      <li>
+        <label>守备院</label>
+        <enterEcho>10</enterEcho>
+        <rows>
+          <li><pool><li><node>NingshaRoad_ElitePatrol</node></li></pool></li>
+          <!-- 关底行必现。战场、敌人和出口复用正式范例的守门者配置。 -->
+          <li><pool><li><node>NingshaRoad_RoadWarden</node></li></pool></li>
+        </rows>
+      </li>
+    </layers>
+  </NingshaRaceLib.Rogue.RoadRegionDef>
+
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_MyHistory_Shop</defName>
+    <label>驿道行商</label>
+    <description>行商在旧驿站旁支起了货架。</description>
+    <kind>shop</kind>
+    <iconPath>Things/Rogue/Ash</iconPath>
+    <optionCount>1</optionCount>
+    <options>
+      <!-- guaranteed 的货物必出且单独计数。固定价 12 灰，库存两份，每次交易消耗一份库存。 -->
+      <li>
+        <label>换取蛇之理性</label>
+        <guaranteed>true</guaranteed>
+        <fixedPrice>true</fixedPrice>
+        <stock>2</stock>
+        <costs><NingshaRoad_Ash>12</NingshaRoad_Ash></costs>
+        <rewards><NingshaRoad_Reason>1</NingshaRoad_Reason></rewards>
+      </li>
+      <!-- 可选货物另占一个名额，每次生成这处商店时有 40% 机会出现。 -->
+      <li>
+        <label>购买塑沙技能书</label>
+        <chance>0.4</chance>
+        <costs><NingshaRoad_Ash>30</NingshaRoad_Ash></costs>
+        <rewards><NingshaRoad_SandTablet>1</NingshaRoad_SandTablet></rewards>
+      </li>
+    </options>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_MyHistory_Cache</defName>
+    <label>驿道补给站</label>
+    <description>两只尚未启封的匣子藏在石台下，可以取走其中一份补给。</description>
+    <kind>reward</kind>
+    <iconPath>UI/Rogue/Relic</iconPath>
+    <!-- 每个池抽一张候选卡。这里一张来自下方自定义补给池，一张来自现有装备技艺池。 -->
+    <rewardPools>
+      <li>NingshaRoad_MyHistory_Supplies</li>
+      <li>NingshaRoad_RewardB</li>
+    </rewardPools>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+
+  <NingshaRaceLib.Rogue.RoadPrizePoolDef>
+    <defName>NingshaRoad_MyHistory_Supplies</defName>
+    <label>驿道补给</label>
+    <entries>
+      <!-- 两项权重为 2 比 1。抽中灰时，在 8～12 份之间取整数。 -->
+      <li><item>NingshaRoad_Ash</item><weight>2</weight><min>8</min><max>12</max></li>
+      <li><item>NingshaRoad_Reason</item><weight>1</weight></li>
+    </entries>
+  </NingshaRaceLib.Rogue.RoadPrizePoolDef>
+
+  <!-- Standard 记作普通通关。这条示例有自己的结算文案和奖励。 -->
+  <NingshaRaceLib.Rogue.RoadEndingDef>
+    <defName>NingshaRoad_MyHistory_End</defName>
+    <label>驿路重开</label>
+    <description>守备院的归门重新开启，队伍带着驿道的见闻回到祭坛。</description>
+    <kind>Standard</kind>
+    <rewards><NingshaRoad_Reason>1</NingshaRoad_Reason></rewards>
+  </NingshaRaceLib.Rogue.RoadEndingDef>
+</Defs>

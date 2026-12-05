@@ -1,3 +1,4 @@
+using NingshaRaceLib.Zhenni.VFX;
 using UnityEngine;
 using RimWorld;
 using Verse;
@@ -24,7 +25,10 @@ public class Projectile_BowbearerArrow : Bullet
         shooting = owner.Definition;
         base.Launch(launcher, origin, usedTarget, intendedTarget, hitFlags, preventFriendlyFire, equipment, targetCoverDef);
         float angle = (destination - origin).AngleFlat();
-        visualOffset = BowbearerWeaponDraws.Muzzle(pawn, origin, angle, pawn.Rotation, shooting.settings) - origin;
+        Vector3 muzzle = BowbearerWeaponDraws.Muzzle(pawn, origin, angle, pawn.Rotation, shooting.settings);
+        visualOffset = muzzle - origin;
+        if (Spawned) Map.GetComponent<MapComponent_ZhenniVfx>()?.SpawnBowMuzzle(
+            muzzle, Quaternion.AngleAxis(angle, Vector3.up), Visuals.trailColor, Empowered);
         EnsureTrail();
     }
 

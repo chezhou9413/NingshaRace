@@ -1,5 +1,6 @@
 using System;
 using NingshaRaceLib.Zhenni.Bladebearer;
+using NingshaRaceLib.Zhenni.VFX;
 using UnityEngine;
 using Verse;
 
@@ -95,6 +96,10 @@ internal sealed class BowbearerShootingPreview : IDisposable
             trail.Record(Vector3.Lerp(origin, destination, t / flight), rotation, Warmup + t);
         }
         if (age >= flight) trail.Impact(destination, rotation, Warmup + flight);
+        float muzzleDur = Empowered ? 0.40f : 0.26f;
+        if (age >= 0f && age < muzzleDur)
+            ZhenniVfxChoreography.DrawBowMuzzleBlast(origin, rotation, VisualSettings.trailColor, Empowered,
+                age, muzzleDur, 2.3f, Time, block, immediate: true);
         trail.Draw(Time, true);
         if (age < flight) BowbearerArrowDraws.Draw(VisualSettings, Vector3.Lerp(origin, destination, age / flight), rotation, Time, true, block);
     }

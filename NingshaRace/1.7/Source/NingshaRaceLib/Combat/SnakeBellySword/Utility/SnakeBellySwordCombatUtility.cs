@@ -22,7 +22,7 @@ namespace NingshaRaceLib.Combat.SnakeBellySword.Utility
             int hiddenTicks = verb.Props.weaponHiddenTicks;
             SnakeBellySwordRenderState.HideWeapon(weapon, hiddenTicks);
             MoteMaker.MakeStaticMote(
-                attacker.DrawPos,
+                attacker.Position.ToVector3Shifted(),
                 attacker.Map,
                 DefOfRefs.NingshaRace_Mote_WhipFrameAnimation,
                 verb.Props.effectScale,

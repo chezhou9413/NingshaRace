@@ -23,6 +23,9 @@ Thumbs.db
 *.log
 *.tmp
 
+# RimUnity 的 Shader 编译中间文件
+/NingshaRace/1.7/Data/RimUnity/exports/**/shader.hlsl
+
 # Python 工具运行缓存
 __pycache__/
 *.py[cod]

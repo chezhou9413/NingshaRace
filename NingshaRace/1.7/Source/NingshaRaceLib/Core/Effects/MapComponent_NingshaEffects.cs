@@ -7,6 +7,7 @@ namespace NingshaRaceLib.Core.Effects;
 public sealed class MapComponent_NingshaEffects : MapComponent
 {
     private readonly List<(RimUnity.GameObject Instance, int Expires)> instances = new();
+    private bool visible;
 
     //视觉实例不进入存档。
     public MapComponent_NingshaEffects(Map map) : base(map) { }
@@ -14,14 +15,23 @@ public sealed class MapComponent_NingshaEffects : MapComponent
     //离屏地图立即隐藏，新实例不会在当前地图闪现。
     internal void Track(RimUnity.GameObject instance, float seconds)
     {
-        instance.SetActive(Find.CurrentMap == map && !RimWorld.Planet.WorldRendererUtility.WorldRendered);
+        UpdateVisibility();
+        instance.SetActive(visible);
         instances.Add((instance, Find.TickManager.TicksGame + UnityEngine.Mathf.CeilToInt(seconds * 60)));
     }
 
     //切换地图时同步显隐，避免坐标相同的地图共用特效画面。
     public override void MapComponentUpdate()
     {
-        bool visible = Find.CurrentMap == map && !RimWorld.Planet.WorldRendererUtility.WorldRendered;
+        if (instances.Count != 0) UpdateVisibility();
+    }
+
+    //只有地图切换或进出世界视图时，才遍历并更新已有实例。
+    private void UpdateVisibility()
+    {
+        bool show = Find.CurrentMap == map && !RimWorld.Planet.WorldRendererUtility.WorldRendered;
+        if (show == visible) return;
+        visible = show;
         foreach (var item in instances) if (item.Instance != null) item.Instance.SetActive(visible);
     }
 

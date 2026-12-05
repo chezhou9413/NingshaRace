@@ -94,9 +94,11 @@ namespace NingshaRaceLib.Zhenni.Bladebearer
             catch (InvalidOperationException e) { throw new InvalidOperationException("部件「" + part.label + "」：" + e.Message, e); }
         }
 
-        //提供本 Mod 已登记置换图的选择列表。
+        //提供本 Mod 已登记置换图的选择列表，排除非 RG 置换用途的多通道特效图集。
         internal static IEnumerable<string> NoiseNames() => abDatabase.Texture2dDataBase.Keys
             .Where(k => k.StartsWith(PackageId + "=>", StringComparison.Ordinal))
-            .Select(k => k.Substring(PackageId.Length + 2)).OrderBy(k => k);
+            .Select(k => k.Substring(PackageId.Length + 2))
+            .Where(n => n != "ZhenniNoiseAtlas" && n != "ZhenniSlashPattern" && n != "ZhenniPolarVfx")
+            .OrderBy(k => k);
     }
 }

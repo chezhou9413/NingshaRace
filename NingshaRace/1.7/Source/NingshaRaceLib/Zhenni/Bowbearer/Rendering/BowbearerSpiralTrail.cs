@@ -1,25 +1,28 @@
 using System;
 using System.Collections.Generic;
+using NingshaRaceLib.Zhenni.VFX;
 using UnityEngine;
 using Verse;
 
 namespace NingshaRaceLib.Zhenni.Bowbearer;
 
-//有限距离采样生成螺旋，每条尾迹持有自己的动态网格。
+//有限距离采样生成中心穿刺流光、立体幽焰螺旋与强化音爆锥壳，每条尾迹持有自己的动态网格。
 internal sealed class BowbearerSpiralTrail : IDisposable
 {
     private const int Capacity = 128;
     private const int JoinSegments = 8;
     private readonly List<Sample> samples = new(Capacity);
-    private readonly List<Vector3> vertices = new(Capacity * 8);
-    private readonly List<Vector2> uvs = new(Capacity * 8);
-    private readonly List<Color> colors = new(Capacity * 8);
-    private readonly List<int> indices = new(Capacity * 12);
+    private readonly List<Vector3> vertices = new(Capacity * 10);
+    private readonly List<Vector2> uvs = new(Capacity * 10);
+    private readonly List<Color> colors = new(Capacity * 10);
+    private readonly List<int> indices = new(Capacity * 15);
     private readonly MaterialPropertyBlock block = new();
+    private readonly MaterialPropertyBlock coreBlock = new();
+    private readonly MaterialPropertyBlock coneBlock = new();
     private readonly BowbearerArrowEffects effects;
     private readonly RibbonPoint[] ribbon = new RibbonPoint[Capacity + JoinSegments];
     private readonly Vector3[] join = new Vector3[JoinSegments + 1];
-    private Mesh mesh;
+    private Mesh mesh, coreMesh;
     private Vector3 lastPosition, arrowPosition, joinOffset;
     private Quaternion arrowRotation;
     private float lastTime, distance;
@@ -70,7 +73,7 @@ internal sealed class BowbearerSpiralTrail : IDisposable
     //命中后仍可用原有历史淡出，不再依赖弹丸实体。
     internal bool Expired(float time) => stopped && initialized && time - lastTime > Settings.lifetime && effects.Expired(time);
 
-    //普通双股与强化三股共用连续衔接，保留场景深度测试。
+    //中心穿刺光束、双/三股幽焰螺旋与飞行音爆锥协同绘制，全部进入 Layer 28 线性 HDR Bloom。
     internal void Draw(float time, bool immediate, Map map = null)
     {
         effects.Draw(time, immediate, map);
@@ -78,12 +81,16 @@ internal sealed class BowbearerSpiralTrail : IDisposable
         if (samples.Count < 2) return;
         BowbearerArrowDraws.TrailJoin(Settings, arrowPosition, arrowRotation, stopped ? lastTime : time, join);
         joinOffset = join[0] - lastPosition;
-        vertices.Clear(); uvs.Clear(); colors.Clear(); indices.Clear();
         int count = samples.Count + JoinSegments;
+
+        //1. 沿飞行中心轴绘制高速穿刺流光束（Mode 1）。
+        DrawCoreBeam(count, time, immediate, map);
+
+        //2. 绘制缠绕的 2 股（普通）或 3 股（强化）幽焰螺旋丝带（Mode 0）。
+        vertices.Clear(); uvs.Clear(); colors.Clear(); indices.Clear();
         int strands = Settings.Empowered ? 3 : 2;
         for (int strand = 0; strand < strands; strand++)
         {
-            //先求同一条螺旋的连续中心，再用相邻切线生成共享边，接缝不重叠也不张口。
             for (int i = 0; i < count; i++)
             {
                 Sample sample = SampleAt(i);
@@ -108,13 +115,84 @@ internal sealed class BowbearerSpiralTrail : IDisposable
                 indices.Add(n); indices.Add(n + 3); indices.Add(n + 2);
             }
         }
+        if (indices.Count > 0)
+        {
+            if (mesh == null) { mesh = new Mesh { name = "挽弓者螺旋", hideFlags = HideFlags.HideAndDontSave }; mesh.MarkDynamic(); }
+            mesh.Clear(); mesh.SetVertices(vertices); mesh.SetUVs(0, uvs); mesh.SetColors(colors); mesh.SetTriangles(indices, 0);
+            mesh.RecalculateBounds();
+            Material material = BowbearerWeaponMaterials.Trail(Settings, time, block, immediate);
+            BowbearerWeaponMaterials.Draw(mesh, Matrix4x4.identity, material, immediate, block);
+            block.Clear();
+        }
+
+        //3. 强化箭飞行期间沿箭体叠加双层 3D 立体超音速音爆锥壳。
+        if (Settings.Empowered && !stopped) DrawFlightCones(time, immediate, map);
+    }
+
+    //沿弹道中心轴构建紧绷的穿刺流光射线，使飞行速度感与主体线条锐利明确。
+    private void DrawCoreBeam(int count, float time, bool immediate, Map map)
+    {
+        vertices.Clear(); uvs.Clear(); colors.Clear(); indices.Clear();
+        float visibleLength = Mathf.Min(Settings.length, distance - samples[0].Distance);
+        for (int i = 0; i < count; i++)
+        {
+            Sample sample = SampleAt(i);
+            Vector3 axis = (SampleAt(Math.Min(i + 1, count - 1)).Position - SampleAt(Math.Max(0, i - 1)).Position).Yto0().normalized;
+            Vector3 side = new(axis.z, 0, -axis.x);
+            float age = Mathf.Clamp01((time - sample.Time) / Settings.lifetime);
+            float behind = distance - sample.Distance;
+            float fade = Mathf.Pow(1f - age, Settings.taper * 1.15f)
+                * Mathf.SmoothStep(0f, 1f, (visibleLength - behind) / Mathf.Max(Settings.joinBlend, 0.05f));
+            float width = Settings.width * (Settings.Empowered ? 2.15f : 1.55f) * (0.35f + 0.65f * fade);
+            IntVec3 cell = sample.Position.ToIntVec3();
+            bool visible = map == null || cell.InBounds(map) && !cell.Fogged(map);
+            Color col = new(1.1f, 1.1f, 1.1f, fade);
+
+            Vector3 pos = sample.Position + Vector3.up * 0.002f;
+            vertices.Add(pos - side * width); vertices.Add(pos + side * width);
+            uvs.Add(new Vector2(0f, sample.Distance)); uvs.Add(new Vector2(1f, sample.Distance));
+            colors.Add(col); colors.Add(col);
+            if (i > 0 && visible && ribbonVisible(i - 1, map))
+            {
+                int n = (i - 1) * 2;
+                indices.Add(n); indices.Add(n + 1); indices.Add(n + 3);
+                indices.Add(n); indices.Add(n + 3); indices.Add(n + 2);
+            }
+        }
         if (indices.Count == 0) return;
-        if (mesh == null) { mesh = new Mesh { name = "挽弓者螺旋" }; mesh.MarkDynamic(); }
-        mesh.Clear(); mesh.SetVertices(vertices); mesh.SetUVs(0, uvs); mesh.SetColors(colors); mesh.SetTriangles(indices, 0);
-        mesh.RecalculateBounds();
-        Material material = BowbearerWeaponMaterials.Trail(Settings, time, block, immediate);
-        BowbearerWeaponMaterials.Draw(mesh, Matrix4x4.identity, material, immediate, block);
-        block.Clear();
+        if (coreMesh == null) { coreMesh = new Mesh { name = "挽弓者中心穿刺流光", hideFlags = HideFlags.HideAndDontSave }; coreMesh.MarkDynamic(); }
+        coreMesh.Clear(); coreMesh.SetVertices(vertices); coreMesh.SetUVs(0, uvs); coreMesh.SetColors(colors); coreMesh.SetTriangles(indices, 0);
+        coreMesh.RecalculateBounds();
+        Material mat = BowbearerWeaponMaterials.CoreBeam(Settings, time, coreBlock, immediate);
+        BowbearerWeaponMaterials.Draw(coreMesh, Matrix4x4.identity, mat, immediate, coreBlock);
+        coreBlock.Clear();
+    }
+
+    private bool ribbonVisible(int idx, Map map)
+    {
+        if (map == null) return true;
+        IntVec3 c = SampleAt(idx).Position.ToIntVec3();
+        return c.InBounds(map) && !c.Fogged(map);
+    }
+
+    //强化箭在飞行时环绕箭身脉动两道 3D 镂空音爆锥壳，强化撕裂空气的压迫感。
+    private void DrawFlightCones(float time, bool immediate, Map map)
+    {
+        IntVec3 cell = arrowPosition.ToIntVec3();
+        if (map != null && (!cell.InBounds(map) || cell.Fogged(map))) return;
+        Vector3 forward = arrowRotation * Vector3.forward;
+        Color primary = Settings.trailColor;
+        Color secondary = new(0.45f, 0.88f, 1.0f, 1f);
+        for (int i = 0; i < 2; i++)
+        {
+            float phase = Mathf.Repeat(time * 3.8f + i * 0.5f, 1f);
+            float scale = Mathf.Lerp(0.42f, 0.88f, phase);
+            float len = Mathf.Lerp(0.62f, 1.05f, phase);
+            Vector3 pos = arrowPosition - forward * (0.05f + phase * 0.72f) + Vector3.up * 0.03f;
+            Matrix4x4 m = Matrix4x4.TRS(pos, arrowRotation, new Vector3(scale, scale, len));
+            ZhenniVfxResources.DrawImpact(ZhenniVfxMeshes.MachCone, m, 5, primary, secondary,
+                time, phase * 0.85f, 1.35f * (1f - phase * 0.5f), 0.85f, i * 4.3f, coneBlock, immediate);
+        }
     }
 
     //历史弹道保持稳定，靠近箭尾才平滑接向当前火焰；重叠段跟随实际箭尾。
@@ -136,7 +214,6 @@ internal sealed class BowbearerSpiralTrail : IDisposable
     {
         float age = Mathf.Clamp01((time - sample.Time) / Settings.lifetime);
         float behind = distance - sample.Distance;
-        //容量上限也会截去旧采样，末端必须按实际留下的长度渐隐。
         float visibleLength = Mathf.Min(Settings.length, distance - samples[0].Distance);
         float fade = Mathf.Pow(1 - age, Settings.taper)
             * Mathf.SmoothStep(0, 1, (visibleLength - behind) / Settings.joinBlend);
@@ -145,16 +222,21 @@ internal sealed class BowbearerSpiralTrail : IDisposable
         float front = Mathf.Cos(phase);
         float opening = Mathf.SmoothStep(0, 1, behind / Settings.joinBlend);
         position = sample.Position + side * (Mathf.Sin(phase) * Settings.radius * fade * opening)
-            + Vector3.up * (front * .008f * opening);
-        //宽网格只承载外围柔光，中心亮芯由材质收窄，避免网格边成为纸条边。
+            + Vector3.up * (front * .014f * opening);
         float cap = Mathf.SmoothStep(0, 1, (behind + Settings.joinOverlap) / (Settings.joinOverlap * .7f));
-        width = Settings.width * 2.2f * fade * (.85f + .15f * front) * Mathf.Sqrt(cap);
-        float brightness = .78f + .22f * front;
-        //合拢后按股数分摊亮度，避免两股或三股叠成遮住箭尾的白色硬接头。
+        width = Settings.width * 2.55f * fade * (.85f + .18f * front) * Mathf.Sqrt(cap);
+        float brightness = .82f + .26f * front;
         brightness *= Mathf.Lerp(1f / (Settings.Empowered ? 3 : 2), 1, opening);
         color = new Color(brightness, brightness, brightness, fade * cap);
     }
 
     //离开地图或关闭预览时释放 GPU 资源。
-    public void Dispose() { if (mesh != null) UnityEngine.Object.Destroy(mesh); mesh = null; samples.Clear(); effects.Dispose(); }
+    public void Dispose()
+    {
+        if (mesh != null) UnityEngine.Object.Destroy(mesh);
+        if (coreMesh != null) UnityEngine.Object.Destroy(coreMesh);
+        mesh = null; coreMesh = null;
+        samples.Clear();
+        effects.Dispose();
+    }
 }

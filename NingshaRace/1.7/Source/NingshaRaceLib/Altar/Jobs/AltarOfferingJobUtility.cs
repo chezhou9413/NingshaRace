@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.Linq;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -80,13 +78,11 @@ namespace NingshaRaceLib.Altar.Jobs
                 return false;
             }
 
-            List<Thing> altars = pawn.Map.listerThings.ThingsOfDef(DefOfRefs.NingshaRace_Altar)
-                .Where(candidate => candidate.TryGetComp<CompAltarOffering>()?.CanAcceptOffering == true
-                    && !candidate.IsForbidden(pawn)
-                    && pawn.CanReserveAndReach(candidate, PathEndMode.Touch, Danger.Deadly, 1, 1, null, forced))
-                .ToList();
+            var altars = pawn.Map.listerThings.ThingsOfDef(DefOfRefs.NingshaRace_Altar);
             altar = GenClosest.ClosestThing_Global_Reachable(
-                pawn.Position, pawn.Map, altars, PathEndMode.Touch, TraverseParms.For(pawn), 9999f);
+                pawn.Position, pawn.Map, altars, PathEndMode.Touch, TraverseParms.For(pawn), 9999f,
+                candidate => candidate.TryGetComp<CompAltarOffering>()?.CanAcceptOffering == true
+                    && !candidate.IsForbidden(pawn) && pawn.CanReserve(candidate, 1, 1, null, forced));
             return altar != null;
         }
 
@@ -109,8 +105,7 @@ namespace NingshaRaceLib.Altar.Jobs
 
             FoodTypeFlags foodType = thing.def.ingestible.foodType;
             return (foodType & FoodTypeFlags.Meat) != 0
-                && thing.def.thingCategories != null
-                && thing.def.thingCategories.Exists(category => category.defName == "MeatRaw");
+                && thing.def.thingCategories?.Contains(ThingCategoryDefOf.MeatRaw) == true;
         }
 
         //函数职责：检查自动工作扫描到的生肉是否可由指定殖民者接近并预定。
@@ -123,42 +118,33 @@ namespace NingshaRaceLib.Altar.Jobs
                 && pawn.CanReserveAndReach(meat, PathEndMode.ClosestTouch, Danger.Deadly, 1, -1, null, forced);
         }
 
-        //函数职责：按禁用、寻路与预定顺序筛选最近生肉，并返回可直接展示的主要阻塞原因。
+        //一次筛选最近生肉，并按禁用、不可达、已预定的顺序保留具体原因。
         private static Thing FindClosestRawMeat(Pawn pawn, out string rejectReason)
         {
             rejectReason = null;
-            List<Thing> rawMeat = pawn.Map.listerThings.ThingsInGroup(ThingRequestGroup.HaulableEver)
-                .Where(thing => IsAcceptedRawMeat(thing) && thing.Spawned)
-                .ToList();
-            if (rawMeat.Count == 0)
+            bool hasMeat = false, hasAllowed = false, hasReachable = false;
+            Thing closest = null;
+            int bestDistance = int.MaxValue;
+            foreach (Thing thing in pawn.Map.listerThings.ThingsInGroup(ThingRequestGroup.HaulableEver))
             {
-                rejectReason = "地图上没有可用生肉";
-                return null;
+                if (!thing.Spawned || !IsAcceptedRawMeat(thing)) continue;
+                hasMeat = true;
+                if (thing.IsForbidden(pawn)) continue;
+                hasAllowed = true;
+                int distance = pawn.Position.DistanceToSquared(thing.Position);
+                if (distance > 9999 * 9999 || distance >= bestDistance) continue;
+                if (!pawn.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly)) continue;
+                hasReachable = true;
+                if (!pawn.CanReserve(thing, 1, -1)) continue;
+                closest = thing;
+                bestDistance = distance;
             }
-
-            List<Thing> allowed = rawMeat.Where(thing => !thing.IsForbidden(pawn)).ToList();
-            if (allowed.Count == 0)
-            {
-                rejectReason = "生肉均已被禁用";
-                return null;
-            }
-
-            List<Thing> reachable = allowed.Where(thing => pawn.CanReach(thing, PathEndMode.ClosestTouch, Danger.Deadly)).ToList();
-            if (reachable.Count == 0)
-            {
-                rejectReason = "没有可到达的生肉";
-                return null;
-            }
-
-            List<Thing> reservable = reachable.Where(thing => pawn.CanReserve(thing, 1, -1)).ToList();
-            if (reservable.Count == 0)
-            {
-                rejectReason = "生肉均已被预定";
-                return null;
-            }
-
-            return GenClosest.ClosestThing_Global_Reachable(
-                pawn.Position, pawn.Map, reservable, PathEndMode.ClosestTouch, TraverseParms.For(pawn), 9999f);
+            if (closest != null) return closest;
+            if (!hasMeat) rejectReason = "地图上没有可用生肉";
+            else if (!hasAllowed) rejectReason = "生肉均已被禁用";
+            else if (!hasReachable) rejectReason = "没有可到达的生肉";
+            else rejectReason = "生肉均已被预定";
+            return null;
         }
     }
 }

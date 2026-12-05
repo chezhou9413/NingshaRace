@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <NingshaRaceLib.Rogue.RoadPrizePoolDef>
+    <defName>NingshaRoad_RewardA</defName><label>基础资源</label>
+    <entries>
+      <li><item>NingshaRoad_Ash</item><weight>40</weight><min>8</min><max>14</max></li>
+      <li><item>NingshaRoad_Soul</item><weight>15</weight></li>
+      <li><item>NingshaRoad_Reason</item><weight>20</weight></li>
+    </entries>
+  </NingshaRaceLib.Rogue.RoadPrizePoolDef>
+  <NingshaRaceLib.Rogue.RoadPrizePoolDef>
+    <defName>NingshaRoad_RewardB</defName><label>装备与技艺</label>
+    <entries>
+      <li><items><li>NingshaRoad_SandTablet</li></items><weight>30</weight></li>
+      <li><item>NingshaRace_SnakeBellySword</item><weight>20</weight><qualityRange>Normal~Good</qualityRange></li>
+      <li><item>NingshaRace_SandBottle</item><weight>15</weight><qualityRange>Normal~Normal</qualityRange></li>
+    </entries>
+  </NingshaRaceLib.Rogue.RoadPrizePoolDef>
+  <NingshaRaceLib.Rogue.RoadPrizePoolDef>
+    <defName>NingshaRoad_RewardC</defName><label>遗物与残影</label>
+    <entries>
+      <li><randomRelic>true</randomRelic><weight>25</weight></li>
+      <li><recruits><li>NingshaRoad_CandidateScout</li></recruits><weight>10</weight><declineAsh>15</declineAsh></li>
+      <li><item>NingshaRoad_RecruitScroll</item><weight>20</weight></li>
+    </entries>
+  </NingshaRaceLib.Rogue.RoadPrizePoolDef>
+</Defs>

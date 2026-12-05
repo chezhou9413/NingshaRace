@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using Verse;
@@ -17,6 +16,17 @@ namespace NingshaRaceLib.Reproduction.Jobs
 
         //属性职责：规定搬运者接触凝砂卵时使用最近接触寻路模式。
         public override PathEndMode PathEndMode => PathEndMode.ClosestTouch;
+
+        //先用地图索引检查两种卵，再确认有空巢可以接收。
+        public override bool ShouldSkip(Pawn pawn, bool forced = false)
+        {
+            var things = pawn.Map.listerThings;
+            if (!things.AnyThingWithDef(DefOfRefs.NingshaRace_EggUnfertilized)
+                && !things.AnyThingWithDef(DefOfRefs.NingshaRace_EggFertilized)) return true;
+            foreach (var nest in pawn.Map.listerBuildings.AllBuildingsColonistOfClass<Building_NingshaHatchNest>())
+                if (nest.Empty && (forced || nest.AllowAutoLoad)) return false;
+            return true;
+        }
 
         //函数职责：检查卵、搬运者和目标孵化巢是否都满足工作条件。
         public override bool HasJobOnThing(Pawn pawn, Thing thing, bool forced = false)
@@ -48,13 +58,12 @@ namespace NingshaRaceLib.Reproduction.Jobs
         //函数职责：筛选自动装填或玩家强制允许的空巢，并按可达距离选择最近目标。
         private static Building_NingshaHatchNest FindBestNest(Pawn pawn, Thing egg, bool forced)
         {
-            List<Building_NingshaHatchNest> nests = pawn.Map.listerBuildings
+            var nests = pawn.Map.listerBuildings
                 .AllBuildingsColonistOfClass<Building_NingshaHatchNest>()
                 .Where(nest => nest.Empty
                     && (forced || nest.AllowAutoLoad)
                     && !nest.IsForbidden(pawn)
-                    && pawn.CanReserveAndReach(nest, PathEndMode.Touch, Danger.Deadly, 1, 1, null, forced))
-                .ToList();
+                    && pawn.CanReserveAndReach(nest, PathEndMode.Touch, Danger.Deadly, 1, 1, null, forced));
             return GenClosest.ClosestThing_Global_Reachable(
                 egg.Position,
                 pawn.Map,

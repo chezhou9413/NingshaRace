@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <NingshaRaceLib.Rogue.RoadRecruitDef>
+    <defName>NingshaRoad_CandidateDigger</defName><label>残影·掘沙者</label>
+    <description>携短刀的工兵残影，适合补足前排。</description>
+    <pawnKind>NingshaRoad_DiggerEcho</pawnKind><cost>1</cost><iconPath>UI/Rogue/Battle</iconPath>
+  </NingshaRaceLib.Rogue.RoadRecruitDef>
+  <NingshaRaceLib.Rogue.RoadRecruitDef>
+    <defName>NingshaRoad_CandidateGuard</defName><label>残影·守泉人</label>
+    <description>持矛护卫，适合在狭道正面牵制。</description>
+    <pawnKind>NingshaRoad_SpringGuardEcho</pawnKind><cost>2</cost><iconPath>UI/Rogue/Spring</iconPath>
+  </NingshaRaceLib.Rogue.RoadRecruitDef>
+  <NingshaRaceLib.Rogue.RoadRecruitDef>
+    <defName>NingshaRoad_CandidateScout</defName><label>残影·沙哨</label>
+    <description>使用沙瓶远程骚扰的斥候。</description>
+    <pawnKind>NingshaRoad_ScoutEcho</pawnKind><cost>3</cost><iconPath>Things/Rogue/Echo</iconPath>
+  </NingshaRaceLib.Rogue.RoadRecruitDef>
+</Defs>

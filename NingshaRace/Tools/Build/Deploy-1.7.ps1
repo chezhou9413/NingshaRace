@@ -27,6 +27,8 @@ $files = @(Get-ChildItem -LiteralPath (Join-Path $modRoot '1.7'),(Join-Path $mod
 $files += Get-Item -LiteralPath (Join-Path $modRoot 'LoadFolders.xml')
 foreach ($file in $files) {
     $relative = [IO.Path]::GetRelativePath($modRoot, $file.FullName)
+    #ShaderTool 会把编译中间文件写在 GLSL 旁边，游戏只读取清单登记的渲染资源。
+    if ($relative -like '1.7\Data\RimUnity\exports\*\shader.hlsl') { continue }
     if ($file.Extension -eq '.zip' -or !$allowsFile.Invoke($filter, @($relative))) { continue }
     $destination = Join-Path $stage $relative
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination)) | Out-Null

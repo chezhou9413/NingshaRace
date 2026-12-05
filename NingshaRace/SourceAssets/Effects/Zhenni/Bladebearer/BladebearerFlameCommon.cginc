@@ -1,6 +1,6 @@
 #include "UnityCG.cginc"
 
-sampler2D _MainTex, _DisplacementTex;
+sampler2D _MainTex, _DisplacementTex, _NoiseAtlasTex;
 float4 _MainTex_ST, _Displacement, _Root, _Tip, _NoiseScale, _BreakupScale;
 half4 _Color;
 float _RootLock, _BendPower, _Speed, _DetailStrength, _Phase, _Additive;
@@ -9,12 +9,13 @@ float _Breakup;
 float _BladebearerPreviewEnabled, _BladebearerPreviewTime;
 float _PhaseDissolve;
 
-//瞬移与死亡共用固定的轮廓破碎场，火屑从同一位置脱离或聚合。
+//瞬移与死亡共用锐利细胞裂纹破碎场，火屑与实体轮廓沿完全一致的裂隙剥离或聚合。
 float phaseField(float2 uv)
 {
-    float2 noise = tex2Dlod(_DisplacementTex, float4(uv * float2(3.7, 4.9) + float2(0.173, 0.719), 0, 0)).rg;
-    float fine = tex2Dlod(_DisplacementTex, float4(uv * 17.3 + 0.41, 0, 0)).r;
-    return clamp(noise.r * 0.48 + noise.g * 0.23 + fine * 0.17 + saturate(uv.y) * 0.12, 0.02, 0.98);
+    float4 atlas = tex2Dlod(_NoiseAtlasTex, float4(uv * float2(2.6, 3.4) + float2(0.173, 0.419), 0, 0));
+    float2 disp = tex2Dlod(_DisplacementTex, float4(uv * float2(4.2, 5.1) + float2(0.31, 0.73), 0, 0)).rg;
+    float field = atlas.a * 0.46 + atlas.b * 0.24 + (1.0 - atlas.g) * 0.14 + disp.r * 0.08 + saturate(uv.y) * 0.08;
+    return clamp(field, 0.02, 0.98);
 }
 
 //扩展网格为置换留出空间，UV 仍以原图画布为基准。
@@ -29,23 +30,26 @@ v2f vert(appdata v)
     return o;
 }
 
-//根部固定，主波动与高梯度二维置换共同拉开火焰轮廓。
-float2 displacedUV(float2 sourceUV)
+//根部固定，主波动与多通道幽焰域扭曲共同拉开锐利火焰轮廓。
+float2 displacedUV(float2 sourceUV, out float alongOut, out float flameClockOut)
 {
-    //实体与静止光束无需重复采样置换噪声。
+    alongOut = 0.0;
+    float clock = lerp(_Time.y, _BladebearerPreviewTime, _BladebearerPreviewEnabled);
+    flameClockOut = clock * _Speed + _Phase;
+    //实体与静止光束无需重复采样置换噪声，完全保持原画清晰度。
     if (max(abs(_Displacement.x), abs(_Displacement.y)) < 0.000001) return sourceUV;
     float2 axis = _Tip.xy - _Root.xy;
     float lengthSquared = max(dot(axis, axis), 0.00001);
     float2 direction = axis * rsqrt(lengthSquared);
     float along = saturate(dot(sourceUV - _Root.xy, axis) / lengthSquared);
-    float weight = pow(smoothstep(_RootLock, 1.0, along), _BendPower);
-    //固定范围沿原图主轴保持不动，独立旋转传播方向和二维位移。
+    alongOut = along;
+    float weight = pow(max(smoothstep(_RootLock, 1.0, along), 0.0001), _BendPower);
+
     float sinAngle, cosAngle;
     sincos(radians(_FlowAngle), sinAngle, cosAngle);
     float2x2 flowRotation = float2x2(cosAngle, -sinAngle, sinAngle, cosAngle);
     direction = mul(flowRotation, direction);
-    float clock = lerp(_Time.y, _BladebearerPreviewTime, _BladebearerPreviewEnabled);
-    float time = clock * _Speed + _Phase;
+    float time = flameClockOut;
     float2 relative = sourceUV - _Root.xy;
     float across = dot(relative, float2(-direction.y, direction.x));
     float distance = dot(relative, direction);
@@ -69,19 +73,39 @@ float2 displacedUV(float2 sourceUV)
     return uv;
 }
 
-//颜色与 Alpha 读取相同的置换坐标，破碎不依赖噪声擦除。
+//火焰层叠加电浆脉络与明暗层次增强，非火焰实体保持原画；消散边缘燃起锐利紫白电裂纹。
 half4 sampleFlame(float2 sourceUV)
 {
-    float2 uv = displacedUV(sourceUV);
+    float along, flameTime;
+    float2 uv = displacedUV(sourceUV, along, flameTime);
     float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
     half4 c = tex2D(_MainTex, uv * _MainTex_ST.xy + _MainTex_ST.zw) * _Color;
     c.a *= inside;
+
+    //仅对动态火焰图层叠加内部电浆脉冲与深墨外缘反差，不改变盔甲和星光原貌。
+    if (max(abs(_Displacement.x), abs(_Displacement.y)) >= 0.000001 && c.a > 0.002)
+    {
+        float4 atlas = tex2D(_NoiseAtlasTex, float2(uv.x * 2.4 + _Phase * 0.31, uv.y * 2.8 - flameTime * 0.72));
+        float luma = dot(c.rgb, half3(0.299, 0.587, 0.114));
+        float vein = smoothstep(0.42, 0.88, atlas.g) * (0.35 + 0.65 * along);
+        float corePulse = smoothstep(0.32, 0.85, luma) * (0.75 + 0.45 * atlas.r);
+        //亮心进入 HDR 区间触发 Layer 28 辉光，外沿低透明处加深暗紫墨感。
+        float rimDark = (1.0 - smoothstep(0.18, 0.68, c.a)) * (0.45 + 0.55 * atlas.b);
+        c.rgb = lerp(c.rgb, c.rgb * half3(0.38, 0.22, 0.55), rimDark * 0.55);
+        c.rgb += (c.rgb * 0.45 + half3(0.45, 0.22, 0.95)) * vein * 0.52;
+        c.rgb += half3(0.85, 0.72, 1.15) * corePulse * vein * 0.58;
+    }
+
     if (_PhaseDissolve > 0.00001)
     {
         float field = phaseField(sourceUV);
+        float4 crack = tex2D(_NoiseAtlasTex, sourceUV * 4.2 + float2(0.0, -flameTime * 0.35));
         float mask = smoothstep(_PhaseDissolve - 0.022, _PhaseDissolve + 0.022, field);
-        float edge = (1 - smoothstep(0.018, 0.095, field - _PhaseDissolve)) * saturate(_PhaseDissolve * 18);
-        c.rgb = lerp(c.rgb, c.rgb * 0.25 + half3(0.68, 0.22, 1.2), edge);
+        float burnBand = (1.0 - smoothstep(0.012, 0.095, abs(field - _PhaseDissolve))) * saturate(_PhaseDissolve * 16.0);
+        float innerChar = (1.0 - smoothstep(0.03, 0.15, field - _PhaseDissolve)) * saturate(_PhaseDissolve * 14.0);
+        half3 burnCol = lerp(half3(0.72, 0.18, 1.55), half3(1.9, 1.55, 2.6), saturate(burnBand * (0.7 + 0.6 * crack.g)));
+        c.rgb = lerp(c.rgb, c.rgb * 0.18 + half3(0.05, 0.01, 0.12), innerChar * 0.65);
+        c.rgb = lerp(c.rgb, burnCol, saturate(burnBand * 1.15));
         c.a *= mask;
     }
     return c;

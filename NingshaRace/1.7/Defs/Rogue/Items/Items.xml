@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef Name="NingshaRoad_Item" ParentName="ResourceBase" Abstract="True">
+    <thingCategories><li>Items</li></thingCategories>
+    <statBases><Mass>0.05</Mass><MaxHitPoints>80</MaxHitPoints></statBases>
+  </ThingDef>
+  <ThingDef Name="NingshaRoad_Book" ParentName="NingshaRoad_Item" Abstract="True">
+    <tickerType>Rare</tickerType>
+    <comps>
+      <li><compClass>NingshaRaceLib.Rogue.CompRoadCollectible</compClass></li>
+      <li Class="CompProperties_Usable"><useJob>UseItem</useJob><useLabel>研读技艺</useLabel><useDuration>250</useDuration><showUseGizmo>true</showUseGizmo></li>
+      <li Class="CompProperties_UseEffect"><compClass>NingshaRaceLib.Rogue.CompUseEffect_RoadSkill</compClass></li>
+    </comps>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_Soul</defName>
+    <label>可塑之魂</label>
+    <description>潜入者遭遇致命伤时消耗一份，在原地复苏。可持有数量受策略影响。</description>
+    <graphicData><texPath>Things/Rogue/Soul</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><MarketValue>24</MarketValue></statBases>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>2</exportValue></li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_Ash</defName>
+    <label>未熄之灰</label>
+    <description>从历史余烬中筛出的暗灰，是往昔之路的货币。</description>
+    <graphicData><texPath>Things/Rogue/Ash</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><MarketValue>1</MarketValue></statBases>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>1</exportValue></li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_Reason</defName>
+    <label>蛇之理性</label>
+    <description>一枚浮现蛇纹的古币。招募残影时按其费用消耗。</description>
+    <graphicData><texPath>Things/Rogue/Reason</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><MarketValue>14</MarketValue></statBases>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>1</exportValue></li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_Echo</defName>
+    <label>历史颤音</label>
+    <description>封存的金色回声。持有总量达到二十或五十时，历史进入午夜或永暗。</description>
+    <graphicData><texPath>Things/Rogue/Echo</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><MarketValue>8</MarketValue></statBases>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>1</exportValue></li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_RecruitScroll</defName>
+    <label>残影召唤卷</label>
+    <description>在节点图使用，唤出三名可供招募的残影。招募另需支付蛇之理性。</description>
+    <graphicData><texPath>Things/Rogue/RecruitScroll</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><MarketValue>21</MarketValue></statBases>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>2</exportValue></li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Book">
+    <defName>NingshaRoad_SandTablet</defName>
+    <label>技能书·塑沙学派</label>
+    <description>在往昔之路拾取即掌握砂岩棘环。带回现实后可由一名角色研读。</description>
+    <graphicData><texPath>Things/Rogue/SandTablet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><MarketValue>95</MarketValue></statBases>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><ability>NingshaRace_Ability_SandstoneSpikeRing</ability></li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Book">
+    <defName>NingshaRoad_BladeTablet</defName>
+    <label>技能书·坠地斩</label>
+    <description>记录以重刃震裂大地的技艺。带回现实后可由一名角色研读。</description>
+    <graphicData><texPath>Things/Rogue/SandTablet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><MarketValue>95</MarketValue></statBases>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><ability>NingshaRace_Ability_FallingMountainSlash</ability></li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_SnakeRing</defName>
+    <label>蛇蜕之环</label>
+    <description>获得时回复各处受伤部位两成生命，每次进入战斗清除一项可治愈的负面健康状态。携带者各部位生命上限提高 15%。</description>
+    <graphicData><texPath>Things/Rogue/SnakeRing</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><Mass>0.01</Mass><MarketValue>125</MarketValue></statBases>
+    <stackLimit>1</stackLimit><tickerType>Rare</tickerType>
+    <comps><li><compClass>NingshaRaceLib.Rogue.CompRoadCollectible</compClass></li></comps>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>2</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><relic>true</relic><carrierEffect>NingshaRoad_SnakeVitality</carrierEffect><healOnAcquire>0.2</healOnAcquire><cleanseOnEntry>true</cleanseOnEntry></li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

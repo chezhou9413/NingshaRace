@@ -1,0 +1,121 @@
+{
+  "formatVersion": 1,
+  "key": "RimUnity_Custom_BladebearerDepth_1bc4d90659e961315ccb8969091c1624f0c7929e8ebaad9128ee2bea1361167c",
+  "sourceName": "NingshaRace/Zhenni/Bladebearer/Depth",
+  "profile": "world",
+  "colorSpace": "Linear",
+  "vertexFile": "exports/zhenni-vfx-shaders/BladebearerDepth/shader.vert.glsl",
+  "fragmentFile": "exports/zhenni-vfx-shaders/BladebearerDepth/shader.frag.glsl",
+  "descriptorFile": "exports/zhenni-vfx-shaders/BladebearerDepth/shader.json",
+  "defaults": [
+    {
+      "name": "_MainTex_ST",
+      "property": false,
+      "value": {
+        "kind": "vector",
+        "number": 0.0,
+        "vector": [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "_MainTex",
+      "property": false,
+      "value": {
+        "kind": "textureDefault",
+        "text": "white",
+        "number": 0.0
+      }
+    },
+    {
+      "name": "_DisplacementTex_ST",
+      "property": false,
+      "value": {
+        "kind": "vector",
+        "number": 0.0,
+        "vector": [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "_DisplacementTex",
+      "property": false,
+      "value": {
+        "kind": "textureDefault",
+        "text": "gray",
+        "number": 0.0
+      }
+    },
+    {
+      "name": "_NoiseAtlasTex_ST",
+      "property": false,
+      "value": {
+        "kind": "vector",
+        "number": 0.0,
+        "vector": [
+          1.0,
+          1.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "_NoiseAtlasTex",
+      "property": false,
+      "value": {
+        "kind": "textureDefault",
+        "text": "gray",
+        "number": 0.0
+      }
+    },
+    {
+      "name": "_Color",
+      "property": false,
+      "value": {
+        "kind": "vector",
+        "number": 0.0,
+        "vector": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  ],
+  "keywords": [],
+  "approximations": [
+    "程序按 Linear 计算后编码到宿主 UNorm 场景；透明叠加沿用宿主的 Gamma 混合，HDR 超出场景格式范围的部分仍会截断。"
+  ],
+  "blend": false,
+  "depthTest": true,
+  "depthWrite": true,
+  "colorWrite": false,
+  "stencil": false,
+  "srcColor": "One",
+  "dstColor": "Zero",
+  "srcAlpha": "One",
+  "dstAlpha": "Zero",
+  "colorOp": "Add",
+  "alphaOp": "Add",
+  "cull": "None",
+  "stencilCompare": "Always",
+  "stencilPass": "Keep",
+  "stencilFail": "Keep",
+  "stencilZFail": "Keep",
+  "stencilRef": 0,
+  "stencilReadMask": 255,
+  "stencilWriteMask": 255,
+  "renderQueue": 2499,
+  "depthBiasConstant": 0.0,
+  "depthBiasSlope": 0.0
+}

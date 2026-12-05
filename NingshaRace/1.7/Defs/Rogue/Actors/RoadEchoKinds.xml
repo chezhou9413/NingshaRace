@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <PawnKindDef Name="NingshaRoad_EchoBase" Abstract="True">
+    <race>NingshaRace_SandGolem</race>
+    <defaultFactionDef>PlayerColony</defaultFactionDef>
+    <combatPower>20</combatPower>
+    <isFighter>true</isFighter>
+    <allowInMechClusters>false</allowInMechClusters>
+    <appearsRandomlyInCombatGroups>false</appearsRandomlyInCombatGroups>
+    <canArriveManhunter>false</canArriveManhunter>
+    <canBeScattered>false</canBeScattered>
+    <maxPerGroup>0</maxPerGroup>
+    <lifeStages><li>
+      <silhouetteGraphicData><texPath>Things/Pawn/Humanlike/Silhouettes/Silhouette_HumanAdult</texPath><graphicClass>Graphic_Single</graphicClass></silhouetteGraphicData>
+      <bodyGraphicData><texPath>Things/Pawn/Humanlike/Silhouettes/Silhouette_HumanAdult</texPath><graphicClass>Graphic_Multi</graphicClass><drawSize>1.5</drawSize></bodyGraphicData>
+    </li></lifeStages>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="NingshaRoad_EchoBase">
+    <defName>NingshaRoad_DiggerEcho</defName><label>掘沙者</label>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadEchoLoadout">
+      <weapon>MeleeWeapon_Knife</weapon>
+    </li></modExtensions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="NingshaRoad_EchoBase">
+    <defName>NingshaRoad_SpringGuardEcho</defName><label>守泉人</label>
+    <combatPower>45</combatPower>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadEchoLoadout">
+      <weapon>MeleeWeapon_Spear</weapon>
+      <apparel>
+        <li>NingshaRace_Apparel_Chestwrap</li><li>NingshaRace_Apparel_Shorts</li>
+        <li>NingshaRace_Apparel_Stonewrap</li><li>NingshaRoad_SpringShield</li>
+      </apparel>
+      <combatState>NingshaRoad_EchoGuard</combatState>
+    </li></modExtensions>
+  </PawnKindDef>
+
+  <PawnKindDef ParentName="NingshaRoad_EchoBase">
+    <defName>NingshaRoad_ScoutEcho</defName><label>沙哨</label>
+    <combatPower>40</combatPower>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadEchoLoadout">
+      <weapon>NingshaRace_SandBottle</weapon>
+      <apparel><li>NingshaRace_Apparel_CombatLiner</li><li>NingshaRace_Apparel_AdvancedTacticalCloak</li></apparel>
+      <inventory><li>NingshaRoad_ScoutScimitar</li></inventory>
+      <combatState>NingshaRoad_EchoScout</combatState>
+    </li></modExtensions>
+  </PawnKindDef>
+</Defs>

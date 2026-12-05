@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "shaderName": "NingshaRace/Zhenni/VFX/ImpactBurst",
+  "profile": "world",
+  "uiMasks": false,
+  "colorSpace": "Linear",
+  "grabTexture": null,
+  "geometry": null,
+  "vertexEntry": "vert",
+  "fragmentEntry": "frag",
+  "vertexFile": "shader.vert.glsl",
+  "fragmentFile": "shader.frag.glsl",
+  "arrays": {},
+  "properties": [
+    {
+      "name": "_Color",
+      "displayName": "主焰颜色",
+      "type": "Color",
+      "attributes": [],
+      "defaultValue": [
+        0.58,
+        0.12,
+        1,
+        1
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_SecondaryColor",
+      "displayName": "高光次色",
+      "type": "Color",
+      "attributes": [],
+      "defaultValue": [
+        0.38,
+        0.78,
+        1,
+        1
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_NoiseAtlasTex",
+      "displayName": "多通道无缝噪声图",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "gray",
+      "range": null
+    },
+    {
+      "name": "_SlashPatternTex",
+      "displayName": "刀光与速度丝图",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "gray",
+      "range": null
+    },
+    {
+      "name": "_PolarVfxTex",
+      "displayName": "极坐标冲击与铭文图",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "gray",
+      "range": null
+    },
+    {
+      "name": "_EffectTime",
+      "displayName": "游戏时间",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Progress",
+      "displayName": "生命周期进度",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Intensity",
+      "displayName": "发光强度",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        1
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Distortion",
+      "displayName": "扰动强度",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0.8
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Seed",
+      "displayName": "随机相位",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Mode",
+      "displayName": "模式索引",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    }
+  ],
+  "tags": {
+    "Queue": "Transparent",
+    "RenderType": "Transparent"
+  },
+  "states": {
+    "Cull": "Off",
+    "ZWrite": "Off",
+    "ZTest": "LEqual",
+    "Blend": "One OneMinusSrcAlpha"
+  },
+  "keywords": [],
+  "keywordGroups": [],
+  "approximations": [
+    "程序按 Linear 计算后编码到宿主 UNorm 场景；透明叠加沿用宿主的 Gamma 混合，HDR 超出场景格式范围的部分仍会截断。"
+  ]
+}

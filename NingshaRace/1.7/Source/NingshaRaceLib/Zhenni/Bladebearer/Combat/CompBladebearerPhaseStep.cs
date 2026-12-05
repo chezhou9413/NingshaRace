@@ -1,3 +1,4 @@
+using NingshaRaceLib.Zhenni.VFX;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -45,8 +46,10 @@ namespace NingshaRaceLib.Zhenni.Bladebearer
             if (distance < Props.minRange * Props.minRange || distance > Props.maxRange * Props.maxRange) return;
             if (!TryDestination(target, out IntVec3 destination)) return;
             Vector3 departure = Pawn.DrawPos;
+            Vector3 arrivalPos = destination.ToVector3ShiftedWithAltitude(departure.y);
             var effects = Pawn.Map.GetComponent<MapComponent_BladebearerPhaseEffects>();
             effects.Dissolve(this, departure, Props.departureSeconds, false);
+            Pawn.Map.GetComponent<MapComponent_ZhenniVfx>()?.SpawnPhaseDash(departure, arrivalPos);
             Pawn.pather.StopDead();
             Pawn.Position = destination;
             Pawn.Notify_Teleported(endCurrentJob: false, resetTweenedPos: true);

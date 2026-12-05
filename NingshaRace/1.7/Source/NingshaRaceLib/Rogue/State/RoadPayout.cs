@@ -1,0 +1,72 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Verse;
+
+namespace NingshaRaceLib.Rogue;
+
+//暂存玩家已经确认的实物，落地中断后只需继续投放尚未发还的部分。
+public sealed class RoadPayout : IThingHolder, IExposable
+{
+    private readonly RoadGame game;
+    private ThingOwner<Thing> contents;
+
+    //结算仓随当前游戏一起保存。
+    public RoadPayout(RoadGame game)
+    {
+        this.game = game;
+        contents = new ThingOwner<Thing>(this);
+    }
+
+    public IThingHolder ParentHolder => game;
+
+    //返回结算期间唯一拥有实物的容器。
+    public ThingOwner GetDirectlyHeldThings() => contents;
+
+    //将仍持有内容的物品纳入持有者遍历。
+    public void GetChildHolders(List<IThingHolder> children) =>
+        ThingOwnerUtility.AppendThingHoldersFromThings(children, contents);
+
+    //完整快照在任何搬运之前验证，某一次转移失败时逆序还原。
+    public void Stage(List<(Thing item, int count)> selection)
+    {
+        var transferred = new List<(Thing item, ThingOwner origin)>();
+        try
+        {
+            foreach (var (item, count) in selection)
+            {
+                var origin = item.holdingOwner;
+                int moved = origin.TryTransferToContainer(item, contents, count, out var stack, false);
+                if (moved > 0) transferred.Add((stack, origin));
+                if (moved != count) throw new InvalidOperationException("无法完整收取" + item.LabelCap + "。");
+            }
+        }
+        catch
+        {
+            for (int i = transferred.Count - 1; i >= 0; i--)
+            {
+                var (item, origin) = transferred[i];
+                if (!contents.TryTransferToContainer(item, origin))
+                    throw new InvalidOperationException("无法将" + item.LabelCap + "退回原容器。");
+            }
+            throw;
+        }
+    }
+
+    //按原始质量、材质和耐久落在祭坛附近；剩余堆叠随存档保留。
+    public bool Deliver(Map map, IntVec3 cell, Building_RoadAltar altar, out bool stored)
+    {
+        stored = false;
+        foreach (var item in contents.ToList())
+        {
+            RoadActors.ClearOrigin(item);
+            if (contents.TryDrop(item, cell, map, ThingPlaceMode.Near, out Thing _)) continue;
+            if (!altar.Spawned || !altar.StorePayout(item)) return false;
+            stored = true;
+        }
+        return true;
+    }
+
+    //仓内实物独立深存，不与队伍背包重复保存。
+    public void ExposeData() => Scribe_Deep.Look(ref contents, "contents", this);
+}

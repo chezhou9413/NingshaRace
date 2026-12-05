@@ -3,13 +3,17 @@ Shader "NingshaRace/Zhenni/Bowbearer/Ghost"
     Properties
     {
         _Color ("紫焰颜色与亮度", Color) = (0.7,0.38,1,1)
+        _SecondaryColor ("电浆高光色", Color) = (0.45,0.86,1,1)
         _Intensity ("发光强度", Float) = 1
         _DisplacementTex ("流动噪声", 2D) = "gray" {}
+        _NoiseAtlasTex ("多通道无缝噪声图", 2D) = "gray" {}
+        _SlashPatternTex ("刀光与焰舌图", 2D) = "gray" {}
+        _PolarVfxTex ("极坐标星芒与铭文图", 2D) = "gray" {}
         _EffectTime ("游戏时间", Float) = 0
         _Distortion ("扰动", Float) = 0.65
         _Glow ("辉光", Float) = 1.2
-        _Mode ("螺旋或爆焰", Float) = 0
-        _Progress ("爆焰进度", Float) = 0
+        _Mode ("模式", Float) = 0
+        _Progress ("进度", Float) = 0
         _Seed ("相位", Float) = 0
     }
     SubShader
@@ -24,123 +28,144 @@ Shader "NingshaRace/Zhenni/Bowbearer/Ghost"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
-            float4 _Color;
-            sampler2D _DisplacementTex;
+
+            float4 _Color, _SecondaryColor;
+            sampler2D _DisplacementTex, _NoiseAtlasTex, _SlashPatternTex, _PolarVfxTex;
             float _Intensity, _EffectTime, _Distortion, _Glow, _Mode, _Progress, _Seed;
-            struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; float4 color : COLOR; };
-            struct v2f { float4 vertex : SV_POSITION; float2 uv : TEXCOORD0; float4 color : COLOR; };
+
+            struct appdata
+            {
+                float4 vertex : POSITION;
+                float2 uv : TEXCOORD0;
+                float4 color : COLOR;
+            };
+
+            struct v2f
+            {
+                float4 vertex : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float4 color : COLOR;
+            };
 
             //沿用地图和预览提交的实际网格与颜色。
             v2f vert(appdata v)
             {
                 v2f o;
                 o.vertex = UnityObjectToClipPos(v.vertex);
-                o.uv = v.uv; o.color = v.color;
+                o.uv = v.uv;
+                o.color = v.color;
                 return o;
             }
 
-            //软光包围连续亮芯，流动噪声只扰动形态，不把整股螺旋切断。
+            //模式 0：双股/三股幽焰螺旋丝带，保留高辨识度立体编织感与电浆细脉。
             float4 trail(v2f i)
             {
-                float across = i.uv.x * 2 - 1;
-                float2 flow = float2(i.uv.y * 1.35 - _EffectTime * 1.7, across * 0.7 + _Seed);
-                float2 noise = tex2D(_DisplacementTex, flow).rg;
-                float detail = tex2D(_DisplacementTex, flow * 2.3 + float2(0, _EffectTime * .7)).r;
-                float center = (noise.x - .5) * .13 * _Distortion;
+                float across = i.uv.x * 2.0 - 1.0;
+                float distU = i.uv.y;
+                float fadeAge = saturate(i.color.a);
+
+                float2 flow = float2(distU * 0.95 - _EffectTime * 2.4, across * 0.55 + _Seed * 0.37);
+                float2 disp = tex2D(_DisplacementTex, flow).rg * 2.0 - 1.0;
+                float4 atlas = tex2D(_NoiseAtlasTex, float2(i.uv.x * 1.15, distU * 0.85 - _EffectTime * 2.9));
+                float4 pat = tex2D(_SlashPatternTex, float2(saturate(abs(across)), distU * 1.1 - _EffectTime * 3.1));
+
+                float center = (disp.x * 0.14 + (atlas.r - 0.5) * 0.15) * _Distortion;
                 float x = across - center;
-                float core = exp2(-x * x * 105);
-                float veil = exp2(-x * x * (9 + detail * 8));
-                float halo = exp2(-across * across * 4.5);
-                float edge = 1 - smoothstep(.65, 1, abs(across));
-                float flowLight = .7 + .3 * noise.y;
-                float fade = i.color.a * _Color.a * edge;
-                float3 hot = lerp(_Color.rgb, float3(1, .86, 1), .7);
-                float3 energy = hot * core * (2.8 + _Glow) * flowLight
-                    + _Color.rgb * (veil * .65 * flowLight + halo * _Glow * .24);
-                return float4(energy * _Intensity * i.color.rgb * fade, (veil * .18 + core * .12) * fade);
+                float ax = abs(x);
+
+                float inkEnv = (1.0 - smoothstep(0.45, 0.95, ax)) * smoothstep(lerp(0.84, 0.12, fadeAge), lerp(0.96, 0.28, fadeAge), atlas.b * 0.55 + pat.g * 0.45 + (1.0 - ax) * 0.35);
+                float core = exp2(-x * x * 88.0) * (0.78 + 0.32 * atlas.r);
+                float ribbonFlame = exp2(-x * x * (8.5 + pat.g * 8.0)) * (0.55 + 0.60 * pat.g);
+                float plasmaVein = exp2(-x * x * 20.0) * atlas.g * (0.60 + 0.50 * pat.b);
+                float halo = exp2(-across * across * 4.0) * (1.0 - smoothstep(0.75, 1.0, abs(across)));
+
+                float3 darkInk = float3(0.015, 0.004, 0.05);
+                float3 violet = lerp(_Color.rgb * 1.05, _SecondaryColor.rgb * 1.25, saturate(plasmaVein * 0.7 + core * 0.35));
+                float3 hot = lerp(_SecondaryColor.rgb, float3(1.0, 0.95, 1.0), 0.72) * (1.85 + _Glow * 0.65);
+
+                float3 col = darkInk * inkEnv * 0.92;
+                col = lerp(col, violet * (0.7 + 0.45 * atlas.r), saturate(ribbonFlame * 1.05));
+                col += violet * (halo * _Glow * 0.20 + plasmaVein * (0.95 + _Glow * 0.35));
+                col += hot * core;
+                col *= _Intensity * i.color.rgb;
+
+                float fade = fadeAge * _Color.a * (1.0 - smoothstep(0.78, 1.0, abs(across)));
+                float brightAmt = saturate(core + plasmaVein * 0.55);
+                float outAlpha = saturate(inkEnv * 0.84 * (1.0 - brightAmt * 0.68) + ribbonFlame * 0.22) * fade;
+                return float4(col * saturate(inkEnv + ribbonFlame + core + halo * 0.45) * fade, outAlpha);
             }
 
-            //圆润的亮芯、翻卷焰团和散开的薄雾共用连续软边，避免箭头拼片轮廓。
-            float4 burst(v2f i)
+            //模式 1：中心高速穿刺流光束。
+            float4 coreBeam(v2f i)
             {
-                float2 p = i.uv * 2 - 1;
+                float across = i.uv.x * 2.0 - 1.0;
+                float distU = i.uv.y;
+                float fadeAge = saturate(i.color.a);
+
+                float4 atlas = tex2D(_NoiseAtlasTex, float2(i.uv.x * 1.2, distU * 1.35 - _EffectTime * 4.8));
+                float4 pat = tex2D(_SlashPatternTex, float2(saturate(abs(across)), distU * 1.5 - _EffectTime * 5.2));
+                float x = across + (atlas.r - 0.5) * 0.08 * _Distortion;
+                float ax = abs(x);
+
+                float darkBorder = exp2(-ax * ax * 10.0) * (1.0 - smoothstep(0.55, 0.98, ax));
+                float needle = exp2(-ax * ax * 110.0);
+                float slipstream = exp2(-ax * ax * 18.0) * (0.45 + 0.70 * pat.a + 0.40 * atlas.g);
+
+                float3 ink = float3(0.014, 0.004, 0.048);
+                float3 mid = lerp(_Color.rgb * 1.05, _SecondaryColor.rgb * 1.3, saturate(atlas.g * 0.6 + slipstream * 0.45));
+                float3 hot = lerp(_SecondaryColor.rgb, float3(1.0, 0.96, 1.0), 0.76) * (2.0 + _Glow * 0.6);
+
+                float3 col = ink * darkBorder + mid * slipstream + hot * needle;
+                col *= _Intensity * i.color.rgb;
+
+                float fade = fadeAge * _Color.a;
+                float outAlpha = saturate(darkBorder * 0.82 * (1.0 - saturate(needle + slipstream * 0.35))) * fade;
+                return float4(col * saturate(darkBorder + slipstream + needle) * fade, outAlpha);
+            }
+
+            //模式 2：挽弓蓄力汇聚魔阵（精细清晰铭文环 + 聚能吸流 + 宝石般锐利亮核，不糊成大白团）。
+            float4 chargeHalo(v2f i)
+            {
+                float t = saturate(_Progress);
+                float2 p = i.uv * 2.0 - 1.0;
                 float r = length(p);
-                float t = saturate(_Progress);
-                float2 flow = p * 1.6 + float2(_Seed, -_EffectTime * .45);
-                float2 noise = tex2D(_DisplacementTex, flow).rg;
-                float detail = tex2D(_DisplacementTex, flow * 2.7 + float2(_EffectTime * .3, 0)).r;
-                float warped = max(0, r + ((noise.x - .5) * .18 + (detail - .5) * .06) * _Distortion);
-                float sphere = sqrt(saturate(1 - r * r));
-                float shellRadius = .18 + .53 * sqrt(t);
-                float shellDistance = (warped - shellRadius) / (.13 + t * .08);
-                float shell = exp2(-shellDistance * shellDistance) * (.35 + .65 * noise.y);
-                float body = exp2(-warped * warped / (.025 + t * .25)) * (.45 + .55 * detail) * sphere;
-                float flash = exp2(-t * 24 - r * r * 32);
-                float halo = exp2(-r * r * 4) * (1 - t);
-                float edge = 1 - smoothstep(.72, 1, r);
-                float fade = (1 - smoothstep(.22, 1, t)) * edge * _Color.a * i.color.a;
-                float3 hot = lerp(_Color.rgb, float3(1, .88, 1), .75);
-                float3 energy = hot * (flash * 4.5 + body * (1.3 + _Glow))
-                    + _Color.rgb * (shell * (1 + _Glow * .6) + halo * _Glow * .3);
-                return float4(energy * _Intensity * fade * i.color.rgb, (body * .22 + shell * .12) * fade);
+                float angle = atan2(p.y, p.x);
+                float ang01 = (angle + 3.14159265) / 6.2831853;
+
+                float rot = -_EffectTime * 1.65 + _Seed;
+                float s = sin(rot), c = cos(rot);
+                float2 rotUv = float2(p.x * c - p.y * s, p.x * s + p.y * c) * 0.5 + 0.5;
+                float4 polarRot = tex2D(_PolarVfxTex, rotUv);
+                float4 polarStatic = tex2D(_PolarVfxTex, i.uv);
+
+                float4 suction = tex2D(_NoiseAtlasTex, float2(ang01 * 4.0, r * 1.8 + _EffectTime * 2.4));
+                float wisps = smoothstep(0.55, 0.92, suction.r * 0.6 + suction.g * 0.6) * smoothstep(0.14, 0.38, r) * (1.0 - smoothstep(0.72, 0.96, r));
+
+                float rune = pow(max(polarRot.a, 0.0001), 1.35) * smoothstep(0.12, 0.85, t);
+                float star = pow(max(polarStatic.g, 0.0001), 1.55) * smoothstep(0.35, 1.0, t);
+                float centerOrb = exp2(-r * r * (68.0 - t * 18.0)) * (0.45 + 0.75 * t);
+                float darkWell = exp2(-r * r * 12.0) * (1.0 - centerOrb * 0.85) * 0.65;
+
+                float3 darkInk = float3(0.012, 0.003, 0.042);
+                float3 mid = lerp(_Color.rgb * 0.95, _SecondaryColor.rgb * 1.25, saturate(t * 0.55 + suction.g * 0.45));
+                float3 hot = lerp(_SecondaryColor.rgb, float3(1.0, 0.95, 1.0), 0.72) * (1.65 + _Glow * 0.45);
+
+                float3 col = darkInk * darkWell + mid * (wisps * 0.72 + rune * 0.95) + hot * (star * 0.85 + centerOrb * 1.15);
+                col *= _Intensity * i.color.rgb;
+
+                float edge = 1.0 - smoothstep(0.88, 1.0, r);
+                float fade = smoothstep(0.0, 0.12, t) * edge * _Color.a * i.color.a;
+                float outAlpha = saturate(darkWell * 0.75 + rune * 0.35 + wisps * 0.25) * fade;
+                return float4(col * fade, outAlpha);
             }
 
-            //连续密度团同时累积法线方向，让爆焰各瓣具有一致的明暗体积。
-            void lobe(float3 point, float3 center, float radius, inout float density, inout float3 normal)
-            {
-                float3 delta = (point - center) / radius;
-                float weight = exp2(-dot(delta, delta) * 3);
-                density += weight;
-                normal += weight * delta / radius;
-            }
-
-            //沿视线积分五瓣翻卷焰团，前层吸收后层；薄冲击波与短亮芯分开衰减。
-            float4 empoweredBurst(v2f i)
-            {
-                float2 p = i.uv * 2 - 1;
-                float t = saturate(_Progress);
-                float grow = .15 + .73 * (1 - exp2(-t * 7));
-                float fade = (1 - smoothstep(.35, 1, t)) * _Color.a * i.color.a;
-                float3 sum = 0;
-                float transmission = 1;
-                [unroll] for (int step = 0; step < 14; step++)
-                {
-                    float3 point = float3(p.x, p.y - t * .12, .95 - step * .145) / grow;
-                    float2 flow = point.xy * 1.3 + point.z * float2(.61, -.43) + float2(_Seed, -_EffectTime * .48);
-                    float noise = tex2D(_DisplacementTex, flow).r;
-                    float detail = tex2D(_DisplacementTex, flow * 2.8 + _EffectTime * .12).g;
-                    point += (float3(noise, detail, noise - detail) - float3(.5, .5, 0)) * .18 * _Distortion;
-                    float density = 0; float3 normal = 0;
-                    lobe(point, float3(0, -.12, 0), .58, density, normal);
-                    lobe(point, float3(-.35, .10, .08), .43, density, normal);
-                    lobe(point, float3(.36, .10, -.10), .44, density, normal);
-                    lobe(point, float3(-.06, .44, -.02), .4, density, normal);
-                    lobe(point, float3(.19, .32, .25), .32, density, normal);
-                    density = max(0, density - .1) * (.45 + .8 * noise);
-                    float alpha = (1 - exp2(-density * .85)) * fade;
-                    float light = .22 + .78 * saturate(dot(normalize(normal + .00001), normalize(float3(-.5, .65, .8))));
-                    float rim = pow(saturate(1 - density), 2) * (.35 + .65 * detail);
-                    float veins = pow(light, 4) * sqrt(saturate(density)) * (.7 + .3 * noise);
-                    float3 shade = _Color.rgb * (.12 + .55 * light)
-                        + float3(.25, .55, .85) * rim * light * (.75 + _Glow)
-                        + lerp(_Color.rgb, float3(.45, .8, 1), .55) * veins * .45;
-                    shade *= lerp(.5, 1, saturate(point.y * .6 + .65));
-                    sum += transmission * shade * alpha;
-                    transmission *= 1 - alpha;
-                }
-                float2 ground = float2(p.x, (p.y + t * .18) * 1.65);
-                float radius = .12 + .78 * sqrt(t);
-                float ring = exp2(-pow((length(ground) - radius) / .035, 2)) * pow(1 - t, 2);
-                float flash = exp2(-t * 38 - dot(p, p) * 150);
-                float edge = 1 - smoothstep(.88, 1, length(p));
-                float ringDepth = p.y > -t * .18 ? transmission : 1;
-                sum += (_Color.rgb * ring * .3 * ringDepth + float3(.7, .85, 1) * flash * 1.5) * fade;
-                return float4(sum * _Intensity * edge * i.color.rgb, (1 - transmission) * edge);
-            }
-
-            //普通箭沿用原效果，强化箭单独进入体积积分分支。
+            //根据模式分发至螺旋、中心流光或蓄力法阵分支。
             float4 frag(v2f i) : SV_Target
-            { return _Mode < .5 ? trail(i) : _Mode < 1.5 ? burst(i) : empoweredBurst(i); }
+            {
+                if (_Mode < 0.5) return trail(i);
+                if (_Mode < 1.5) return coreBeam(i);
+                return chargeHalo(i);
+            }
             ENDCG
         }
     }

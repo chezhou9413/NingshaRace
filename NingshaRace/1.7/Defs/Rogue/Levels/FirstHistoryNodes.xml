@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 战场沿用已发布的 CL 地图。节点名称、骰面映射与结算均可独立编辑。 -->
+  <NingshaRaceLib.Rogue.RoadNodeDef Name="NingshaRoad_OutpostNode" Abstract="True">
+    <kind>battle</kind><iconPath>UI/Rogue/Battle</iconPath><difficulty>常规作战</difficulty>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadLevelExtension">
+      <template>NingshaRoad_TrainingOutpostMap</template><useMapDescription>false</useMapDescription>
+      <variants><greatFailure>failure</greatFailure><failure>failure</failure><success>base</success><greatSuccess>base</greatSuccess></variants>
+    </li></modExtensions>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef ParentName="NingshaRoad_OutpostNode">
+    <defName>NingshaRoad_RoadsideFight</defName><label>失守前哨</label>
+    <description>突破把守旧路的巡兵，从对侧出口继续深入。</description><rewardPreview>从物资、装备与遗物中择一。</rewardPreview>
+    <rewardPools><li>NingshaRoad_RewardA</li><li>NingshaRoad_RewardB</li><li>NingshaRoad_RewardC</li></rewardPools>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef ParentName="NingshaRoad_OutpostNode">
+    <defName>NingshaRoad_ElitePatrol</defName><label>险路相逢</label><kind>elite</kind><difficulty>精英作战</difficulty>
+    <description>巡兵已经封住退路。</description><rewardPreview>必得 8 份灰和 3 枚颤音，另选关卡奖励。</rewardPreview>
+    <dice><greatFailure>25</greatFailure><failure>40</failure><success>25</success><greatSuccess>10</greatSuccess></dice>
+    <guaranteedRewards><NingshaRoad_Ash>8</NingshaRoad_Ash><NingshaRoad_Echo>3</NingshaRoad_Echo></guaranteedRewards>
+    <rewardPools><li>NingshaRoad_RewardB</li><li>NingshaRoad_RewardC</li></rewardPools>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef Name="NingshaRoad_GateBoss" Abstract="True">
+    <kind>boss</kind><rollDice>false</rollDice><iconPath>UI/Rogue/Final</iconPath><difficulty>关底作战</difficulty>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadLevelExtension">
+      <template>NingshaRoad_TrainingGateMap</template><useMapDescription>false</useMapDescription>
+      <variants><success>base</success></variants>
+    </li></modExtensions>
+    <rewardPools><li>NingshaRoad_RewardA</li><li>NingshaRoad_RewardC</li></rewardPools>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef ParentName="NingshaRoad_GateBoss">
+    <defName>NingshaRoad_RoadWarden</defName><label>圣坛守门者</label><description>清除守卫，从归门结束本层。</description>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef ParentName="NingshaRoad_GateBoss">
+    <defName>NingshaRoad_LastWarden</defName><label>王庭最后的守卫</label><description>穿过尽头的石门，取回王庭的秘史。</description>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_Wayfarer</defName><label>旧路引路人</label><kind>event</kind><iconPath>UI/Rogue/Route</iconPath>
+    <description>旅人带着一枚能开启王庭密道的旧印。</description>
+    <options>
+      <li><label>接受密钥</label><description>取得隐藏层凭证，深入时才会判定入口是否开启。</description><guaranteed>true</guaranteed><unlockPass>true</unlockPass></li>
+      <li><label>领取行粮</label><guaranteed>true</guaranteed><rewards><NingshaRoad_Ash>12</NingshaRoad_Ash><NingshaRoad_Reason>1</NingshaRoad_Reason></rewards></li>
+    </options>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_FindCache</defName><label>不期而遇</label><kind>event</kind><iconPath>UI/Rogue/Route</iconPath>
+    <description>旧驿站中有一只留着印记的箱子。</description><optionCount>1</optionCount>
+    <options>
+      <li><label>查看驿站账簿</label><guaranteed>true</guaranteed><looseness>2</looseness><rewards><NingshaRoad_Reason>1</NingshaRoad_Reason></rewards></li>
+      <li><label>撬开木箱</label><weight>3</weight><chance>0.8</chance><prizePool>NingshaRoad_RewardB</prizePool></li>
+      <li><label>追击运货的守卫</label><weight>1</weight><battle>NingshaRoad_ElitePatrol</battle></li>
+    </options>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_SandRite</defName><label>沙海祭礼</label><kind>ritual</kind><iconPath>UI/Rogue/Relic</iconPath>
+    <description>祭盘上有三处供奉的位置。</description>
+    <options>
+      <li><label>献灰祈愿</label><guaranteed>true</guaranteed><costs><NingshaRoad_Ash>8</NingshaRoad_Ash></costs><prizePool>NingshaRoad_RewardC</prizePool></li>
+      <li><label>以理性交换物资</label><guaranteed>true</guaranteed><costs><NingshaRoad_Reason>1</NingshaRoad_Reason></costs><prizePool>NingshaRoad_RewardB</prizePool></li>
+      <li><label>聆听深层回声</label><guaranteed>true</guaranteed><rewards><NingshaRoad_Echo>5</NingshaRoad_Echo></rewards><unlockPass>true</unlockPass></li>
+    </options>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_MirrorTrader</defName><label>镜中行商</label><kind>shop</kind><iconPath>Things/Rogue/Ash</iconPath>
+    <description>行商接受未熄之灰，货架在进入节点时确定。</description><optionCount>2~3</optionCount>
+    <options>
+      <li><label>可塑之魂</label><guaranteed>true</guaranteed><stock>2</stock><costs><NingshaRoad_Ash>25</NingshaRoad_Ash></costs><rewards><NingshaRoad_Soul>1</NingshaRoad_Soul></rewards></li>
+      <li><label>蛇之理性</label><guaranteed>true</guaranteed><fixedPrice>true</fixedPrice><stock>3</stock><costs><NingshaRoad_Ash>20</NingshaRoad_Ash></costs><rewards><NingshaRoad_Reason>1</NingshaRoad_Reason></rewards></li>
+      <li><label>塑沙技能书</label><weight>3</weight><costs><NingshaRoad_Ash>30</NingshaRoad_Ash></costs><rewards><NingshaRoad_SandTablet>1</NingshaRoad_SandTablet></rewards></li>
+      <li><label>良好蛇腹剑</label><weight>1</weight><costs><NingshaRoad_Ash>65</NingshaRoad_Ash></costs><rewards><NingshaRace_SnakeBellySword><count>1</count><quality>Good</quality></NingshaRace_SnakeBellySword></rewards></li>
+      <li><label>沙瓶</label><weight>2</weight><costs><NingshaRoad_Ash>50</NingshaRoad_Ash></costs><rewards><NingshaRace_SandBottle>1</NingshaRace_SandBottle></rewards></li>
+      <li><label>残影召唤卷</label><weight>1</weight><chance>0.7</chance><costs><NingshaRoad_Ash>55</NingshaRoad_Ash></costs><rewards><NingshaRoad_RecruitScroll>1</NingshaRoad_RecruitScroll></rewards></li>
+      <li><label>秘藏遗物</label><weight>1</weight><minLooseness>30</minLooseness><costs><NingshaRoad_Ash>180</NingshaRoad_Ash></costs><rewards><NingshaRoad_SnakeRing>1</NingshaRoad_SnakeRing></rewards></li>
+    </options>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+  <NingshaRaceLib.Rogue.RoadNodeDef>
+    <defName>NingshaRoad_Treasure</defName><label>奇物选择</label><kind>reward</kind><iconPath>UI/Rogue/Relic</iconPath>
+    <description>从石匣中选取一件物资，通过后深入下一层。</description>
+    <rewardPools><li>NingshaRoad_RewardC</li><li>NingshaRoad_RewardB</li><li>NingshaRoad_RewardA</li></rewardPools>
+  </NingshaRaceLib.Rogue.RoadNodeDef>
+</Defs>

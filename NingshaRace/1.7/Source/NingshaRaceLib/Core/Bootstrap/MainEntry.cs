@@ -1,7 +1,6 @@
 using HarmonyLib;
 using Verse;
 
-using NingshaRaceLib.Core.Defs;
 using NingshaRaceLib.Race.Rendering.BodyAddons;
 
 namespace NingshaRaceLib.Core.Bootstrap
@@ -10,11 +9,11 @@ namespace NingshaRaceLib.Core.Bootstrap
     [StaticConstructorOnStartup]
     public static class MainEntry
     {
-        //启动时只挂载常驻补丁，异步时序分类由首次启用入口负责挂载。
+        //注册本模组的补丁并初始化种族附加贴图。
         static MainEntry()
         {
             var harmony = new Harmony("chezhou.race.ningsharace");
-            harmony.PatchAllUncategorized(typeof(MainEntry).Assembly);
+            harmony.PatchAll(typeof(MainEntry).Assembly);
             BodyAddonLinkFallbackUtility.Initialize();
             BodyAddonTextureScaleUtility.Initialize();
         }

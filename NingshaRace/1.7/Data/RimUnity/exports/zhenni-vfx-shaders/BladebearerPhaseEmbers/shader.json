@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "shaderName": "NingshaRace/Zhenni/Bladebearer/PhaseEmbers",
+  "profile": "world",
+  "uiMasks": false,
+  "colorSpace": "Linear",
+  "grabTexture": null,
+  "geometry": null,
+  "vertexEntry": "emberVert",
+  "fragmentEntry": "emberFrag",
+  "vertexFile": "shader.vert.glsl",
+  "fragmentFile": "shader.frag.glsl",
+  "arrays": {},
+  "properties": [
+    {
+      "name": "_MainTex",
+      "displayName": "实体轮廓",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "white",
+      "range": null
+    },
+    {
+      "name": "_DisplacementTex",
+      "displayName": "循环置换图 RG",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "gray",
+      "range": null
+    },
+    {
+      "name": "_NoiseAtlasTex",
+      "displayName": "多通道无缝噪声图",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "gray",
+      "range": null
+    },
+    {
+      "name": "_Color",
+      "displayName": "颜色与透明度",
+      "type": "Color",
+      "attributes": [],
+      "defaultValue": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_PhaseAge",
+      "displayName": "阶段经过秒数",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_PhaseDuration",
+      "displayName": "剥离或聚合秒数",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0.2
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_PhaseLifetime",
+      "displayName": "火屑存活秒数",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0.9
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_PhaseAssemble",
+      "displayName": "聚合方向",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_PhaseInitial",
+      "displayName": "起始剥离进度",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    }
+  ],
+  "tags": {
+    "Queue": "Transparent",
+    "RenderType": "Transparent"
+  },
+  "states": {
+    "Cull": "Off",
+    "ZWrite": "Off",
+    "ZTest": "LEqual",
+    "Blend": "One OneMinusSrcAlpha"
+  },
+  "keywords": [],
+  "keywordGroups": [],
+  "approximations": [
+    "程序按 Linear 计算后编码到宿主 UNorm 场景；透明叠加沿用宿主的 Gamma 混合，HDR 超出场景格式范围的部分仍会截断。"
+  ]
+}

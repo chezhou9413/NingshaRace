@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "shaderName": "NingshaRace/Zhenni/Bowbearer/Ghost",
+  "profile": "world",
+  "uiMasks": false,
+  "colorSpace": "Linear",
+  "grabTexture": null,
+  "geometry": null,
+  "vertexEntry": "vert",
+  "fragmentEntry": "frag",
+  "vertexFile": "shader.vert.glsl",
+  "fragmentFile": "shader.frag.glsl",
+  "arrays": {},
+  "properties": [
+    {
+      "name": "_Color",
+      "displayName": "紫焰颜色与亮度",
+      "type": "Color",
+      "attributes": [],
+      "defaultValue": [
+        0.7,
+        0.38,
+        1,
+        1
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_SecondaryColor",
+      "displayName": "电浆高光色",
+      "type": "Color",
+      "attributes": [],
+      "defaultValue": [
+        0.45,
+        0.86,
+        1,
+        1
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Intensity",
+      "displayName": "发光强度",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        1
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_DisplacementTex",
+      "displayName": "流动噪声",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "gray",
+      "range": null
+    },
+    {
+      "name": "_NoiseAtlasTex",
+      "displayName": "多通道无缝噪声图",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "gray",
+      "range": null
+    },
+    {
+      "name": "_SlashPatternTex",
+      "displayName": "刀光与焰舌图",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "gray",
+      "range": null
+    },
+    {
+      "name": "_PolarVfxTex",
+      "displayName": "极坐标星芒与铭文图",
+      "type": "2D",
+      "attributes": [],
+      "defaultValue": null,
+      "defaultTexture": "gray",
+      "range": null
+    },
+    {
+      "name": "_EffectTime",
+      "displayName": "游戏时间",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Distortion",
+      "displayName": "扰动",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0.65
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Glow",
+      "displayName": "辉光",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        1.2
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Mode",
+      "displayName": "模式",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Progress",
+      "displayName": "进度",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    },
+    {
+      "name": "_Seed",
+      "displayName": "相位",
+      "type": "Float",
+      "attributes": [],
+      "defaultValue": [
+        0
+      ],
+      "defaultTexture": null,
+      "range": null
+    }
+  ],
+  "tags": {
+    "Queue": "Transparent",
+    "RenderType": "Transparent"
+  },
+  "states": {
+    "Cull": "Off",
+    "ZWrite": "Off",
+    "ZTest": "LEqual",
+    "Blend": "One OneMinusSrcAlpha"
+  },
+  "keywords": [],
+  "keywordGroups": [],
+  "approximations": [
+    "程序按 Linear 计算后编码到宿主 UNorm 场景；透明叠加沿用宿主的 Gamma 混合，HDR 超出场景格式范围的部分仍会截断。"
+  ]
+}

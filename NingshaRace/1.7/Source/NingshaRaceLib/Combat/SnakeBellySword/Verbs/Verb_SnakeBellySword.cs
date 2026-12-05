@@ -70,8 +70,9 @@ namespace NingshaRaceLib.Combat.SnakeBellySword.Verbs
                 return false;
             }
 
-            CasterPawn.rotationTracker.Face(primaryTarget.DrawPos);
-            Vector3 attackDirection = SnakeBellySwordCombatUtility.HorizontalDirection(CasterPawn.DrawPos, primaryTarget.DrawPos);
+            Vector3 targetCenter = currentTarget.Cell.ToVector3Shifted();
+            CasterPawn.rotationTracker.FaceCell(currentTarget.Cell);
+            Vector3 attackDirection = SnakeBellySwordCombatUtility.HorizontalDirection(CasterPawn.Position.ToVector3Shifted(), targetCenter);
             SnakeBellySwordCombatUtility.BeginAttack(this, attackDirection);
             GameComponent_SnakeBellySwordAttacks.Current.Register(this, attackDirection);
 

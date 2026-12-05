@@ -12,6 +12,7 @@
     <Reference Include="RimUnity" HintPath="$(RimUnityDir)/1.7/Assemblies/RimUnity.dll" />
     <Reference Include="AlienRace" HintPath="$(ChezhouLibDir)/Source/.build/references/1.7/AlienRace.dll" />
     <Reference Include="RimWorld" HintPath="$(RimWorldDir)/RimWorld.dll" />
+    <Reference Include="Brutal.ImGui" HintPath="$(RimWorldDir)/Brutal.ImGui.dll" />
     <Reference Include="Brutal.Vulkan" HintPath="$(RimWorldDir)/Brutal.Vulkan.dll" />
     <Reference Include="Brutal.Vulkan.Abstractions" HintPath="$(RimWorldDir)/Brutal.Vulkan.Abstractions.dll" />
     <Reference Include="Brutal.Core.Common" HintPath="$(RimWorldDir)/Brutal.Core.Common.dll" />

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <HediffDef>
+    <defName>NingshaRoad_MidnightEnemy</defName>
+    <label>历史侵蚀 · 午夜</label>
+    <description>历史颤音让这名守卫的身体部位生命提高 10%。</description>
+    <hediffClass>Hediff</hediffClass>
+    <isBad>false</isBad>
+    <stages><li><statFactors><HealthMultiplier>1.10</HealthMultiplier></statFactors></li></stages>
+  </HediffDef>
+  <HediffDef>
+    <defName>NingshaRoad_DarkEnemy</defName>
+    <label>历史侵蚀 · 永暗</label>
+    <description>守卫的身体部位生命提高 25%，利器、钝器护甲各提高 5%，移动速度提高 0.15 格/秒。</description>
+    <hediffClass>Hediff</hediffClass>
+    <isBad>false</isBad>
+    <stages>
+      <li>
+        <statFactors><HealthMultiplier>1.25</HealthMultiplier></statFactors>
+        <statOffsets><ArmorRating_Blunt>0.05</ArmorRating_Blunt><ArmorRating_Sharp>0.05</ArmorRating_Sharp><MoveSpeed>0.15</MoveSpeed></statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+</Defs>
