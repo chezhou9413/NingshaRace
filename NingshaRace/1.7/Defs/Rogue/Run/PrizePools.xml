@@ -9,9 +9,9 @@
     </entries>
   </NingshaRaceLib.Rogue.RoadPrizePoolDef>
   <NingshaRaceLib.Rogue.RoadPrizePoolDef>
-    <defName>NingshaRoad_RewardB</defName><label>装备与技艺</label>
+    <defName>NingshaRoad_RewardB</defName><useBookWeight>true</useBookWeight><label>装备与技艺</label>
     <entries>
-      <li><items><li>NingshaRoad_SandTablet</li></items><weight>30</weight></li>
+      <li><items><li>NingshaRoad_SandTablet</li><li>NingshaRoad_QuicksandTablet</li></items><weight>30</weight></li>
       <li><item>NingshaRace_SnakeBellySword</item><weight>20</weight><qualityRange>Normal~Good</qualityRange></li>
       <li><item>NingshaRace_SandBottle</item><weight>15</weight><qualityRange>Normal~Normal</qualityRange></li>
     </entries>
@@ -20,7 +20,7 @@
     <defName>NingshaRoad_RewardC</defName><label>遗物与残影</label>
     <entries>
       <li><randomRelic>true</randomRelic><weight>25</weight></li>
-      <li><recruits><li>NingshaRoad_CandidateScout</li></recruits><weight>10</weight><declineAsh>15</declineAsh></li>
+      <li><recruits><li>NingshaRoad_CandidateScout</li><li>NingshaRoad_CandidateRookie</li></recruits><weight>10</weight><declineAsh>15</declineAsh></li>
       <li><item>NingshaRoad_RecruitScroll</item><weight>20</weight></li>
     </entries>
   </NingshaRaceLib.Rogue.RoadPrizePoolDef>

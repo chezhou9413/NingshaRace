@@ -4,10 +4,11 @@
     <defName>NingshaRoad_FirstHistory</defName><label>第一历史区 · 往昔之路</label><order>10</order>
     <description>深入三层旧王庭。接受引路人的密钥后，有机会越过第三层归门，前往隐藏第四层。</description>
     <difficulty>NingshaRoad_HistoryDifficulty</difficulty><ending>NingshaRoad_CourtEnd</ending>
+    <shopSteps><li><threshold>30</threshold><dialogue>秘藏货品已经向你开放。</dialogue></li></shopSteps>
     <teamLimit>4</teamLimit><exportPointsPerLayer>10</exportPointsPerLayer><ripplesPerLayer>3</ripplesPerLayer><overflowAshPerSoul>10</overflowAshPerSoul>
     <dice><greatFailure>15</greatFailure><failure>25</failure><success>40</success><greatSuccess>20</greatSuccess></dice>
     <strategies><li>NingshaRoad_Ascetic</li><li>NingshaRoad_Scavenger</li><li>NingshaRoad_Faris</li></strategies>
-    <recruits><li>NingshaRoad_CandidateDigger</li><li>NingshaRoad_CandidateGuard</li><li>NingshaRoad_CandidateScout</li></recruits><recruitCandidates>3</recruitCandidates>
+    <recruits><li>NingshaRoad_CandidateDigger</li><li>NingshaRoad_CandidateGuard</li><li>NingshaRoad_CandidateScout</li><li>NingshaRoad_CandidateRookie</li><li>NingshaRoad_CandidateFaris</li><li>NingshaRoad_CandidatePriest</li></recruits><recruitCandidates>3</recruitCandidates>
     <layers>
       <li>
         <label>幽静小路</label><extraLinkChance>0.35</extraLinkChance>

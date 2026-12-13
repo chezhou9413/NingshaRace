@@ -18,14 +18,6 @@ internal static class RoadViewPatches
             newTab == MainButtonDefOf.Inspect && run.Phase == RoadPhase.Battle;
     }
 
-    //所有地图切换都经由 Game.CurrentMap，关卡回收时由局面指定返回地图。
-    [HarmonyPrefix, HarmonyPatch(typeof(Game), nameof(Game.CurrentMap), MethodType.Setter)]
-    private static bool AllowMap(Map value)
-    {
-        var run = RoadGame.Active;
-        return run == null || value == (run.LevelMap ?? run.HomeMap);
-    }
-
     //消息、警报和人物快捷键不能选中或定位到现实地图上的对象。
     [HarmonyPostfix, HarmonyPatch(typeof(CameraJumper), nameof(CameraJumper.GetAdjustedTarget))]
     private static void LimitJump(ref GlobalTargetInfo __result)

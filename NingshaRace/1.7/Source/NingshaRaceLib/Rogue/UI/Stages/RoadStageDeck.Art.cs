@@ -99,18 +99,21 @@ internal static partial class RoadStageDeck
         }
     }
 
-    //绘制选中时的绿松石玉石锁印及一次短爆发。
-    private static void DrawJadeSeal(Vector2 center, string cardId, float burstRadius, float alpha)
+    //先落短笔再挑起长笔，勾选完成后保留清晰的静态标记。
+    private static void DrawJadeSeal(Vector2 center, string cardId, float alpha)
     {
-        RoadAtmosphere.Bloom(center, 24f, Jade, 0.34f * alpha);
-        RoadUiStyle.DrawBox(new Rect(center.x - 10f, center.y - 10f, 20f, 20f), RoadUiStyle.WithAlpha(RockRecess, 0.96f * alpha), RoadUiStyle.WithAlpha(Gold, alpha), 1.5f);
-        Widgets.DrawBoxSolid(new Rect(center.x - 5f, center.y - 5f, 10f, 10f), RoadUiStyle.WithAlpha(Jade, alpha));
-        Widgets.DrawBoxSolid(new Rect(center.x - 2f, center.y - 2f, 4f, 4f), RoadUiStyle.WithAlpha(Bone, 0.92f * alpha));
-        if (string.Equals(burstCardId, cardId, StringComparison.Ordinal))
-        {
-            float p = (Time.realtimeSinceStartup - burstStart) / 0.42f;
-            if (p >= 0f && p < 1f) RoadAtmosphere.Burst(center, burstRadius, p, Jade);
-        }
+        float age = string.Equals(burstCardId, cardId, StringComparison.Ordinal)
+            ? Time.realtimeSinceStartup - burstStart : 1f;
+        float t = Mathf.Clamp01(age / 0.14f);
+        if (age < 0.28f) RoadAtmosphere.Burst(center, 32f, age / 0.28f, Jade);
+        RoadUiStyle.DrawBox(new Rect(center.x - 11f, center.y - 11f, 22f, 22f),
+            RoadUiStyle.WithAlpha(Color.Lerp(SkyDeep, Jade, 0.35f), alpha), RoadUiStyle.WithAlpha(Jade, alpha), 1.5f);
+        Vector2 start = center + new Vector2(-6f, 0f);
+        Vector2 bend = center + new Vector2(-2f, 4f);
+        Vector2 end = center + new Vector2(6f, -5f);
+        Color ink = RoadUiStyle.WithAlpha(Color.white, alpha);
+        if (t > 0f) Widgets.DrawLine(start, Vector2.Lerp(start, bend, Mathf.Clamp01(t / 0.34f)), ink, 2.4f);
+        if (t > 0.34f) Widgets.DrawLine(bend, Vector2.Lerp(bend, end, EaseOut((t - 0.34f) / 0.66f)), ink, 2.4f);
     }
 
     //根据当前细字行高计算标记高度，防止 Tiny 字体回退时裁切中文。

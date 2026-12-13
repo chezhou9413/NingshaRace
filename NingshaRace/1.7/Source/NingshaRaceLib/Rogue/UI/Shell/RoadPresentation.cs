@@ -71,6 +71,10 @@ namespace NingshaRaceLib.Rogue
             }
         }
 
+        //资料、档案和确认窗口覆盖整个屏幕，只给最上层页面计算风沙。
+        internal static bool DrawingFrontPage => ReferenceEquals(Find.WindowStack.currentlyDrawnWindow,
+            (Window)decisionWindow ?? (Window)pawnWindow ?? (Window)inspectWindow ?? modalWindow);
+
         //地图只在战斗中显示 HUD，退场沙流可以越过阶段边界。
         public static void Draw(IRoadSession game)
         {
@@ -113,8 +117,8 @@ namespace NingshaRaceLib.Rogue
                 return;
             }
 
-            string text = $"紧急脱出后只能自选 {game.Budget} 个带出价值点的物品。来自现实的合资格实物也需要选中。确认结束本次潜入？";
-            OpenDecision(game, "紧急脱出", text, "确认紧急脱出", game.RequestExtraction, true);
+            string text = string.Format(RoadText.Get("Ningsha_Road_Presentation_01"), game.Budget);
+            OpenDecision(game, RoadText.Get("Ningsha_Run_Extraction_01"), text, RoadText.Get("Ningsha_Road_Presentation_02"), game.RequestExtraction, true);
         }
 
         //同一次确认只对应打开窗口时的存档和阶段。

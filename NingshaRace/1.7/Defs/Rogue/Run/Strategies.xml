@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <NingshaRaceLib.Rogue.RoadStrategyDef>
+    <defName>NingshaRoad_Burner</defName><label>燃灰者</label><description>提高全队远程命中与造成的热伤，潜入者受到的热伤也会提高。</description>
+    <locked>true</locked><startingAsh>10</startingAsh><teamEffect>NingshaRoad_Burner</teamEffect>
+    <supplies><NingshaRace_SandBottle>1</NingshaRace_SandBottle><NingshaRace_GroundSpikeSummoner>1</NingshaRace_GroundSpikeSummoner></supplies>
+  </NingshaRaceLib.Rogue.RoadStrategyDef>
+  <NingshaRaceLib.Rogue.RoadStrategyDef>
+    <defName>NingshaRoad_Scribe</defName><label>抄经人</label><description>携带随机技能书，提高装备奖励池中技能书的出现权重。</description>
+    <locked>true</locked><startingAsh>15</startingAsh><startingReason>1</startingReason><randomBooks>2</randomBooks><bookWeight>1.5</bookWeight>
+  </NingshaRaceLib.Rogue.RoadStrategyDef>
+  <NingshaRaceLib.Rogue.RoadStrategyDef>
+    <defName>NingshaRoad_Guest</defName><label>镜中客</label><description>提高奖励品质，商店优先供应遗物。</description>
+    <locked>true</locked><startingAsh>30</startingAsh><startingSoul>2</startingSoul><startingEcho>10</startingEcho><forceRelic>true</forceRelic><qualityBonus>1</qualityBonus>
+  </NingshaRaceLib.Rogue.RoadStrategyDef>
+</Defs>

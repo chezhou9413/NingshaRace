@@ -161,9 +161,9 @@ internal static partial class RoadDiceMesh
         Vector2 tensImpactPos = new Vector2(stage.x + stage.width * 0.302f, stage.y + stage.height * 0.588f);
         Vector2 unitsImpactPos = new Vector2(stage.x + stage.width * 0.698f, stage.y + stage.height * 0.602f);
 
-        DrawImpactDustAndSand(tensImpactPos, dieDiameter, TensPalette, t, FirstImpact, 1.0f, 0.15f);
-        DrawImpactDustAndSand(tensRestPos, dieDiameter * 0.62f, TensPalette, t, SecondImpact, 0.58f, 1.10f);
-        DrawImpactDustAndSand(unitsImpactPos, dieDiameter, UnitsPalette, t, SecondImpact, 1.0f, 2.35f);
+        DrawImpactRing(tensImpactPos, dieDiameter, TensPalette, t, FirstImpact, 1.0f);
+        DrawImpactRing(tensRestPos, dieDiameter * 0.62f, TensPalette, t, SecondImpact, 0.58f);
+        DrawImpactRing(unitsImpactPos, dieDiameter, UnitsPalette, t, SecondImpact, 1.0f);
 
         DrawRevealAura(tensRestPos, dieDiameter, TensPalette, t);
         DrawRevealAura(unitsRestPos, dieDiameter, UnitsPalette, t);

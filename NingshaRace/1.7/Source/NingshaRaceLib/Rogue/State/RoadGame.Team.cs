@@ -20,14 +20,14 @@ public sealed partial class RoadGame
     public void OpenRecruit()
     {
         if (phase != RoadPhase.Route) return;
-        if (roster.Count >= TeamLimit) { Reject("队伍已满。"); return; }
-        if (CountResource(RoadItems.Scroll) == 0) { Reject("需要一份残影召唤卷。"); return; }
+        if (roster.Count >= TeamLimit) { Reject(RoadText.Get("Ningsha_Run_Team_01")); return; }
+        if (CountResource(RoadItems.Scroll) == 0) { Reject(RoadText.Get("Ningsha_Run_Team_02")); return; }
         var random = RollFor("recruit/" + recruitDraw);
         var catalog = region.recruits.Count == 0 ? DefDatabase<RoadRecruitDef>.AllDefsListForReading : region.recruits;
         int echo = Echo;
         var available = catalog.OrderBy(d => d.defName, StringComparer.Ordinal).Where(d => d.minLayer <= layer && d.minEcho <= echo &&
             d.weight > 0 && RoadRoll.Pass(random, d.chance)).ToList();
-        if (available.Count == 0) { Reject("此处未出现候选，召唤卷已保留。可在下一节点再试。"); return; }
+        if (available.Count == 0) { Reject(RoadText.Get("Ningsha_Run_Team_03")); return; }
         candidates.Clear();
         while (candidates.Count < region.recruitCandidates && available.Count > 0)
         {
@@ -35,9 +35,10 @@ public sealed partial class RoadGame
             candidates.Add(pick);
             available.Remove(pick);
         }
+        Go(RoadPhase.Recruit);
+        if (phase != RoadPhase.Recruit) return;
         recruitDraw++;
         Spend(RoadItems.Scroll, 1);
-        Go(RoadPhase.Recruit);
     }
 
     //只接纳已展示且付得起的候选；取消保留蛇之理性。
@@ -48,17 +49,17 @@ public sealed partial class RoadGame
         {
             var recruit = candidates.Find(x => x.defName == id);
             if (recruit == null || Reason < recruit.cost || roster.Count >= TeamLimit) return;
-            var echo = RoadActors.CreateEcho(recruit.pawnKind);
+            var echo = PreviewPawn(id);
             try
             {
                 ApplyStrategy(echo);
-                if (!reserve.TryAdd(echo, false)) throw new InvalidOperationException("无法安置残影。");
-                if (!Spend(RoadItems.Reason, recruit.cost)) throw new InvalidOperationException("蛇之理性不足。");
+                if (!Spend(RoadItems.Reason, recruit.cost)) throw new InvalidOperationException(RoadText.Get("Ningsha_Run_Team_04"));
                 roster.Add(echo);
+                recruitOrigins[echo.ThingID] = recruit.defName + "|" + (recruitPrize == null ? "Ningsha_Run_Team_05" : "Ningsha_Run_Team_06");
+                RecordGain(echo.def, 1);
             }
             catch (Exception error)
             {
-                RoadActors.DisposePawn(echo);
                 Log.Error("[往昔之路] 招募失败：" + error);
                 Reject(error.Message);
                 return;
@@ -78,26 +79,45 @@ public sealed partial class RoadGame
         else FinishOption(ending);
     }
 
-    //在每个已完成的战斗刻处理死亡和复活，复活成功才扣魂。
+    //主动复苏不要求角色能接受工作指令，死亡由战斗刻统一处理。
+    public bool CanUseSoul => phase == RoadPhase.Battle && Diver is { Dead: false } pawn &&
+        pawn.MapHeld == levelMap && (pawn.Downed || pawn.stances?.stunner.StunTicksLeft > 0);
+
+    //点击时重新判定，避免自动复苏后再消费一次。
+    public void UseSoul()
+    {
+        if (!CanUseSoul || !RoadEncounter.IsRunning(this)) return;
+        if (!TryUseSoul(Diver)) Reject(RoadText.Get("Ningsha_Run_Team_07"));
+    }
+
+    //自动与主动复苏共用同一次物资结算。
+    private bool TryUseSoul(Pawn pawn)
+    {
+        if (Soul <= 0 || !RoadActors.Revive(pawn, levelMap, RoadActors.RevivalCell(pawn, levelMap))) return false;
+        if (!Spend(RoadItems.Soul, 1)) throw new InvalidOperationException(RoadText.Get("Ningsha_Run_Team_08"));
+        RoadVisuals.NotifyRevived(pawn);
+        return true;
+    }
+
+    //每个战斗刻清理死亡残影，检查潜入者是否濒死。
     private void CheckParty()
     {
         for (int i = roster.Count - 1; i > 0; i--)
         {
             if (!roster[i].Dead) continue;
             var echo = roster[i];
+            if (RecruitFor(echo)?.reviveOnClear == true)
+            {
+                if (echo.holdingOwner != reserve && echo.Corpse is not { Spawned: true })
+                    RoadActors.KeepForExtraction(echo, reserve);
+                continue;
+            }
             roster.RemoveAt(i);
             RoadActors.DisposePawn(echo);
         }
         var pawn = Diver;
-        if (pawn == null || !RoadActors.IsFatallyDown(pawn)) return;
-        var cell = RoadActors.RevivalCell(pawn, levelMap);
-        if (Soul > 0 && RoadActors.Revive(pawn, levelMap, cell))
-        {
-            Spend(RoadItems.Soul, 1);
-            RoadVisuals.NotifyRevived(pawn);
-            return;
-        }
-        FailEncounter("潜入者死亡");
+        if (pawn == null || !RoadActors.IsFatallyDown(pawn, Rules.fatalBleedTicks)) return;
+        if (!TryHeart(pawn) && !TryUseSoul(pawn)) FailEncounter(RoadText.Get("Ningsha_Run_Team_09"));
     }
 
     //CL 关卡失败和本地死亡共用同一份带出选择。

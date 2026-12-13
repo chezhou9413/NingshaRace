@@ -22,4 +22,26 @@
     <useHitPoints>false</useHitPoints>
     <building><isTargetable>false</isTargetable><isInert>true</isInert><claimable>false</claimable><expandHomeArea>false</expandHomeArea></building>
   </ThingDef>
+  <ThingDef ParentName="BuildingBase">
+    <defName>NingshaRoad_EntryGate</defName>
+    <label>入境石门</label>
+    <description>标记队伍进入这段历史的位置。</description>
+    <thingClass>Building</thingClass>
+    <graphicData>
+      <texPath>UI/Rogue/Gate</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <shaderType>Cutout</shaderType>
+      <drawSize>(2.6,2.6)</drawSize>
+    </graphicData>
+    <drawerType>MapMeshOnly</drawerType>
+    <altitudeLayer>Building</altitudeLayer>
+    <rotatable>false</rotatable>
+    <selectable>false</selectable>
+    <passability>Standable</passability>
+    <fillPercent>0</fillPercent>
+    <pathCost>0</pathCost>
+    <destroyable>false</destroyable>
+    <useHitPoints>false</useHitPoints>
+    <building><isTargetable>false</isTargetable><isInert>true</isInert><claimable>false</claimable><expandHomeArea>false</expandHomeArea></building>
+  </ThingDef>
 </Defs>

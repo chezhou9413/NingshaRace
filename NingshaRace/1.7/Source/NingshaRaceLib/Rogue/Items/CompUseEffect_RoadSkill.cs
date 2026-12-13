@@ -10,7 +10,7 @@ public sealed class CompUseEffect_RoadSkill : CompUseEffect
 
     //已掌握的技艺不会再次消耗教材。
     public override AcceptanceReport CanBeUsedBy(Pawn pawn) =>
-        pawn.abilities == null ? "无法学习技艺。" : Hediff_RoadStudy.Knows(pawn, Ability) ? "已经掌握这项技艺。" : AcceptanceReport.WasAccepted;
+        pawn.abilities == null ? RoadText.Get("Ningsha_Road_CompUseEffectRoadSkill_01") : Hediff_RoadStudy.Knows(pawn, Ability) ? RoadText.Get("Ningsha_Road_CompUseEffectRoadSkill_02") : AcceptanceReport.WasAccepted;
 
     //发放能力后只消耗所选堆叠中的一份。
     public override void DoEffect(Pawn pawn)

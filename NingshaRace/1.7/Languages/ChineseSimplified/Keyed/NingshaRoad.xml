@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Ningsha_Altar_BuildingRoadAltar_01>取回寄存物资：携带 {0} 件，放在祭坛旁 {1} 件，仍寄存 {2} 件。</Ningsha_Altar_BuildingRoadAltar_01>
+  <Ningsha_Altar_BuildingRoadAltar_02>尚未读完余烬集</Ningsha_Altar_BuildingRoadAltar_02>
+  <Ningsha_Altar_BuildingRoadAltar_03>冷却剩余</Ningsha_Altar_BuildingRoadAltar_03>
+  <Ningsha_Altar_BuildingRoadAltar_04>已有进行中的深潜</Ningsha_Altar_BuildingRoadAltar_04>
+  <Ningsha_Altar_BuildingRoadAltar_05>仅可由能够行动的非婴儿殖民者操纵</Ningsha_Altar_BuildingRoadAltar_05>
+  <Ningsha_Altar_BuildingRoadAltar_06>角色当前无法操纵祭坛</Ningsha_Altar_BuildingRoadAltar_06>
+  <Ningsha_Altar_BuildingRoadAltar_07>角色已在深潜</Ningsha_Altar_BuildingRoadAltar_07>
+  <Ningsha_Altar_BuildingRoadAltar_08>无法到达或祭坛已被占用</Ningsha_Altar_BuildingRoadAltar_08>
+  <Ningsha_Altar_BuildingRoadAltar_09>开启肉鸽（操纵祭坛）</Ningsha_Altar_BuildingRoadAltar_09>
+  <Ningsha_Altar_BuildingRoadAltar_10>开启肉鸽（</Ningsha_Altar_BuildingRoadAltar_10>
+  <Ningsha_Altar_BuildingRoadAltar_11>取回寄存物资</Ningsha_Altar_BuildingRoadAltar_11>
+  <Ningsha_Altar_BuildingRoadAltar_12>取回寄存物资（无法到达或祭坛已被占用）</Ningsha_Altar_BuildingRoadAltar_12>
+  <Ningsha_Dice_DiceTheatre_01>十位</Ningsha_Dice_DiceTheatre_01>
+  <Ningsha_Dice_DiceTheatre_02>个位</Ningsha_Dice_DiceTheatre_02>
+  <Ningsha_Editor_Boss>往昔之路 · 首领</Ningsha_Editor_Boss>
+  <Ningsha_Editor_Drops>往昔之路 · 战斗掉落池</Ningsha_Editor_Drops>
+  <Ningsha_Editor_EditorPresentation_01>标题</Ningsha_Editor_EditorPresentation_01>
+  <Ningsha_Editor_EditorPresentation_02>描述</Ningsha_Editor_EditorPresentation_02>
+  <Ningsha_Editor_EditorPresentation_03>难度</Ningsha_Editor_EditorPresentation_03>
+  <Ningsha_Editor_EditorPresentation_04>奖励</Ningsha_Editor_EditorPresentation_04>
+  <Ningsha_Editor_EditorPresentation_05>成功</Ningsha_Editor_EditorPresentation_05>
+  <Ningsha_Editor_EditorPresentation_06>失败</Ningsha_Editor_EditorPresentation_06>
+  <Ningsha_Editor_EditorPresentation_07>大成功</Ningsha_Editor_EditorPresentation_07>
+  <Ningsha_Editor_EditorPresentation_08>大失败</Ningsha_Editor_EditorPresentation_08>
+  <Ningsha_Editor_EditorPresentation_09>说明</Ningsha_Editor_EditorPresentation_09>
+  <Ningsha_Editor_EditorPresentation_10>骰面</Ningsha_Editor_EditorPresentation_10>
+  <Ningsha_Editor_EditorPresentation_11>成功默认 base，其余留空按普通成功/失败/大成功/大失败回退</Ningsha_Editor_EditorPresentation_11>
+  <Ningsha_Editor_EnemyPool>往昔之路 · 使用区域敌人池</Ningsha_Editor_EnemyPool>
+  <Ningsha_Editor_Gates>发布时检查双门</Ningsha_Editor_Gates>
+  <Ningsha_Editor_Metadata>往昔之路 · 关卡说明与骰面</Ningsha_Editor_Metadata>
+  <Ningsha_Ending_CourtEnd>归门打开，旧王庭的回声留在门后。</Ningsha_Ending_CourtEnd>
+  <Ningsha_Ending_HiddenEnd>密钥点亮最深处的石碑，王庭的最后一段历史得以重现。</Ningsha_Ending_HiddenEnd>
+  <Ningsha_Ending_TrainingEnd>穿过归途之门，祭坛的火重新亮起。</Ningsha_Ending_TrainingEnd>
+  <Ningsha_HUD_BattleHud_01>第{0}层 · {1}</Ningsha_HUD_BattleHud_01>
+  <Ningsha_HUD_BattleHudCommand_01>暂停</Ningsha_HUD_BattleHudCommand_01>
+  <Ningsha_HUD_BattleHudCommand_02>常速</Ningsha_HUD_BattleHudCommand_02>
+  <Ningsha_HUD_BattleHudCommand_03>快速</Ningsha_HUD_BattleHudCommand_03>
+  <Ningsha_HUD_BattleHudCommand_04>超快</Ningsha_HUD_BattleHudCommand_04>
+  <Ningsha_HUD_BattleHudCommand_05>暂停或继续游戏</Ningsha_HUD_BattleHudCommand_05>
+  <Ningsha_HUD_BattleHudCommand_06>游戏常速</Ningsha_HUD_BattleHudCommand_06>
+  <Ningsha_HUD_BattleHudCommand_07>游戏快速</Ningsha_HUD_BattleHudCommand_07>
+  <Ningsha_HUD_BattleHudCommand_08>游戏超快</Ningsha_HUD_BattleHudCommand_08>
+  <Ningsha_HUD_BattleHudCommand_09>展开</Ningsha_HUD_BattleHudCommand_09>
+  <Ningsha_HUD_BattleHudCommand_10>收起</Ningsha_HUD_BattleHudCommand_10>
+  <Ningsha_HUD_BattleHudCommand_11>展开资源、小队和战备</Ningsha_HUD_BattleHudCommand_11>
+  <Ningsha_HUD_BattleHudCommand_12>收起资源、小队和战备，保留流速控制</Ningsha_HUD_BattleHudCommand_12>
+  <Ningsha_HUD_BattleHudCommand_13>{0}\n{1} · {2}{3}\n当前游戏速度：{4}</Ningsha_HUD_BattleHudCommand_13>
+  <Ningsha_HUD_BattleHudCommand_14>复苏 {0}</Ningsha_HUD_BattleHudCommand_14>
+  <Ningsha_HUD_BattleHudCommand_15>复苏 · 魂 {0}/{1}</Ningsha_HUD_BattleHudCommand_15>
+  <Ningsha_HUD_BattleHudCommand_16>消耗 1 份可塑之魂，恢复潜入者的战斗状态</Ningsha_HUD_BattleHudCommand_16>
+  <Ningsha_HUD_BattleHudCommand_17>没有可塑之魂</Ningsha_HUD_BattleHudCommand_17>
+  <Ningsha_HUD_BattleHudCommand_18>魂</Ningsha_HUD_BattleHudCommand_18>
+  <Ningsha_HUD_BattleHudCommand_19>可塑之魂</Ningsha_HUD_BattleHudCommand_19>
+  <Ningsha_HUD_BattleHudCommand_20>可塑之魂：{0}/{1}\n倒地或眩晕时点击复苏，濒死时自动使用。</Ningsha_HUD_BattleHudCommand_20>
+  <Ningsha_HUD_BattleHudCommand_21>灰</Ningsha_HUD_BattleHudCommand_21>
+  <Ningsha_HUD_BattleHudCommand_22>未熄之灰：</Ningsha_HUD_BattleHudCommand_22>
+  <Ningsha_HUD_BattleHudCommand_23>理</Ningsha_HUD_BattleHudCommand_23>
+  <Ningsha_HUD_BattleHudCommand_24>蛇之理性</Ningsha_HUD_BattleHudCommand_24>
+  <Ningsha_HUD_BattleHudCommand_25>蛇之理性：</Ningsha_HUD_BattleHudCommand_25>
+  <Ningsha_HUD_BattleHudCommand_26>历史颤音：</Ningsha_HUD_BattleHudCommand_26>
+  <Ningsha_HUD_BattleHudCommand_27>音</Ningsha_HUD_BattleHudCommand_27>
+  <Ningsha_HUD_BattleHudCommand_28>历史颤音</Ningsha_HUD_BattleHudCommand_28>
+  <Ningsha_HUD_BattleHudControls_01>展开战备栏\n背包</Ningsha_HUD_BattleHudControls_01>
+  <Ningsha_HUD_BattleHudControls_02>· 技能</Ningsha_HUD_BattleHudControls_02>
+  <Ningsha_HUD_BattleHudControls_03>· 遗物</Ningsha_HUD_BattleHudControls_03>
+  <Ningsha_HUD_BattleHudControls_04>战备</Ningsha_HUD_BattleHudControls_04>
+  <Ningsha_HUD_BattleHudControls_05>查看背包物资（</Ningsha_HUD_BattleHudControls_05>
+  <Ningsha_HUD_BattleHudControls_06>格共</Ningsha_HUD_BattleHudControls_06>
+  <Ningsha_HUD_BattleHudControls_07>件）</Ningsha_HUD_BattleHudControls_07>
+  <Ningsha_HUD_BattleHudControls_08>查看背包物资</Ningsha_HUD_BattleHudControls_08>
+  <Ningsha_HUD_BattleHudControls_09>背包</Ningsha_HUD_BattleHudControls_09>
+  <Ningsha_HUD_BattleHudControls_10>技能</Ningsha_HUD_BattleHudControls_10>
+  <Ningsha_HUD_BattleHudControls_11>技能书：</Ningsha_HUD_BattleHudControls_11>
+  <Ningsha_HUD_BattleHudControls_12>种共</Ningsha_HUD_BattleHudControls_12>
+  <Ningsha_HUD_BattleHudControls_13>份</Ningsha_HUD_BattleHudControls_13>
+  <Ningsha_HUD_BattleHudControls_14>遗物</Ningsha_HUD_BattleHudControls_14>
+  <Ningsha_HUD_BattleHudControls_15>查看已持有的遗物效果</Ningsha_HUD_BattleHudControls_15>
+  <Ningsha_HUD_BattleHudControls_16>策略</Ningsha_HUD_BattleHudControls_16>
+  <Ningsha_HUD_BattleHudControls_17>查看当前潜入策略与总览</Ningsha_HUD_BattleHudControls_17>
+  <Ningsha_HUD_BattleHudControls_18>收</Ningsha_HUD_BattleHudControls_18>
+  <Ningsha_HUD_BattleHudControls_19>收拢战备栏</Ningsha_HUD_BattleHudControls_19>
+  <Ningsha_HUD_BattleHudControls_20>紧急撤离</Ningsha_HUD_BattleHudControls_20>
+  <Ningsha_HUD_BattleHudControls_21>中止战斗并发起紧急脱出确认</Ningsha_HUD_BattleHudControls_21>
+  <Ningsha_HUD_BattleHudHealth_01>阵亡</Ningsha_HUD_BattleHudHealth_01>
+  <Ningsha_HUD_BattleHudHealth_02>倒地</Ningsha_HUD_BattleHudHealth_02>
+  <Ningsha_HUD_BattleHudHealth_03>征召</Ningsha_HUD_BattleHudHealth_03>
+  <Ningsha_HUD_BattleHudHealth_04>待命</Ningsha_HUD_BattleHudHealth_04>
+  <Ningsha_HUD_BattleHudHealth_05>重失血</Ningsha_HUD_BattleHudHealth_05>
+  <Ningsha_HUD_BattleHudHealth_06>流血</Ningsha_HUD_BattleHudHealth_06>
+  <Ningsha_HUD_BattleHudHealth_07>剧痛</Ningsha_HUD_BattleHudHealth_07>
+  <Ningsha_HUD_BattleHudHealth_08>重伤</Ningsha_HUD_BattleHudHealth_08>
+  <Ningsha_HUD_BattleHudHealth_09>轻伤</Ningsha_HUD_BattleHudHealth_09>
+  <Ningsha_HUD_BattleHudHealth_10>\n健康：</Ningsha_HUD_BattleHudHealth_10>
+  <Ningsha_HUD_BattleHudHealth_11>\n失血速率：</Ningsha_HUD_BattleHudHealth_11>
+  <Ningsha_HUD_BattleHudHealth_12>%/天</Ningsha_HUD_BattleHudHealth_12>
+  <Ningsha_HUD_BattleHudHealth_13>\n疼痛：</Ningsha_HUD_BattleHudHealth_13>
+  <Ningsha_HUD_BattleHudHealth_14>\n当前已选中，点击重新聚焦镜头</Ningsha_HUD_BattleHudHealth_14>
+  <Ningsha_HUD_BattleHudHealth_15>\n点击选中并聚焦角色镜头</Ningsha_HUD_BattleHudHealth_15>
+  <Ningsha_HUD_BattleHudHealth_16>\n当前未在战斗地图生成</Ningsha_HUD_BattleHudHealth_16>
+  <Ningsha_HUD_BattleHudPreview_01>展</Ningsha_HUD_BattleHudPreview_01>
+  <Ningsha_HUD_BattleHudPreview_02>折</Ningsha_HUD_BattleHudPreview_02>
+  <Ningsha_HUD_BattleHudPreview_03>展开遗物与技能图标预览</Ningsha_HUD_BattleHudPreview_03>
+  <Ningsha_HUD_BattleHudPreview_04>收起图标预览</Ningsha_HUD_BattleHudPreview_04>
+  <Ningsha_HUD_BattleHudPreview_05>预览</Ningsha_HUD_BattleHudPreview_05>
+  <Ningsha_HUD_BattleHudSquad_01>展开左侧队员状态栏\n存活</Ningsha_HUD_BattleHudSquad_01>
+  <Ningsha_HUD_BattleHudSquad_02>\n注意：有队员处于危急或流血状态</Ningsha_HUD_BattleHudSquad_02>
+  <Ningsha_HUD_BattleHudSquad_03>小队</Ningsha_HUD_BattleHudSquad_03>
+  <Ningsha_HUD_BattleHudSquad_04>当前无出战队员</Ningsha_HUD_BattleHudSquad_04>
+  <Ningsha_HUD_BattleHudSquad_05>收拢左侧队员状态栏</Ningsha_HUD_BattleHudSquad_05>
+  <Ningsha_HUD_BattleHudSquad_06>队</Ningsha_HUD_BattleHudSquad_06>
+  <Ningsha_HUD_BattleHudSquad_07>队伍</Ningsha_HUD_BattleHudSquad_07>
+  <Ningsha_HUD_BattleHudSquad_08>查看队伍与顺序调整</Ningsha_HUD_BattleHudSquad_08>
+  <Ningsha_HUD_BattleHudSquad_09>队员</Ningsha_HUD_BattleHudSquad_09>
+  <Ningsha_HUD_BattleHudSquad_10>小队状态</Ningsha_HUD_BattleHudSquad_10>
+  <Ningsha_HUD_BattleHudSquad_11>详</Ningsha_HUD_BattleHudSquad_11>
+  <Ningsha_HUD_BattleHudSquad_12>信息</Ningsha_HUD_BattleHudSquad_12>
+  <Ningsha_HUD_BattleHudSquad_13>打开队员档案</Ningsha_HUD_BattleHudSquad_13>
+  <Ningsha_HUD_BattleHudSquad_14>全队</Ningsha_HUD_BattleHudSquad_14>
+  <Ningsha_HUD_BattleHudSquad_15>打开队伍与角色档案</Ningsha_HUD_BattleHudSquad_15>
+  <Ningsha_NodeMap_BadLevel>关卡配置失效，无法进入。</Ningsha_NodeMap_BadLevel>
+  <Ningsha_NodeMap_DialogRoadNode_01>返回节点图</Ningsha_NodeMap_DialogRoadNode_01>
+  <Ningsha_NodeMap_Enter>启程前往</Ningsha_NodeMap_Enter>
+  <Ningsha_NodeMap_EnterSpring>步入泉畔</Ningsha_NodeMap_EnterSpring>
+  <Ningsha_NodeMap_MapView_01>暂无路线节点</Ningsha_NodeMap_MapView_01>
+  <Ningsha_NodeMap_MapViewRender_01>请选择地图上的节点</Ningsha_NodeMap_MapViewRender_01>
+  <Ningsha_NodeMap_MapViewRender_02>报酬</Ningsha_NodeMap_MapViewRender_02>
+  <Ningsha_NodeMap_MapViewRender_03>当前位置</Ningsha_NodeMap_MapViewRender_03>
+  <Ningsha_NodeMap_MapViewRender_04>可前往</Ningsha_NodeMap_MapViewRender_04>
+  <Ningsha_NodeMap_MapViewRender_05>已踏足</Ningsha_NodeMap_MapViewRender_05>
+  <Ningsha_NodeMap_MapViewRender_06>尚未连通</Ningsha_NodeMap_MapViewRender_06>
+  <Ningsha_NodeMap_MapViewRender_07>常规作战</Ningsha_NodeMap_MapViewRender_07>
+  <Ningsha_NodeMap_MapViewRender_08>精英作战</Ningsha_NodeMap_MapViewRender_08>
+  <Ningsha_NodeMap_MapViewRender_09>首领作战</Ningsha_NodeMap_MapViewRender_09>
+  <Ningsha_NodeMap_MapViewRender_10>关底作战</Ningsha_NodeMap_MapViewRender_10>
+  <Ningsha_NodeMap_MapViewRender_11>休整泉畔</Ningsha_NodeMap_MapViewRender_11>
+  <Ningsha_NodeMap_MapViewRender_12>沙隙事件</Ningsha_NodeMap_MapViewRender_12>
+  <Ningsha_NodeMap_MapViewRender_13>古道祭礼</Ningsha_NodeMap_MapViewRender_13>
+  <Ningsha_NodeMap_MapViewRender_14>行商交易</Ningsha_NodeMap_MapViewRender_14>
+  <Ningsha_NodeMap_MapViewRender_15>遗珍拾取</Ningsha_NodeMap_MapViewRender_15>
+  <Ningsha_NodeMap_MapViewRender_16>当前所在节点</Ningsha_NodeMap_MapViewRender_16>
+  <Ningsha_NodeMap_MapViewRender_17>已探索节点</Ningsha_NodeMap_MapViewRender_17>
+  <Ningsha_NodeMap_MapViewRender_18>当前不可到达</Ningsha_NodeMap_MapViewRender_18>
+  <Ningsha_NodeMap_MapViewRender_19>队伍正停驻于此，请选择相连的可达路线。</Ningsha_NodeMap_MapViewRender_19>
+  <Ningsha_NodeMap_MapViewRender_20>该节点已完成探索，无法折返。</Ningsha_NodeMap_MapViewRender_20>
+  <Ningsha_NodeMap_MapViewRender_21>未与当前位置连通，需沿可达路径推进。</Ningsha_NodeMap_MapViewRender_21>
+  <Ningsha_NodeMap_MapViewRender_22>{0} · {1}\n类型：{2}\n难度：{3}  报酬：{4}</Ningsha_NodeMap_MapViewRender_22>
+  <Ningsha_NodeMap_Reset>重置视野 · 缩放 {0}%（双击空白亦可复位）</Ningsha_NodeMap_Reset>
+  <Ningsha_NodeMap_Travel>前往 {0}（{1}）</Ningsha_NodeMap_Travel>
+  <Ningsha_Recruit_Cost>蛇之理性 ×{0}</Ningsha_Recruit_Cost>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_01>选择残影模板</Ningsha_Recruit_DialogRoadRecruitEditor_01>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_02>引用填定义名，多项用逗号分隔。</Ningsha_Recruit_DialogRoadRecruitEditor_02>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_03>新定义名</Ningsha_Recruit_DialogRoadRecruitEditor_03>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_04>姓名</Ningsha_Recruit_DialogRoadRecruitEditor_04>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_05>费用档位</Ningsha_Recruit_DialogRoadRecruitEditor_05>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_06>自动施法权重</Ningsha_Recruit_DialogRoadRecruitEditor_06>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_07>立绘路径</Ningsha_Recruit_DialogRoadRecruitEditor_07>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_08>体型</Ningsha_Recruit_DialogRoadRecruitEditor_08>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_09>发型</Ningsha_Recruit_DialogRoadRecruitEditor_09>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_10>近战等级（-1 默认）</Ningsha_Recruit_DialogRoadRecruitEditor_10>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_11>武器</Ningsha_Recruit_DialogRoadRecruitEditor_11>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_12>衣物</Ningsha_Recruit_DialogRoadRecruitEditor_12>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_13>特性</Ningsha_Recruit_DialogRoadRecruitEditor_13>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_14>初始健康状态</Ningsha_Recruit_DialogRoadRecruitEditor_14>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_15>战斗状态</Ningsha_Recruit_DialogRoadRecruitEditor_15>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_16>初始技艺</Ningsha_Recruit_DialogRoadRecruitEditor_16>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_17>通关复苏</Ningsha_Recruit_DialogRoadRecruitEditor_17>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_18>导出残影 XML</Ningsha_Recruit_DialogRoadRecruitEditor_18>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_19>已导出至</Ningsha_Recruit_DialogRoadRecruitEditor_19>
+  <Ningsha_Recruit_DialogRoadRecruitEditor_20>\n放入模组 Defs 目录并登记至历史区招募列表，重启游戏后生效。</Ningsha_Recruit_DialogRoadRecruitEditor_20>
+  <Ningsha_Recruit_Recruits_01>无法安置候选残影。</Ningsha_Recruit_Recruits_01>
+  <Ningsha_Recruit_Recruits_02>· 等待复苏</Ningsha_Recruit_Recruits_02>
+  <Ningsha_Recruit_Revive>通关复苏</Ningsha_Recruit_Revive>
+  <Ningsha_Relic_PickupFull>可塑之魂已达持有上限。</Ningsha_Relic_PickupFull>
+  <Ningsha_Road_ActorsEcho_01>缺少残影配装。</Ningsha_Road_ActorsEcho_01>
+  <Ningsha_Road_ActorsLifecycle_01>原小人未到深潜祭坛的中心。</Ningsha_Road_ActorsLifecycle_01>
+  <Ningsha_Road_BookOutcome_01>已解读坠入历史。</Ningsha_Road_BookOutcome_01>
+  <Ningsha_Road_BookOutcome_02>解锁研究「坠入历史」</Ningsha_Road_BookOutcome_02>
+  <Ningsha_Road_CompUseEffectRoadSkill_01>无法学习技艺。</Ningsha_Road_CompUseEffectRoadSkill_01>
+  <Ningsha_Road_CompUseEffectRoadSkill_02>已经掌握这项技艺。</Ningsha_Road_CompUseEffectRoadSkill_02>
+  <Ningsha_Road_DecisionWindow_01>往昔之路</Ningsha_Road_DecisionWindow_01>
+  <Ningsha_Road_DecisionWindow_02>Enter 确认 · Esc 返回</Ningsha_Road_DecisionWindow_02>
+  <Ningsha_Road_DecisionWindow_03>返回</Ningsha_Road_DecisionWindow_03>
+  <Ningsha_Road_Difficulty_01>队伍和必出单位已超过角色总上限。</Ningsha_Road_Difficulty_01>
+  <Ningsha_Road_Difficulty_02>「{0}」需要在入口 {1} 格以外留出 {2} 个增援格，已有 {3} 个。</Ningsha_Road_Difficulty_02>
+  <Ningsha_Road_Difficulty_03>增援</Ningsha_Road_Difficulty_03>
+  <Ningsha_Road_Encounter_01>前一处历史区域尚未回收。</Ningsha_Road_Encounter_01>
+  <Ningsha_Road_Encounter_02>地图「{0}」缺少队伍入口。</Ningsha_Road_Encounter_02>
+  <Ningsha_Road_Encounter_03>地图「{0}」缺少结算出口。</Ningsha_Road_Encounter_03>
+  <Ningsha_Road_Encounter_04>未能从队伍中取出{0}。</Ningsha_Road_Encounter_04>
+  <Ningsha_Road_Encounter_05>战斗入口无法通行。</Ningsha_Road_Encounter_05>
+  <Ningsha_Road_Encounter_06>战斗入口仅有 {0} 个可达站位，队伍需要 {1} 个。</Ningsha_Road_Encounter_06>
+  <Ningsha_Road_Encounter_07>当前战斗缺少关卡实例编号。</Ningsha_Road_Encounter_07>
+  <Ningsha_Road_Encounter_08>关卡执行失败，详情见 CL 记录。</Ningsha_Road_Encounter_08>
+  <Ningsha_Road_Encounter_09>当前战斗的实例记录已丢失。</Ningsha_Road_Encounter_09>
+  <Ningsha_Road_Encounter_10>战斗中止（{0}）。</Ningsha_Road_Encounter_10>
+  <Ningsha_Road_Encounter_11>未能收回{0}，战斗地图已保留。</Ningsha_Road_Encounter_11>
+  <Ningsha_Road_HediffRoadPhases_01>阶段生命阈值须在 0～1 之间严格递增</Ningsha_Road_HediffRoadPhases_01>
+  <Ningsha_Road_HediffRoadPhases_02>阶段召唤参数不完整</Ningsha_Road_HediffRoadPhases_02>
+  <Ningsha_Road_InspectViews_01>首位潜入者固定，可在节点图调整其余队员的顺序。点击“角色信息”查看队员档案。</Ningsha_Road_InspectViews_01>
+  <Ningsha_Road_InspectViews_02>当前队伍暂无成员。</Ningsha_Road_InspectViews_02>
+  <Ningsha_Road_InspectViews_03>首位锁定</Ningsha_Road_InspectViews_03>
+  <Ningsha_Road_InspectViews_04>第</Ningsha_Road_InspectViews_04>
+  <Ningsha_Road_InspectViews_05>位</Ningsha_Road_InspectViews_05>
+  <Ningsha_Road_InspectViews_06>核心潜入者固定在首位，不可移动</Ningsha_Road_InspectViews_06>
+  <Ningsha_Road_InspectViews_07>征召中</Ningsha_Road_InspectViews_07>
+  <Ningsha_Road_InspectViews_08>正常</Ningsha_Road_InspectViews_08>
+  <Ningsha_Road_InspectViews_09>状态</Ningsha_Road_InspectViews_09>
+  <Ningsha_Road_InspectViews_10>未装备武器</Ningsha_Road_InspectViews_10>
+  <Ningsha_Road_InspectViews_11>· 心情</Ningsha_Road_InspectViews_11>
+  <Ningsha_Road_InspectViews_12>装备：</Ningsha_Road_InspectViews_12>
+  <Ningsha_Road_InspectViews_13>角色信息</Ningsha_Road_InspectViews_13>
+  <Ningsha_Road_InspectViews_14>查看这名队员的档案</Ningsha_Road_InspectViews_14>
+  <Ningsha_Road_InspectViews_15>定位</Ningsha_Road_InspectViews_15>
+  <Ningsha_Road_InspectViews_16>将镜头移动并选中该队员</Ningsha_Road_InspectViews_16>
+  <Ningsha_Road_InspectViews_17>首位固定</Ningsha_Road_InspectViews_17>
+  <Ningsha_Road_InspectViews_18>节点图可调整</Ningsha_Road_InspectViews_18>
+  <Ningsha_Road_InspectViews_19>上移</Ningsha_Road_InspectViews_19>
+  <Ningsha_Road_InspectViews_20>向前调整出战顺序</Ningsha_Road_InspectViews_20>
+  <Ningsha_Road_InspectViews_21>不能超过固定的首位潜入者</Ningsha_Road_InspectViews_21>
+  <Ningsha_Road_InspectViews_22>下移</Ningsha_Road_InspectViews_22>
+  <Ningsha_Road_InspectViews_23>向后调整出战顺序</Ningsha_Road_InspectViews_23>
+  <Ningsha_Road_InspectViews_24>已位于队尾</Ningsha_Road_InspectViews_24>
+  <Ningsha_Road_InspectViews_25>不可用：</Ningsha_Road_InspectViews_25>
+  <Ningsha_Road_InspectViews_26>值</Ningsha_Road_InspectViews_26>
+  <Ningsha_Road_InspectViews_27>说明：</Ningsha_Road_InspectViews_27>
+  <Ningsha_Road_InspectViews_28>尚未择定策略</Ningsha_Road_InspectViews_28>
+  <Ningsha_Road_InspectViews_29>层</Ningsha_Road_InspectViews_29>
+  <Ningsha_Road_InspectViews_30>层 ·</Ningsha_Road_InspectViews_30>
+  <Ningsha_Road_InspectViews_31>常规</Ningsha_Road_InspectViews_31>
+  <Ningsha_Road_InspectViews_32>未指派</Ningsha_Road_InspectViews_32>
+  <Ningsha_Road_InspectViews_33>尚未持有遗物</Ningsha_Road_InspectViews_33>
+  <Ningsha_Road_InspectViews_34>尚未持有技能书</Ningsha_Road_InspectViews_34>
+  <Ningsha_Road_InspectViews_35>当前策略：</Ningsha_Road_InspectViews_35>
+  <Ningsha_Road_InspectViews_36>层级：</Ningsha_Road_InspectViews_36>
+  <Ningsha_Road_InspectViews_37>|   难度：</Ningsha_Road_InspectViews_37>
+  <Ningsha_Road_InspectViews_38>潜入者：</Ningsha_Road_InspectViews_38>
+  <Ningsha_Road_InspectViews_39>|   队伍：</Ningsha_Road_InspectViews_39>
+  <Ningsha_Road_InspectViews_40>|   已探节点：</Ningsha_Road_InspectViews_40>
+  <Ningsha_Road_InspectViews_41>|   最近骰值：</Ningsha_Road_InspectViews_41>
+  <Ningsha_Road_InspectViews_42>阶段结果：</Ningsha_Road_InspectViews_42>
+  <Ningsha_Road_InspectViews_43>当前资源与储备</Ningsha_Road_InspectViews_43>
+  <Ningsha_Road_InspectViews_44>可塑之魂：</Ningsha_Road_InspectViews_44>
+  <Ningsha_Road_InspectViews_45>清点预算：</Ningsha_Road_InspectViews_45>
+  <Ningsha_Road_InspectViews_46>背包：</Ningsha_Road_InspectViews_46>
+  <Ningsha_Road_InspectViews_47>种（</Ningsha_Road_InspectViews_47>
+  <Ningsha_Road_InspectViews_48>随行遗物（</Ningsha_Road_InspectViews_48>
+  <Ningsha_Road_InspectViews_49>技能书目（</Ningsha_Road_InspectViews_49>
+  <Ningsha_Road_InspectViews_50>种 /</Ningsha_Road_InspectViews_50>
+  <Ningsha_Road_InspectViews_51>份）</Ningsha_Road_InspectViews_51>
+  <Ningsha_Road_InspectWindow_01>潜入队伍与顺序</Ningsha_Road_InspectWindow_01>
+  <Ningsha_Road_InspectWindow_02>潜入背包物资</Ningsha_Road_InspectWindow_02>
+  <Ningsha_Road_InspectWindow_03>潜入技能书目</Ningsha_Road_InspectWindow_03>
+  <Ningsha_Road_InspectWindow_04>已持有遗物详情</Ningsha_Road_InspectWindow_04>
+  <Ningsha_Road_InspectWindow_05>全局策略与潜入总览</Ningsha_Road_InspectWindow_05>
+  <Ningsha_Road_InspectWindow_06>返回旅途 (ESC)</Ningsha_Road_InspectWindow_06>
+  <Ningsha_Road_InspectWindow_07>退出详情图鉴返回当前阶段 (ESC)</Ningsha_Road_InspectWindow_07>
+  <Ningsha_Road_InspectWindow_08>背包物资：</Ningsha_Road_InspectWindow_08>
+  <Ningsha_Road_InspectWindow_09>种 · 合计</Ningsha_Road_InspectWindow_09>
+  <Ningsha_Road_InspectWindow_10>件 · 预算</Ningsha_Road_InspectWindow_10>
+  <Ningsha_Road_InspectWindow_11>当前背包中还没有收集到的物资。</Ningsha_Road_InspectWindow_11>
+  <Ningsha_Road_InspectWindow_12>件</Ningsha_Road_InspectWindow_12>
+  <Ningsha_Road_InspectWindow_13>技能书储备：共</Ningsha_Road_InspectWindow_13>
+  <Ningsha_Road_InspectWindow_14>当前尚未持有任何技能书。</Ningsha_Road_InspectWindow_14>
+  <Ningsha_Road_InspectWindow_15>已持有遗物：共</Ningsha_Road_InspectWindow_15>
+  <Ningsha_Road_InspectWindow_16>当前尚未获得任何潜入遗物。</Ningsha_Road_InspectWindow_16>
+  <Ningsha_Road_InspectWindow_17>潜入详情</Ningsha_Road_InspectWindow_17>
+  <Ningsha_Road_ItemStatWorker_01>真</Ningsha_Road_ItemStatWorker_01>
+  <Ningsha_Road_ItemStatWorker_02>伪</Ningsha_Road_ItemStatWorker_02>
+  <Ningsha_Road_LevelData_01>地图「{0}」至少需要为一档骰面指定变体 ID。</Ningsha_Road_LevelData_01>
+  <Ningsha_Road_LevelData_02>地图「{0}」需要且只能放置一个往昔之路关卡说明，当前有 {1} 个。</Ningsha_Road_LevelData_02>
+  <Ningsha_Road_ModalWindow_01>菜单</Ningsha_Road_ModalWindow_01>
+  <Ningsha_Road_ModalWindow_02>系统菜单</Ningsha_Road_ModalWindow_02>
+  <Ningsha_Road_ModalWindow_03>打开系统菜单与存档 (ESC)</Ningsha_Road_ModalWindow_03>
+  <Ningsha_Road_ModalWindow_04>可塑之魂 · 遭受致命伤时消耗一份复活</Ningsha_Road_ModalWindow_04>
+  <Ningsha_Road_ModalWindow_05>未熄之灰 · 往昔之路的货币</Ningsha_Road_ModalWindow_05>
+  <Ningsha_Road_ModalWindow_06>理性</Ningsha_Road_ModalWindow_06>
+  <Ningsha_Road_ModalWindow_07>蛇之理性 · 招募残影时支付</Ningsha_Road_ModalWindow_07>
+  <Ningsha_Road_ModalWindow_08>颤音</Ningsha_Road_ModalWindow_08>
+  <Ningsha_Road_ModalWindow_09>预算</Ningsha_Road_ModalWindow_09>
+  <Ningsha_Road_ModalWindow_10>可用于带出战利品的点数</Ningsha_Road_ModalWindow_10>
+  <Ningsha_Road_ModalWindow_11>角色</Ningsha_Road_ModalWindow_11>
+  <Ningsha_Road_ModalWindow_12>查看潜入者档案</Ningsha_Road_ModalWindow_12>
+  <Ningsha_Road_ModalWindow_13>编队</Ningsha_Road_ModalWindow_13>
+  <Ningsha_Road_ModalWindow_14>查看潜入队伍与顺位</Ningsha_Road_ModalWindow_14>
+  <Ningsha_Road_ModalWindow_15>包</Ningsha_Road_ModalWindow_15>
+  <Ningsha_Road_ModalWindow_16>查看背包物资与预算</Ningsha_Road_ModalWindow_16>
+  <Ningsha_Road_ModalWindow_17>技</Ningsha_Road_ModalWindow_17>
+  <Ningsha_Road_ModalWindow_18>查看技能书储备</Ningsha_Road_ModalWindow_18>
+  <Ningsha_Road_ModalWindow_19>遗</Ningsha_Road_ModalWindow_19>
+  <Ningsha_Road_ModalWindow_20>查看已持有遗物</Ningsha_Road_ModalWindow_20>
+  <Ningsha_Road_ModalWindow_21>策</Ningsha_Road_ModalWindow_21>
+  <Ningsha_Road_ModalWindow_22>查看全局策略与总览</Ningsha_Road_ModalWindow_22>
+  <Ningsha_Road_ModalWindow_23>招募</Ningsha_Road_ModalWindow_23>
+  <Ningsha_Road_ModalWindow_24>已有残影 / 还可招募</Ningsha_Road_ModalWindow_24>
+  <Ningsha_Road_ModalWindow_25>撤离</Ningsha_Road_ModalWindow_25>
+  <Ningsha_Road_ModalWindow_26>立即中断潜入并结算撤离</Ningsha_Road_ModalWindow_26>
+  <Ningsha_Road_Panels_01>取消</Ningsha_Road_Panels_01>
+  <Ningsha_Road_Panels_02>确认深入</Ningsha_Road_Panels_02>
+  <Ningsha_Road_Panels_03>共 {0} 项　选择一张卡片后确认</Ningsha_Road_Panels_03>
+  <Ningsha_Road_Panels_04>确认策略</Ningsha_Road_Panels_04>
+  <Ningsha_Road_Panels_05>跳过</Ningsha_Road_Panels_05>
+  <Ningsha_Road_Panels_06>确认招募</Ningsha_Road_Panels_06>
+  <Ningsha_Road_Panels_07>离开</Ningsha_Road_Panels_07>
+  <Ningsha_Road_Panels_08>打开交易</Ningsha_Road_Panels_08>
+  <Ningsha_Road_Panels_09>确认选择</Ningsha_Road_Panels_09>
+  <Ningsha_Road_Panels_10>确认前往</Ningsha_Road_Panels_10>
+  <Ningsha_Road_Panels_11>领取奖励</Ningsha_Road_Panels_11>
+  <Ningsha_Road_PanelsStages_01>继续</Ningsha_Road_PanelsStages_01>
+  <Ningsha_Road_PanelsStages_02>带回队伍持有的全部可带出物品。</Ningsha_Road_PanelsStages_02>
+  <Ningsha_Road_PanelsStages_03>休息继续</Ningsha_Road_PanelsStages_03>
+  <Ningsha_Road_PanelsStages_04>全额安全撤离</Ningsha_Road_PanelsStages_04>
+  <Ningsha_Road_PanelsStages_05>安全撤离</Ningsha_Road_PanelsStages_05>
+  <Ningsha_Road_PanelsStages_06>将全部可带出物资送回现实，并结束本次潜入。</Ningsha_Road_PanelsStages_06>
+  <Ningsha_Road_PanelsStages_07>全额撤离</Ningsha_Road_PanelsStages_07>
+  <Ningsha_Road_PanelsStages_08>稍作休整（不回复生命），然后继续前进。</Ningsha_Road_PanelsStages_08>
+  <Ningsha_Road_PanelsStages_09>回复队伍各受伤部位全部最大生命，然后继续前进。</Ningsha_Road_PanelsStages_09>
+  <Ningsha_Road_PanelsStages_10>回复队伍各受伤部位 {0}% 的最大生命，然后继续前进。</Ningsha_Road_PanelsStages_10>
+  <Ningsha_Road_PanelsStages_11>已选 {0} 件  点数 {1}/{2}</Ningsha_Road_PanelsStages_11>
+  <Ningsha_Road_PanelsStages_12>超出预算 {0} 点，请调低数量</Ningsha_Road_PanelsStages_12>
+  <Ningsha_Road_PanelsStages_13>当前无可带出战利品。</Ningsha_Road_PanelsStages_13>
+  <Ningsha_Road_PanelsStages_14>清空选择</Ningsha_Road_PanelsStages_14>
+  <Ningsha_Road_PanelsStages_15>确认带出</Ningsha_Road_PanelsStages_15>
+  <Ningsha_Road_PanelsStages_16>不可带出</Ningsha_Road_PanelsStages_16>
+  <Ningsha_Road_PanelsStages_17>库存 {0}   单价 {1}</Ningsha_Road_PanelsStages_17>
+  <Ningsha_Road_PanelsStages_18>小计 {0}</Ningsha_Road_PanelsStages_18>
+  <Ningsha_Road_PanelsStages_19>空手撤离</Ningsha_Road_PanelsStages_19>
+  <Ningsha_Road_PanelsStages_20>尚未选择任何战利品。继续撤离将放弃本次可选物资。</Ningsha_Road_PanelsStages_20>
+  <Ningsha_Road_PanelsStages_21>确认空手撤离</Ningsha_Road_PanelsStages_21>
+  <Ningsha_Road_PanelsStages_22>本次潜入已结束。</Ningsha_Road_PanelsStages_22>
+  <Ningsha_Road_PanelsStages_23>关闭结算</Ningsha_Road_PanelsStages_23>
+  <Ningsha_Road_PawnDossierProfile_01>往昔之路 · 成员档案 ·</Ningsha_Road_PawnDossierProfile_01>
+  <Ningsha_Road_PawnDossierProfile_02>Esc 返回</Ningsha_Road_PawnDossierProfile_02>
+  <Ningsha_Road_PawnDossierProfile_03>已阵亡</Ningsha_Road_PawnDossierProfile_03>
+  <Ningsha_Road_PawnDossierProfile_04>已倒地</Ningsha_Road_PawnDossierProfile_04>
+  <Ningsha_Road_PawnDossierProfile_05>健康</Ningsha_Road_PawnDossierProfile_05>
+  <Ningsha_Road_PawnDossierProfile_06>男</Ningsha_Road_PawnDossierProfile_06>
+  <Ningsha_Road_PawnDossierProfile_07>女</Ningsha_Road_PawnDossierProfile_07>
+  <Ningsha_Road_PawnDossierProfile_08>岁</Ningsha_Road_PawnDossierProfile_08>
+  <Ningsha_Road_Presentation_01>紧急脱出后只能自选 {0} 个带出价值点的物品。来自现实的合资格实物也需要选中。确认结束本次潜入？</Ningsha_Road_Presentation_01>
+  <Ningsha_Road_Presentation_02>确认紧急脱出</Ningsha_Road_Presentation_02>
+  <Ningsha_Road_SoulRules_01>\n  灵魂态 +5000 kg</Ningsha_Road_SoulRules_01>
+  <Ningsha_Road_StageDeck_01>无可选项</Ningsha_Road_StageDeck_01>
+  <Ningsha_Road_StageDeck_02>花费</Ningsha_Road_StageDeck_02>
+  <Ningsha_Road_StageDeck_03>免费</Ningsha_Road_StageDeck_03>
+  <Ningsha_Road_Threshold>{0} 起为{1}</Ningsha_Road_Threshold>
+  <Ningsha_Road_Visuals_01>难度变更 ·</Ningsha_Road_Visuals_01>
+  <Ningsha_Road_Visuals_02>由{0}复苏。</Ningsha_Road_Visuals_02>
+  <Ningsha_Road_Visuals_03>消耗一份可塑之魂，在原地复苏。</Ningsha_Road_Visuals_03>
+  <Ningsha_Road_Visuals_04>凝砂潜入</Ningsha_Road_Visuals_04>
+  <Ningsha_Road_Visuals_05>往昔之路 ·</Ningsha_Road_Visuals_05>
+  <Ningsha_Road_Visuals_06>往昔之路 · 选择历史区</Ningsha_Road_Visuals_06>
+  <Ningsha_Road_Visuals_07>往昔之路 · 潜入策略</Ningsha_Road_Visuals_07>
+  <Ningsha_Road_Visuals_08>往昔之路 · 节点地图</Ningsha_Road_Visuals_08>
+  <Ningsha_Road_Visuals_09>往昔之路 · 命途掷骰</Ningsha_Road_Visuals_09>
+  <Ningsha_Road_Visuals_10>往昔之路 · 沙隙交锋</Ningsha_Road_Visuals_10>
+  <Ningsha_Road_Visuals_11>往昔之路 · 回响之泉</Ningsha_Road_Visuals_11>
+  <Ningsha_Road_Visuals_12>往昔之路 · 遗珍抉择</Ningsha_Road_Visuals_12>
+  <Ningsha_Road_Visuals_13>往昔之路 · 残影招募</Ningsha_Road_Visuals_13>
+  <Ningsha_Road_Visuals_14>往昔之路 · 沙隙遭遇</Ningsha_Road_Visuals_14>
+  <Ningsha_Road_Visuals_15>往昔之路 · 深层通道</Ningsha_Road_Visuals_15>
+  <Ningsha_Road_Visuals_16>往昔之路 · 战利清点</Ningsha_Road_Visuals_16>
+  <Ningsha_Road_Visuals_17>往昔之路 · 潜入终记</Ningsha_Road_Visuals_17>
+  <Ningsha_Run_Debug_01>系统菜单与存档</Ningsha_Run_Debug_01>
+  <Ningsha_Run_Debug_02>异常恢复</Ningsha_Run_Debug_02>
+  <Ningsha_Run_Debug_03>取消尚未开始的潜入，或按紧急脱出规则结算当前行程？</Ningsha_Run_Debug_03>
+  <Ningsha_Run_Debug_04>手动恢复</Ningsha_Run_Debug_04>
+  <Ningsha_Run_Debug_05>往昔之路调试</Ningsha_Run_Debug_05>
+  <Ningsha_Run_Debug_06>开局 {0} 次，通关 {1} 次，教学 {2} 次，真 {3} 次，假 {4} 次，涟漪 {5}，松动 {6}</Ningsha_Run_Debug_06>
+  <Ningsha_Run_Debug_07>打印进度</Ningsha_Run_Debug_07>
+  <Ningsha_Run_Debug_08>[往昔之路]</Ningsha_Run_Debug_08>
+  <Ningsha_Run_Debug_09>涟漪 +1</Ningsha_Run_Debug_09>
+  <Ningsha_Run_Debug_10>涟漪 -1</Ningsha_Run_Debug_10>
+  <Ningsha_Run_Debug_11>松动 +1</Ningsha_Run_Debug_11>
+  <Ningsha_Run_Debug_12>松动 -1</Ningsha_Run_Debug_12>
+  <Ningsha_Run_Debug_13>编辑残影模板</Ningsha_Run_Debug_13>
+  <Ningsha_Run_Debug_14>直接开局（选中殖民者）</Ningsha_Run_Debug_14>
+  <Ningsha_Run_Debug_15>重置往昔之路进度</Ningsha_Run_Debug_15>
+  <Ningsha_Run_Debug_16>清空本殖民地的往昔统计、解锁记录与永久增益？</Ningsha_Run_Debug_16>
+  <Ningsha_Run_Debug_17>显示并开放本层全部节点</Ningsha_Run_Debug_17>
+  <Ningsha_Run_Debug_18>给予</Ningsha_Run_Debug_18>
+  <Ningsha_Run_Debug_19>跳至</Ningsha_Run_Debug_19>
+  <Ningsha_Run_Debug_20>强制结局</Ningsha_Run_Debug_20>
+  <Ningsha_Run_Debug_21>调试恢复</Ningsha_Run_Debug_21>
+  <Ningsha_Run_Debug_22>请先选中能行动的殖民者。</Ningsha_Run_Debug_22>
+  <Ningsha_Run_Debug_23>本地图没有就绪的深潜祭坛。</Ningsha_Run_Debug_23>
+  <Ningsha_Run_Extraction_01>紧急脱出</Ningsha_Run_Extraction_01>
+  <Ningsha_Run_Extraction_02>所选堆叠或数量已变化，请重新选择。</Ningsha_Run_Extraction_02>
+  <Ningsha_Run_Extraction_03>所选物品超出本层带出点数。</Ningsha_Run_Extraction_03>
+  <Ningsha_Run_Extraction_04>·　第</Ningsha_Run_Extraction_04>
+  <Ningsha_Run_Extraction_05>层\n已踏足地点</Ningsha_Run_Extraction_05>
+  <Ningsha_Run_Extraction_06>处\n\n</Ningsha_Run_Extraction_06>
+  <Ningsha_Run_Extraction_07>没有带出物品。</Ningsha_Run_Extraction_07>
+  <Ningsha_Run_Extraction_08>带回祭坛\n</Ningsha_Run_Extraction_08>
+  <Ningsha_Run_Extraction_09>祭坛周围已满，剩余物资已寄存在祭坛中，可右键取回。</Ningsha_Run_Extraction_09>
+  <Ningsha_Run_Extraction_10>未能安放的物资已随存档保管，结束结算后可右键任意深潜祭坛取回。</Ningsha_Run_Extraction_10>
+  <Ningsha_Run_Game_01>历史颤音决定当前难度</Ningsha_Run_Game_01>
+  <Ningsha_Run_Game_02>层间抉择</Ningsha_Run_Game_02>
+  <Ningsha_Run_Game_03>战斗地图已卸载，转入撤离结算。</Ningsha_Run_Game_03>
+  <Ningsha_Run_Game_04>奖励残影生成失败</Ningsha_Run_Game_04>
+  <Ningsha_Run_Game_AltarLost>深潜祭坛已无法维持潜入，转入撤离结算。</Ningsha_Run_Game_AltarLost>
+  <Ningsha_Run_Inheritance_01>独立开始</Ningsha_Run_Inheritance_01>
+  <Ningsha_Run_Inheritance_02>· 通关</Ningsha_Run_Inheritance_02>
+  <Ningsha_Run_Inheritance_03>次</Ningsha_Run_Inheritance_03>
+  <Ningsha_Run_Inheritance_04>可选取另一殖民地的往昔记录。只继承统计、解锁与永久提升。</Ningsha_Run_Inheritance_04>
+  <Ningsha_Run_Inheritance_05>选择继承记录</Ningsha_Run_Inheritance_05>
+  <Ningsha_Run_Inheritance_06>已继承往昔之路的全局进度。</Ningsha_Run_Inheritance_06>
+  <Ningsha_Run_Locations_01>已收集全部遗物，可直接离开</Ningsha_Run_Locations_01>
+  <Ningsha_Run_Locations_02>已售罄</Ningsha_Run_Locations_02>
+  <Ningsha_Run_Locations_03>本局已获得这件遗物</Ningsha_Run_Locations_03>
+  <Ningsha_Run_Locations_04>可塑之魂已满</Ningsha_Run_Locations_04>
+  <Ningsha_Run_Locations_05>还需 {0} ×{1}</Ningsha_Run_Locations_05>
+  <Ningsha_Run_Locations_06>固定价</Ningsha_Run_Locations_06>
+  <Ningsha_Run_Locations_07>消耗</Ningsha_Run_Locations_07>
+  <Ningsha_Run_Locations_08>获得</Ningsha_Run_Locations_08>
+  <Ningsha_Run_Locations_09>剩余</Ningsha_Run_Locations_09>
+  <Ningsha_Run_Locations_10>选项资源不足：</Ningsha_Run_Locations_10>
+  <Ningsha_Run_Opening_01>没有可用的历史区。</Ningsha_Run_Opening_01>
+  <Ningsha_Run_Opening_02>无法安置潜入者。</Ningsha_Run_Opening_02>
+  <Ningsha_Run_Opening_03>潜入未开始：</Ningsha_Run_Opening_03>
+  <Ningsha_Run_Payout_01>无法完整收取</Ningsha_Run_Payout_01>
+  <Ningsha_Run_Permanent_01>当前无法使用祭坛</Ningsha_Run_Permanent_01>
+  <Ningsha_Run_Permanent_02>种族不符</Ningsha_Run_Permanent_02>
+  <Ningsha_Run_Permanent_03>需要研究</Ningsha_Run_Permanent_03>
+  <Ningsha_Run_Permanent_04>已获得</Ningsha_Run_Permanent_04>
+  <Ningsha_Run_Permanent_05>祭坛附近需要</Ningsha_Run_Permanent_05>
+  <Ningsha_Run_Permanent_06>缺少</Ningsha_Run_Permanent_06>
+  <Ningsha_Run_Permanent_07>祭坛或角色已离开地图。</Ningsha_Run_Permanent_07>
+  <Ningsha_Run_Prizes_01>招募消耗 {0} 份蛇之理性。放弃招募可获 {1} 份未熄之灰。</Ningsha_Run_Prizes_01>
+  <Ningsha_Run_Progression_01>继续深入</Ningsha_Run_Progression_01>
+  <Ningsha_Run_Recovery_01>读档发现失效的关卡、人物或配置引用</Ningsha_Run_Recovery_01>
+  <Ningsha_Run_Recovery_02>\n\n本局累计获得\n</Ningsha_Run_Recovery_02>
+  <Ningsha_Run_Route_01>第 {0} 层缺少完整通路。</Ningsha_Run_Route_01>
+  <Ningsha_Run_Route_02>关卡未能开启：</Ningsha_Run_Route_02>
+  <Ningsha_Run_Route_03>必得</Ningsha_Run_Route_03>
+  <Ningsha_Run_Route_04>泉水安全撤离</Ningsha_Run_Route_04>
+  <Ningsha_Run_Team_01>队伍已满。</Ningsha_Run_Team_01>
+  <Ningsha_Run_Team_02>需要一份残影召唤卷。</Ningsha_Run_Team_02>
+  <Ningsha_Run_Team_03>此处未出现候选，召唤卷已保留。可在下一节点再试。</Ningsha_Run_Team_03>
+  <Ningsha_Run_Team_04>蛇之理性不足。</Ningsha_Run_Team_04>
+  <Ningsha_Run_Team_05>召唤卷</Ningsha_Run_Team_05>
+  <Ningsha_Run_Team_06>地点奖励</Ningsha_Run_Team_06>
+  <Ningsha_Run_Team_07>可塑之魂不足或潜入者无法复苏。</Ningsha_Run_Team_07>
+  <Ningsha_Run_Team_08>复苏后未能扣除可塑之魂。</Ningsha_Run_Team_08>
+  <Ningsha_Run_Team_09>潜入者死亡</Ningsha_Run_Team_09>
+  <Ningsha_Run_View_01>未知节点</Ningsha_Run_View_01>
+  <Ningsha_Run_View_02>踏入后揭示</Ningsha_Run_View_02>
+  <Ningsha_Run_View_03>未知</Ningsha_Run_View_03>
+  <Ningsha_Run_View_04>{0}\n共 {1} 层 · 推荐 {2} · 通关 {3} 次</Ningsha_Run_View_04>
+  <Ningsha_Run_View_05>· 教学通关 {0} 次</Ningsha_Run_View_05>
+  <Ningsha_Run_View_06>\n上次失败层 {0}</Ningsha_Run_View_06>
+  <Ningsha_Run_View_07>队伍已满</Ningsha_Run_View_07>
+  <Ningsha_Run_View_08>还需</Ningsha_Run_View_08>
+  <Ningsha_Run_View_09>份蛇之理性</Ningsha_Run_View_09>
+  <Ningsha_Run_View_10>\n超出魂上限的 {0} 份折为 {1} 份未熄之灰。</Ningsha_Run_View_10>
+  <Ningsha_Shop_Merchant_01>（固定价）</Ningsha_Shop_Merchant_01>
+  <Ningsha_Shop_Merchant_02>须通过镜中行商整单提交。</Ningsha_Shop_Merchant_02>
+  <Ningsha_Shop_Merchant_03>未熄之灰</Ningsha_Shop_Merchant_03>
+  <Ningsha_Shop_Shop_02>\n余额不足，可按售价的 {0} 卖出物品。</Ningsha_Shop_Shop_02>
+  <Ningsha_Shop_Shop_03>\n近战未达 {0} 级，仍可购买{1}。</Ningsha_Shop_Shop_03>
+  <Ningsha_Shop_Shop_04>\n未熄之灰 ×</Ningsha_Shop_Shop_04>
+  <Ningsha_Shop_Shop_05>未熄之灰不足。</Ningsha_Shop_Shop_05>
+  <Ningsha_Run_Received>已发放的必得奖励无需再次选择。</Ningsha_Run_Received>
+  <Ningsha_Editor_Shop>编辑镜中行商</Ningsha_Editor_Shop>
+  <Ningsha_Editor_Stock>库存</Ningsha_Editor_Stock>
+  <Ningsha_Editor_Guarantee>必刷</Ningsha_Editor_Guarantee>
+  <Ningsha_Editor_Price>灰价</Ningsha_Editor_Price>
+  <Ningsha_Editor_Fixed>固定价</Ningsha_Editor_Fixed>
+  <Ningsha_Editor_StockRule>必刷商品占用随机名额</Ningsha_Editor_StockRule>
+  <Ningsha_Editor_SaveShop>导出商店补丁</Ningsha_Editor_SaveShop>
+  <Ningsha_Editor_InvalidPrice>灰价和库存必须为正整数。</Ningsha_Editor_InvalidPrice>
+  <Ningsha_Editor_ExportShop>已导出至 {0}。把补丁放入扩展包 Patches 目录，重启游戏后生效。</Ningsha_Editor_ExportShop>
+  <Ningsha_Art_Radius>作用半径 {0} 格</Ningsha_Art_Radius>
+  <Ningsha_Art_Angle>扇形角度 {0}°</Ningsha_Art_Angle>
+  <Ningsha_Art_Damage>伤害 {0}（{1}）</Ningsha_Art_Damage>
+  <Ningsha_Art_Building>对建筑伤害 {0}</Ningsha_Art_Building>
+  <Ningsha_Art_Duration>持续 {0} 游戏刻</Ningsha_Art_Duration>
+  <Ningsha_Art_Heal>治疗比例 {0}</Ningsha_Art_Heal>
+  <Ningsha_Art_Shield>护盾值 {0}</Ningsha_Art_Shield>
+  <Ningsha_Relic_Revival>复苏冷却 {0} 天，击退半径 {1} 格，最多推开 {2} 格。</Ningsha_Relic_Revival>
+  <Ningsha_Relic_Cooldown>现实使用冷却 {0} 天。</Ningsha_Relic_Cooldown>
+  <Ningsha_Art_Length>作用距离 {0} 格</Ningsha_Art_Length>
+  <Ningsha_Art_Pulse>每 {0} 游戏刻造成 {1} 点{2}伤害</Ningsha_Art_Pulse>
+  <Ningsha_Art_Unaware>未锁定施法者时受到的伤害 ×{0}</Ningsha_Art_Unaware>
+  <Ningsha_Relic_Gains>获得时给予 {0}</Ningsha_Relic_Gains>
+  <Ningsha_Relic_Heal>获得时治疗比例 {0}</Ningsha_Relic_Heal>
+  <Ningsha_Relic_Cleanse>每次入场最多净化 {0} 项</Ningsha_Relic_Cleanse>
+  <Ningsha_Relic_Trigger>生命低于 {0} 时触发{1}，恢复至 {2} 时解除，冷却 {3} 游戏刻。</Ningsha_Relic_Trigger>
+  <Ningsha_Relic_SkillCooldown>{0}冷却时间 ×{1}</Ningsha_Relic_SkillCooldown>
+  <Ningsha_Relic_Heat>造成热伤害 ×{0}，受到热伤害 ×{1}</Ningsha_Relic_Heat>
+  <Ningsha_Strategy_Soul>初始魂 {0}，基础上限 {1}</Ningsha_Strategy_Soul>
+  <Ningsha_Strategy_Books>随机技能书 ×{0}</Ningsha_Strategy_Books>
+  <Ningsha_Strategy_Weight>技能书权重 ×{0}</Ningsha_Strategy_Weight>
+  <Ningsha_Strategy_Price>商店价格 ×{0}</Ningsha_Strategy_Price>
+  <Ningsha_Strategy_Quality>奖励品质 +{0} 档</Ningsha_Strategy_Quality>
+  <Ningsha_NodeMap_ZoomIn>放大路线图</Ningsha_NodeMap_ZoomIn>
+  <Ningsha_NodeMap_ZoomOut>缩小路线图</Ningsha_NodeMap_ZoomOut>
+  <Ningsha_NodeMap_AllRelics>查看全部遗物</Ningsha_NodeMap_AllRelics>
+  <Ningsha_NodeMap_PanHint>拖动平移　滚轮缩放　点击节点或名称查看详情</Ningsha_NodeMap_PanHint>
+  <Ningsha_Road_Choice_Selected>已选择　{0}</Ningsha_Road_Choice_Selected>
+</LanguageData>

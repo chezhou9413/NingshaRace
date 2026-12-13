@@ -40,22 +40,22 @@ namespace NingshaRaceLib.Rogue
         {
             if (pawn.Dead)
             {
-                statusText = "阵亡";
+                statusText = RoadText.Get("Ningsha_HUD_BattleHudHealth_01");
                 statusColor = NingshaPalette.Danger;
             }
             else if (pawn.Downed)
             {
-                statusText = "倒地";
+                statusText = RoadText.Get("Ningsha_HUD_BattleHudHealth_02");
                 statusColor = NingshaPalette.Warning;
             }
             else if (pawn.Drafted)
             {
-                statusText = "征召";
+                statusText = RoadText.Get("Ningsha_HUD_BattleHudHealth_03");
                 statusColor = NingshaPalette.Jade;
             }
             else
             {
-                statusText = "待命";
+                statusText = RoadText.Get("Ningsha_HUD_BattleHudHealth_04");
                 statusColor = NingshaPalette.Muted;
             }
         }
@@ -72,27 +72,27 @@ namespace NingshaRaceLib.Rogue
             }
             if (bleedRate >= 0.4f)
             {
-                injuryText = "重失血";
+                injuryText = RoadText.Get("Ningsha_HUD_BattleHudHealth_05");
                 injuryColor = NingshaPalette.Danger;
             }
             else if (bleedRate >= 0.05f)
             {
-                injuryText = "流血";
+                injuryText = RoadText.Get("Ningsha_HUD_BattleHudHealth_06");
                 injuryColor = NingshaPalette.Danger;
             }
             else if (pain >= 0.55f)
             {
-                injuryText = "剧痛";
+                injuryText = RoadText.Get("Ningsha_HUD_BattleHudHealth_07");
                 injuryColor = NingshaPalette.Warning;
             }
             else if (hp < 0.55f)
             {
-                injuryText = "重伤";
+                injuryText = RoadText.Get("Ningsha_HUD_BattleHudHealth_08");
                 injuryColor = NingshaPalette.Warning;
             }
             else if (hp < 0.92f)
             {
-                injuryText = "轻伤";
+                injuryText = RoadText.Get("Ningsha_HUD_BattleHudHealth_09");
                 injuryColor = NingshaPalette.Sand;
             }
             else
@@ -131,23 +131,23 @@ namespace NingshaRaceLib.Rogue
             string tip = pawn.LabelShortCap + "（" + statusText + "）";
             if (!pawn.Dead)
             {
-                tip += "\n健康：" + Mathf.RoundToInt(hp * 100f) + "%";
+                tip += RoadText.Get("Ningsha_HUD_BattleHudHealth_10") + Mathf.RoundToInt(hp * 100f) + "%";
                 if (!injuryText.NullOrEmpty())
                 {
                     tip += " · " + injuryText;
                 }
                 if (bleedRate >= 0.05f)
                 {
-                    tip += "\n失血速率：" + Mathf.RoundToInt(bleedRate * 100f) + "%/天";
+                    tip += RoadText.Get("Ningsha_HUD_BattleHudHealth_11") + Mathf.RoundToInt(bleedRate * 100f) + RoadText.Get("Ningsha_HUD_BattleHudHealth_12");
                 }
                 if (pain >= 0.1f)
                 {
-                    tip += "\n疼痛：" + Mathf.RoundToInt(pain * 100f) + "%";
+                    tip += RoadText.Get("Ningsha_HUD_BattleHudHealth_13") + Mathf.RoundToInt(pain * 100f) + "%";
                 }
             }
             tip += pawn.Spawned
-                ? (selected ? "\n当前已选中，点击重新聚焦镜头" : "\n点击选中并聚焦角色镜头")
-                : "\n当前未在战斗地图生成";
+                ? (selected ? RoadText.Get("Ningsha_HUD_BattleHudHealth_14") : RoadText.Get("Ningsha_HUD_BattleHudHealth_15"))
+                : RoadText.Get("Ningsha_HUD_BattleHudHealth_16");
             return tip;
         }
     }

@@ -35,11 +35,17 @@ public sealed partial class RoadGame
         for (int i = 0; i < node.options.Count; i++)
         {
             var option = node.options[i];
+            if (node.kind == "shop" && strategy.forceRelic && option.relicStock)
+            {
+                Stock(i);
+                continue;
+            }
             if (layer < option.minLayer || echo < option.minEcho || looseness < option.minLooseness) continue;
             if (option.guaranteed) Stock(i);
             else if (option.weight > 0 && RoadRoll.Pass(random, option.chance)) eligible.Add(i);
         }
         int count = RoadRoll.Count(random, node.optionCount);
+        if (node.kind == "shop" && node.guaranteedCountsTowardStock) count = Math.Max(0, count - optionStock.Count);
         for (int filled = 0; filled < count && eligible.Count > 0;)
         {
             int index = RoadRoll.Pick(random, eligible, n => node.options[n].weight);
@@ -51,15 +57,23 @@ public sealed partial class RoadGame
         bool Stock(int index)
         {
             var option = node.options[index];
-            if (option.rewards.Any(r => obtainedRelics.Contains(r.thingDef))) return false;
-            int price = option.costs.Find(c => c.thingDef == RoadItems.Ash)?.count ?? 0;
-            if (node.kind == "shop" && price > 0 && !option.fixedPrice)
-                price = Math.Max(1, (int)Math.Min(int.MaxValue, Math.Ceiling(price * (decimal)strategy.priceFactor * (decimal)Band(tier).priceFactor)));
+            if (option.highTier && optionStock.Count(s => node.options[s.index].highTier) >= node.maxHighTier) return false;
+            if (option.rewards.Any(r => AlreadyOwned(r.thingDef))) return false;
+            int price = AshPrice(option, tier);
             var item = new RoadOptionStock { index = index, remaining = option.stock, ashPrice = price };
             if (option.prizePool != null)
             {
                 item.prize = RollPrize(option.prizePool, RollFor("optionPrize/" + index), RollFor("optionQuality/" + index), tier, null);
-                if (item.prize == null && option.rewards.Count == 0 && option.battle == null && option.ending == null && !option.unlockPass && option.looseness == 0) return false;
+                if (node.ritual == null && item.prize == null && option.rewards.Count == 0 && option.battle == null && option.ending == null && !option.unlockPass && option.looseness == 0) return false;
+            }
+            if (node.kind == "shop" && (option.stockAlternatives.Count != 0 || option.stockQualities.Count != 0))
+            {
+                var goods = option.rewards[0];
+                int pick = option.stockAlternatives.Count == 0 ? 0 : random.Next(option.stockAlternatives.Count + 1);
+                var def = pick == 0 ? goods.thingDef : option.stockAlternatives[pick - 1];
+                if (AlreadyOwned(def)) return false;
+                var quality = option.stockQualities.Count == 0 ? goods.quality : option.stockQualities[random.Next(option.stockQualities.Count)];
+                item.prize = new RoadOffer { item = new ThingDefCountClass(def, 1) { quality = quality } };
             }
             optionStock.Add(item);
             return true;
@@ -72,15 +86,16 @@ public sealed partial class RoadGame
     //跨多个堆叠检查费用，返回具体缺口。
     private string OptionBlock(RoadOptionStock stock, RoadNodeOption option, bool display)
     {
-        if (stock.remaining <= 0) return "已售罄";
-        if (option.rewards.Any(r => obtainedRelics.Contains(r.thingDef)) || (stock.prize?.item is { } item && obtainedRelics.Contains(item.thingDef)))
-            return "本局已获得这件遗物";
+        if (SelectedNode.ritual != null && !AvailableRelics().Any()) return RoadText.Get("Ningsha_Run_Locations_01");
+        if (stock.remaining <= 0) return RoadText.Get("Ningsha_Run_Locations_02");
+        if (option.rewards.Any(r => AlreadyOwned(r.thingDef)) || (stock.prize?.item is { } item && AlreadyOwned(item.thingDef)))
+            return RoadText.Get("Ningsha_Run_Locations_03");
         if (option.rewards.Any(r => r.thingDef == RoadItems.Soul) && (display ? InventorySummary.Soul : Soul) >= MaxSoul)
-            return "可塑之魂已满";
+            return RoadText.Get("Ningsha_Run_Locations_04");
         foreach (var cost in option.costs)
         {
             int missing = OptionCost(stock, cost) - (display ? InventorySummary.CountOf(cost.thingDef) : CountResource(cost.thingDef));
-            if (missing > 0) return $"还需 {cost.thingDef.label} ×{missing}";
+            if (missing > 0) return string.Format(RoadText.Get("Ningsha_Run_Locations_05"), cost.thingDef.label, missing);
         }
         return "";
     }
@@ -89,18 +104,19 @@ public sealed partial class RoadGame
     private IReadOnlyList<RoadCard> LocationCards()
     {
         var node = SelectedNode;
+        if (node.kind == "shop") return MerchantCards();
         return optionStock.Select(stock =>
         {
             var option = node.options[stock.index];
             var lines = new List<string>();
             if (!option.description.NullOrEmpty()) lines.Add(option.description);
             if (option.costs.Count > 0)
-                lines.Add((option.fixedPrice && node.kind == "shop" ? "固定价　" : "消耗　") +
+                lines.Add((option.fixedPrice && node.kind == "shop" ? RoadText.Get("Ningsha_Run_Locations_06") : RoadText.Get("Ningsha_Run_Locations_07")) +
                     string.Join("、", option.costs.Select(c => $"{c.thingDef.label} ×{OptionCost(stock, c)}")));
-            if (option.rewards.Count > 0) lines.Add("获得　" + string.Join("、", option.rewards.Select(c => c.Label)));
-            if (stock.prize != null) lines.Add("获得　" + stock.prize.Label);
+            if (option.rewards.Count > 0) lines.Add(RoadText.Get("Ningsha_Run_Locations_08") + string.Join("、", option.rewards.Select(c => c.Label)));
+            if (stock.prize != null) lines.Add(RoadText.Get("Ningsha_Run_Locations_08") + stock.prize.Label);
             if (stock.prize?.recruit != null) lines.Add(stock.prize.RecruitTerms);
-            if (node.kind == "shop") lines.Add("剩余 " + stock.remaining);
+            if (node.kind == "shop") lines.Add((RoadText.Get("Ningsha_Run_Locations_09") + " ") + stock.remaining);
             string blocked = OptionBlock(stock, option, true);
             return new RoadCard(stock.index.ToString(), option.label, string.Join("\n", lines),
                 option.iconPath ?? node.iconPath, Enabled: blocked.Length == 0, Reason: blocked);
@@ -117,6 +133,12 @@ public sealed partial class RoadGame
             return;
         }
         if (phase != RoadPhase.Location) return;
+        if (SelectedNode.kind == "shop")
+        {
+            if (id == "trade") OpenTrade();
+            else if (id == null) { LeaveShop(); CompleteNode(); }
+            return;
+        }
         if (id == null) { CompleteNode(); return; }
         if (!int.TryParse(id, out int index)) return;
         var stock = optionStock.Find(s => s.index == index);
@@ -124,6 +146,15 @@ public sealed partial class RoadGame
         var option = SelectedNode.options[index];
         string reason = OptionBlock(stock, option, false);
         if (reason.Length > 0) { Reject(reason); return; }
+        if (SelectedNode.ritual is { } rite)
+        {
+            RollRelics(rite.choices);
+            if (offers.Count == 0) { CompleteNode(); return; }
+            ApplyOption(stock, option);
+            optionStock.Clear();
+            Go(RoadPhase.Reward);
+            return;
+        }
         if (option.battle != null)
         {
             pendingOption = index;
@@ -165,12 +196,12 @@ public sealed partial class RoadGame
     private void ApplyOption(RoadOptionStock stock, RoadNodeOption option)
     {
         foreach (var cost in option.costs)
-            if (!Spend(cost.thingDef, OptionCost(stock, cost))) throw new InvalidOperationException("选项资源不足：" + cost.thingDef.label);
+            if (!Spend(cost.thingDef, OptionCost(stock, cost))) throw new InvalidOperationException(RoadText.Get("Ningsha_Run_Locations_10") + cost.thingDef.label);
         stock.remaining--;
         GrantList(option.rewards);
         if (stock.prize?.item != null) GivePrize(stock.prize.item);
         else if (stock.prize?.recruit != null) recruitPrize = stock.prize;
-        looseness = Math.Max(0, looseness + option.looseness);
+        looseness = Math.Clamp(looseness + option.looseness, 0, region.maxLooseness);
         if (option.unlockPass) hiddenPass = true;
     }
 }

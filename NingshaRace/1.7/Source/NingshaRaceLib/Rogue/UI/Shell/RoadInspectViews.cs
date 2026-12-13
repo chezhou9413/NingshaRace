@@ -11,7 +11,7 @@ namespace NingshaRaceLib.Rogue
         //绘制队伍列表、档案入口与队员顺序调整。
         public static void DrawTeamTab(IRoadSession session, Rect rect, ref Vector2 scroll)
         {
-            string hint = "首位潜入者固定，可在节点图调整其余队员的顺序。点击“角色信息”查看队员档案。";
+            string hint = RoadText.Get("Ningsha_Road_InspectViews_01");
             float hintH = RoadUiStyle.CalcHeight(hint, rect.width - 8f, GameFont.Tiny);
             RoadUiStyle.DrawLabel(new Rect(rect.x + 2f, rect.y, rect.width - 4f, hintH),
                 hint, NingshaPalette.Muted, GameFont.Tiny, TextAnchor.UpperLeft, true);
@@ -22,7 +22,7 @@ namespace NingshaRaceLib.Rogue
             int count = team.Count;
             if (count == 0)
             {
-                DrawEmptyCard(listRect, "当前队伍暂无成员。");
+                DrawEmptyCard(listRect, RoadText.Get("Ningsha_Road_InspectViews_02"));
                 return;
             }
 
@@ -73,10 +73,10 @@ namespace NingshaRaceLib.Rogue
 
             float slotW = index == 0 ? 64f : 44f;
             Rect slotRect = new Rect(infoArea.x, infoArea.y, slotW, 20f);
-            RoadUiStyle.DrawBadge(slotRect, index == 0 ? "首位锁定" : "第" + (index + 1) + "位",
+            RoadUiStyle.DrawBadge(slotRect, index == 0 ? RoadText.Get("Ningsha_Road_InspectViews_03") : RoadText.Get("Ningsha_Road_InspectViews_04") + (index + 1) + RoadText.Get("Ningsha_Road_InspectViews_05"),
                 NingshaPalette.Stone, index == 0 ? NingshaPalette.Sand : NingshaPalette.Brass,
                 index == 0 ? NingshaPalette.Sand : NingshaPalette.Ink, GameFont.Tiny,
-                index == 0 ? "核心潜入者固定在首位，不可移动" : null);
+                index == 0 ? RoadText.Get("Ningsha_Road_InspectViews_06") : null);
 
             string titleSuffix = pawn.story != null && !pawn.story.TitleShortCap.NullOrEmpty()
                 ? " · " + pawn.story.TitleShortCap
@@ -87,16 +87,16 @@ namespace NingshaRaceLib.Rogue
 
             float hp = pawn.Dead ? 0f : (pawn.health?.summaryHealth?.SummaryHealthPercent ?? 1f);
             Color hpColor = hp > 0.65f ? NingshaPalette.Jade : (hp > 0.3f ? NingshaPalette.Warning : NingshaPalette.Danger);
-            string stateLabel = pawn.Dead ? "阵亡" : (pawn.Downed ? "倒地" : (pawn.Drafted ? "征召中" : "正常"));
+            string stateLabel = pawn.Dead ? RoadText.Get("Ningsha_HUD_BattleHudHealth_01") : (pawn.Downed ? RoadText.Get("Ningsha_HUD_BattleHudHealth_02") : (pawn.Drafted ? RoadText.Get("Ningsha_Road_InspectViews_07") : RoadText.Get("Ningsha_Road_InspectViews_08")));
             Rect barRect = new Rect(infoArea.x, infoArea.y + 24f, Mathf.Min(infoArea.width, 190f), 16f);
-            RoadUiStyle.DrawBar(barRect, hp, hpColor, "状态 " + stateLabel + " " + Mathf.RoundToInt(hp * 100f) + "%", GameFont.Tiny);
+            RoadUiStyle.DrawBar(barRect, hp, hpColor, (RoadText.Get("Ningsha_Road_InspectViews_09") + " ") + stateLabel + " " + Mathf.RoundToInt(hp * 100f) + "%", GameFont.Tiny);
 
-            string weapon = pawn.equipment?.Primary?.LabelCap ?? "未装备武器";
+            string weapon = pawn.equipment?.Primary?.LabelCap ?? RoadText.Get("Ningsha_Road_InspectViews_10");
             string moodPart = pawn.needs?.mood != null
-                ? " · 心情 " + Mathf.RoundToInt(pawn.needs.mood.CurLevelPercentage * 100f) + "%"
+                ? (" " + RoadText.Get("Ningsha_Road_InspectViews_11") + " ") + Mathf.RoundToInt(pawn.needs.mood.CurLevelPercentage * 100f) + "%"
                 : string.Empty;
             Rect detailRect = new Rect(infoArea.x, infoArea.y + 43f, infoArea.width, 18f);
-            RoadUiStyle.DrawLabel(detailRect, "装备：" + weapon + moodPart, NingshaPalette.Muted, GameFont.Tiny);
+            RoadUiStyle.DrawLabel(detailRect, RoadText.Get("Ningsha_Road_InspectViews_12") + weapon + moodPart, NingshaPalette.Muted, GameFont.Tiny);
 
             float topBtnH = 26f;
             float botBtnH = 24f;
@@ -106,18 +106,18 @@ namespace NingshaRaceLib.Rogue
             {
                 float halfW = (rightArea.width - gap) * 0.5f;
                 if (RoadUiStyle.DrawButton(new Rect(rightArea.x, rightArea.y, halfW, topBtnH),
-                    "角色信息", tooltip: "查看这名队员的档案", font: GameFont.Tiny))
+                    RoadText.Get("Ningsha_Road_InspectViews_13"), tooltip: RoadText.Get("Ningsha_Road_InspectViews_14"), font: GameFont.Tiny))
                 {
                     RoadPresentation.OpenPawnInfo(pawn);
                 }
                 if (RoadUiStyle.DrawButton(new Rect(rightArea.x + halfW + gap, rightArea.y, halfW, topBtnH),
-                    "定位", accent: NingshaPalette.Jade, tooltip: "将镜头移动并选中该队员", font: GameFont.Tiny))
+                    RoadText.Get("Ningsha_Road_InspectViews_15"), accent: NingshaPalette.Jade, tooltip: RoadText.Get("Ningsha_Road_InspectViews_16"), font: GameFont.Tiny))
                 {
                     RoadPresentation.FocusBattlePawn(session, pawn);
                 }
             }
             else if (RoadUiStyle.DrawButton(new Rect(rightArea.x, rightArea.y, rightArea.width, topBtnH),
-                "角色信息", tooltip: "查看这名队员的档案", font: GameFont.Tiny))
+                RoadText.Get("Ningsha_Road_InspectViews_13"), tooltip: RoadText.Get("Ningsha_Road_InspectViews_14"), font: GameFont.Tiny))
             {
                 RoadPresentation.OpenPawnInfo(pawn);
             }
@@ -125,7 +125,7 @@ namespace NingshaRaceLib.Rogue
             Rect orderRow = new Rect(rightArea.x, rightArea.y + topBtnH + 6f, rightArea.width, botBtnH);
             if (index == 0 || session.Phase != RoadPhase.Route)
             {
-                RoadUiStyle.DrawBadge(orderRow, index == 0 ? "首位固定" : "节点图可调整", NingshaPalette.Recess,
+                RoadUiStyle.DrawBadge(orderRow, index == 0 ? RoadText.Get("Ningsha_Road_InspectViews_17") : RoadText.Get("Ningsha_Road_InspectViews_18"), NingshaPalette.Recess,
                     RoadUiStyle.WithAlpha(NingshaPalette.Brass, 0.55f), NingshaPalette.Muted, GameFont.Tiny);
             }
             else
@@ -134,13 +134,13 @@ namespace NingshaRaceLib.Rogue
                 bool canUp = index > 1;
                 bool canDown = index < total - 1;
                 if (RoadUiStyle.DrawButton(new Rect(orderRow.x, orderRow.y, halfW, orderRow.height),
-                    "上移", canUp, tooltip: canUp ? "向前调整出战顺序" : "不能超过固定的首位潜入者", font: GameFont.Tiny))
+                    RoadText.Get("Ningsha_Road_InspectViews_19"), canUp, tooltip: canUp ? RoadText.Get("Ningsha_Road_InspectViews_20") : RoadText.Get("Ningsha_Road_InspectViews_21"), font: GameFont.Tiny))
                 {
                     pendingFrom = index;
                     pendingTo = index - 1;
                 }
                 if (RoadUiStyle.DrawButton(new Rect(orderRow.x + halfW + gap, orderRow.y, halfW, orderRow.height),
-                    "下移", canDown, tooltip: canDown ? "向后调整出战顺序" : "已位于队尾", font: GameFont.Tiny))
+                    RoadText.Get("Ningsha_Road_InspectViews_22"), canDown, tooltip: canDown ? RoadText.Get("Ningsha_Road_InspectViews_23") : RoadText.Get("Ningsha_Road_InspectViews_24"), font: GameFont.Tiny))
                 {
                     pendingFrom = index;
                     pendingTo = index + 1;
@@ -210,7 +210,7 @@ namespace NingshaRaceLib.Rogue
             float textW = Mathf.Max(80f, width - 74f);
             float descH = RoadUiStyle.CalcHeight(card.Description, textW, GameFont.Small);
             float reasonH = !card.Enabled && !card.Reason.NullOrEmpty()
-                ? RoadUiStyle.CalcHeight("不可用：" + card.Reason, textW, GameFont.Tiny) + 4f
+                ? RoadUiStyle.CalcHeight(RoadText.Get("Ningsha_Road_InspectViews_25") + card.Reason, textW, GameFont.Tiny) + 4f
                 : 0f;
             return Mathf.Max(66f, 34f + descH + reasonH + 10f);
         }
@@ -238,7 +238,7 @@ namespace NingshaRaceLib.Rogue
             }
             if (showCost && card.Cost > 0)
             {
-                string costText = "值 " + card.Cost;
+                string costText = (RoadText.Get("Ningsha_Road_InspectViews_26") + " ") + card.Cost;
                 float costW = Mathf.Clamp(RoadUiStyle.CalcWidth(costText, GameFont.Tiny) + 14f, 46f, 84f);
                 RoadUiStyle.DrawBadge(new Rect(rightX - costW, cardRect.y + 8f, costW, 20f),
                     costText, NingshaPalette.Stone, NingshaPalette.Brass, NingshaPalette.Ink, GameFont.Tiny);
@@ -256,7 +256,7 @@ namespace NingshaRaceLib.Rogue
             if (!card.Enabled && !card.Reason.NullOrEmpty())
             {
                 Rect reasonRect = new Rect(x, descRect.yMax + 3f, textW, Mathf.Max(18f, cardRect.yMax - descRect.yMax - 6f));
-                RoadUiStyle.DrawLabel(reasonRect, "说明：" + card.Reason, NingshaPalette.Warning,
+                RoadUiStyle.DrawLabel(reasonRect, RoadText.Get("Ningsha_Road_InspectViews_27") + card.Reason, NingshaPalette.Warning,
                     GameFont.Tiny, TextAnchor.UpperLeft, true);
             }
         }
@@ -278,12 +278,12 @@ namespace NingshaRaceLib.Rogue
                 }
             }
 
-            string strategyText = session.Strategy.NullOrEmpty() ? "尚未择定策略" : session.Strategy;
-            string layerText = session.LayerName.NullOrEmpty() ? "第" + session.Layer + "层" : "第" + session.Layer + "层 · " + session.LayerName;
-            string diffText = session.Difficulty.NullOrEmpty() ? "常规" : session.Difficulty;
-            string diverText = session.Diver != null ? session.Diver.LabelShortCap : "未指派";
-            string relicNames = JoinCardTitles(session.Relics, "尚未持有遗物");
-            string skillNames = JoinCardTitles(session.Skills, "尚未持有技能书");
+            string strategyText = session.Strategy.NullOrEmpty() ? RoadText.Get("Ningsha_Road_InspectViews_28") : session.Strategy;
+            string layerText = session.LayerName.NullOrEmpty() ? RoadText.Get("Ningsha_Road_InspectViews_04") + session.Layer + RoadText.Get("Ningsha_Road_InspectViews_29") : RoadText.Get("Ningsha_Road_InspectViews_04") + session.Layer + (RoadText.Get("Ningsha_Road_InspectViews_30") + " ") + session.LayerName;
+            string diffText = session.Difficulty.NullOrEmpty() ? RoadText.Get("Ningsha_Road_InspectViews_31") : session.Difficulty;
+            string diverText = session.Diver != null ? session.Diver.LabelShortCap : RoadText.Get("Ningsha_Road_InspectViews_32");
+            string relicNames = JoinCardTitles(session.Relics, RoadText.Get("Ningsha_Road_InspectViews_33"));
+            string skillNames = JoinCardTitles(session.Skills, RoadText.Get("Ningsha_Road_InspectViews_34"));
 
             string diffHint = session.DifficultyHint;
             float contentW = rect.width - 18f;
@@ -308,26 +308,26 @@ namespace NingshaRaceLib.Rogue
             float ox = overviewCard.x + 68f;
             float ow = overviewCard.width - 80f;
             RoadUiStyle.DrawLabel(new Rect(ox, overviewCard.y + 10f, ow, 24f),
-                "当前策略：" + strategyText, NingshaPalette.Sand, GameFont.Medium);
+                RoadText.Get("Ningsha_Road_InspectViews_35") + strategyText, NingshaPalette.Sand, GameFont.Medium);
             Rect diffRow = new Rect(ox, overviewCard.y + 38f, ow, 20f);
             RoadUiStyle.DrawLabel(diffRow,
-                "层级：" + layerText + "   |   难度：" + diffText, NingshaPalette.Ink, GameFont.Small);
+                RoadText.Get("Ningsha_Road_InspectViews_36") + layerText + ("   " + RoadText.Get("Ningsha_Road_InspectViews_37")) + diffText, NingshaPalette.Ink, GameFont.Small);
             if (!string.IsNullOrWhiteSpace(diffHint)) TooltipHandler.TipRegion(diffRow, diffHint);
-            string progressLine = "潜入者：" + diverText + "   |   队伍：" + session.Team.Count
+            string progressLine = RoadText.Get("Ningsha_Road_InspectViews_38") + diverText + ("   " + RoadText.Get("Ningsha_Road_InspectViews_39")) + session.Team.Count
                 + "/" + session.TeamLimit;
             if (totalNodes > 0)
             {
-                progressLine += "   |   已探节点：" + visited + "/" + totalNodes;
+                progressLine += ("   " + RoadText.Get("Ningsha_Road_InspectViews_40")) + visited + "/" + totalNodes;
             }
             if (session.Dice >= 0)
             {
-                progressLine += "   |   最近骰值：" + session.Dice;
+                progressLine += ("   " + RoadText.Get("Ningsha_Road_InspectViews_41")) + session.Dice;
             }
             RoadUiStyle.DrawLabel(new Rect(ox, overviewCard.y + 62f, ow, 20f), progressLine, NingshaPalette.Muted, GameFont.Small);
             if (!session.Outcome.NullOrEmpty())
             {
                 RoadUiStyle.DrawLabel(new Rect(ox, overviewCard.y + 84f, ow, 18f),
-                    "阶段结果：" + session.Outcome, NingshaPalette.Jade, GameFont.Tiny);
+                    RoadText.Get("Ningsha_Road_InspectViews_42") + session.Outcome, NingshaPalette.Jade, GameFont.Tiny);
             }
             if (strategyH > 0f)
             {
@@ -340,24 +340,24 @@ namespace NingshaRaceLib.Rogue
             Rect resCard = new Rect(0f, y, viewRect.width, resCardH);
             RoadUiStyle.DrawCard(resCard);
             RoadUiStyle.DrawLabel(new Rect(resCard.x + 12f, resCard.y + 8f, resCard.width - 24f, 22f),
-                "当前资源与储备", NingshaPalette.Sand, GameFont.Small);
+                RoadText.Get("Ningsha_Road_InspectViews_43"), NingshaPalette.Sand, GameFont.Small);
             float gridW = (resCard.width - 34f) * 0.5f;
             float gx1 = resCard.x + 12f;
             float gx2 = gx1 + gridW + 10f;
             RoadUiStyle.DrawLabel(new Rect(gx1, resCard.y + 34f, gridW, 20f),
-                "可塑之魂：" + inventory.Soul + " / " + session.MaxSoul, NingshaPalette.Jade, GameFont.Small);
+                RoadText.Get("Ningsha_Road_InspectViews_44") + inventory.Soul + " / " + session.MaxSoul, NingshaPalette.Jade, GameFont.Small);
             RoadUiStyle.DrawLabel(new Rect(gx2, resCard.y + 34f, gridW, 20f),
-                "未熄之灰：" + inventory.Ash, NingshaPalette.Warning, GameFont.Small);
+                RoadText.Get("Ningsha_HUD_BattleHudCommand_22") + inventory.Ash, NingshaPalette.Warning, GameFont.Small);
             RoadUiStyle.DrawLabel(new Rect(gx1, resCard.y + 58f, gridW, 20f),
-                "蛇之理性：" + inventory.Reason, NingshaPalette.Sand, GameFont.Small);
+                RoadText.Get("Ningsha_HUD_BattleHudCommand_25") + inventory.Reason, NingshaPalette.Sand, GameFont.Small);
             Rect echoRow = new Rect(gx2, resCard.y + 58f, gridW, 20f);
             RoadUiStyle.DrawLabel(echoRow,
-                "历史颤音：" + inventory.Echo, NingshaPalette.Erosion, GameFont.Small);
+                RoadText.Get("Ningsha_HUD_BattleHudCommand_26") + inventory.Echo, NingshaPalette.Erosion, GameFont.Small);
             if (!string.IsNullOrWhiteSpace(diffHint)) TooltipHandler.TipRegion(echoRow, diffHint);
             RoadUiStyle.DrawLabel(new Rect(gx1, resCard.y + 82f, gridW, 20f),
-                "清点预算：" + session.Budget, NingshaPalette.Ink, GameFont.Small);
+                RoadText.Get("Ningsha_Road_InspectViews_45") + session.Budget, NingshaPalette.Ink, GameFont.Small);
             RoadUiStyle.DrawLabel(new Rect(gx2, resCard.y + 82f, gridW, 20f),
-                "背包：" + inventory.Stacks + " 种（" + inventory.Items + " 件）", NingshaPalette.Muted, GameFont.Small);
+                RoadText.Get("Ningsha_Road_InspectViews_46") + inventory.Stacks + (" " + RoadText.Get("Ningsha_Road_InspectViews_47")) + inventory.Items + (" " + RoadText.Get("Ningsha_HUD_BattleHudControls_07")), NingshaPalette.Muted, GameFont.Small);
             if (diffHintH > 0f)
             {
                 RoadUiStyle.DrawLabel(new Rect(resCard.x + 12f, resCard.y + 108f, resCard.width - 24f, diffHintH),
@@ -370,12 +370,12 @@ namespace NingshaRaceLib.Rogue
             float bx = buildCard.x + 12f;
             float bw = buildCard.width - 24f;
             RoadUiStyle.DrawLabel(new Rect(bx, buildCard.y + 8f, bw, 20f),
-                "随行遗物（" + session.RelicCount + " 件）", NingshaPalette.Sand, GameFont.Small);
+                RoadText.Get("Ningsha_Road_InspectViews_48") + session.RelicCount + (" " + RoadText.Get("Ningsha_HUD_BattleHudControls_07")), NingshaPalette.Sand, GameFont.Small);
             RoadUiStyle.DrawLabel(new Rect(bx, buildCard.y + 28f, bw, relicH),
                 relicNames, NingshaPalette.Ink, GameFont.Small, TextAnchor.UpperLeft, true);
             float skillTop = buildCard.y + 34f + relicH;
             RoadUiStyle.DrawLabel(new Rect(bx, skillTop, bw, 20f),
-                "技能书目（" + inventory.SkillKinds + " 种 / " + inventory.SkillCopies + " 份）", NingshaPalette.Sand, GameFont.Small);
+                RoadText.Get("Ningsha_Road_InspectViews_49") + inventory.SkillKinds + (" " + RoadText.Get("Ningsha_Road_InspectViews_50") + " ") + inventory.SkillCopies + (" " + RoadText.Get("Ningsha_Road_InspectViews_51")), NingshaPalette.Sand, GameFont.Small);
             RoadUiStyle.DrawLabel(new Rect(bx, skillTop + 20f, bw, skillH),
                 skillNames, NingshaPalette.Ink, GameFont.Small, TextAnchor.UpperLeft, true);
 

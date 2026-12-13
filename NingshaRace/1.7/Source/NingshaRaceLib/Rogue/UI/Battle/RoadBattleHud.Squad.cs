@@ -24,15 +24,15 @@ namespace NingshaRaceLib.Rogue
                 if (squadFolded)
                 {
                     SummarizeSquadHealth(team, out int aliveCount, out bool hasAlert);
-                    string tabTip = "展开左侧队员状态栏\n存活 " + aliveCount + "/" + teamCount
-                        + (hasAlert ? "\n注意：有队员处于危急或流血状态" : string.Empty);
-                    if (DrawFoldedEdgeTab(localRect, enterT, "UI/Rogue/Battle", "小队",
+                    string tabTip = (RoadText.Get("Ningsha_HUD_BattleHudSquad_01") + " ") + aliveCount + "/" + teamCount
+                        + (hasAlert ? RoadText.Get("Ningsha_HUD_BattleHudSquad_02") : string.Empty);
+                    if (DrawFoldedEdgeTab(localRect, enterT, "UI/Rogue/Battle", RoadText.Get("Ningsha_HUD_BattleHudSquad_03"),
                         aliveCount + "/" + teamCount, hasAlert ? NingshaPalette.Warning : NingshaPalette.Jade,
                         hasAlert, tabTip, true))
                     {
                         DepartIsland(IslandSquad);
                         squadFolded = false;
-                        TriggerIslandEnter(IslandSquad, 0f, 0.24f, -22f, 0f);
+                        TriggerIslandEnter(IslandSquad, 0f);
                     }
                     return;
                 }
@@ -51,12 +51,12 @@ namespace NingshaRaceLib.Rogue
                     Mathf.Max(40f, localRect.width - padX * 2f),
                     Mathf.Max(40f, localRect.height - padY * 2f));
 
-                float headerH = layout.Compact ? 20f : 22f;
+                float headerH = SideHeaderHeight;
                 if (DrawSquadHeader(new Rect(inner.x, inner.y, inner.width, headerH), game, teamCount, layout.Compact))
                 {
                     DepartIsland(IslandSquad);
                     squadFolded = true;
-                    TriggerIslandEnter(IslandSquad, 0f, 0.22f, -14f, 0f);
+                    TriggerIslandEnter(IslandSquad, 0f);
                     return;
                 }
 
@@ -66,12 +66,12 @@ namespace NingshaRaceLib.Rogue
 
                 if (teamCount == 0)
                 {
-                    RoadUiStyle.DrawLabel(listRect, "当前无出战队员", NingshaPalette.Muted,
+                    RoadUiStyle.DrawLabel(listRect, RoadText.Get("Ningsha_HUD_BattleHudSquad_04"), NingshaPalette.Muted,
                         GameFont.Tiny, TextAnchor.MiddleCenter);
                     return;
                 }
 
-                float rowH = layout.Compact ? 42f : 48f;
+                float rowH = SquadRowHeight(layout.Compact);
                 float rowGap = 4f;
                 float contentH = teamCount * (rowH + rowGap) - rowGap;
                 bool needScroll = contentH > listRect.height + 0.5f;
@@ -98,23 +98,27 @@ namespace NingshaRaceLib.Rogue
         {
             float foldW = compact ? 24f : 28f;
             Rect foldBtn = new Rect(rect.xMax - foldW, rect.y, foldW, rect.height);
-            bool clickedFold = RoadUiStyle.DrawButton(foldBtn, "收",
-                tooltip: "收拢左侧队员状态栏", font: GameFont.Tiny);
+            bool clickedFold = RoadUiStyle.DrawButton(foldBtn, RoadText.Get("Ningsha_HUD_BattleHudControls_18"),
+                tooltip: RoadText.Get("Ningsha_HUD_BattleHudSquad_05"), font: GameFont.Tiny);
 
             float teamBtnW = compact ? 58f : 70f;
             Rect teamBtn = new Rect(foldBtn.x - 4f - teamBtnW, rect.y, teamBtnW, rect.height);
-            string teamLabel = (compact ? "队 " : "队伍 ") + teamCount + "/" + game.TeamLimit;
+            string teamLabel = (compact ? (RoadText.Get("Ningsha_HUD_BattleHudSquad_06") + " ") : (RoadText.Get("Ningsha_HUD_BattleHudSquad_07") + " ")) + teamCount + "/" + game.TeamLimit;
             if (RoadUiStyle.DrawButton(teamBtn, teamLabel,
-                tooltip: "查看队伍与顺序调整", font: GameFont.Tiny))
+                tooltip: RoadText.Get("Ningsha_HUD_BattleHudSquad_08"), font: GameFont.Tiny))
             {
                 RoadPresentation.OpenInspector(game, RoadInspectTab.Team);
             }
 
             Rect titleRect = new Rect(rect.x, rect.y, Mathf.Max(20f, teamBtn.x - rect.x - 4f), rect.height);
-            RoadUiStyle.DrawLabel(titleRect, compact ? "队员" : "小队状态", NingshaPalette.Sand,
+            RoadUiStyle.DrawLabel(titleRect, compact ? RoadText.Get("Ningsha_HUD_BattleHudSquad_09") : RoadText.Get("Ningsha_HUD_BattleHudSquad_10"), NingshaPalette.Sand,
                 GameFont.Tiny, TextAnchor.MiddleLeft, false);
             return clickedFold;
         }
+
+        //昵称与血量各占一行，字体变化时同步调整滚动高度。
+        private static float SquadRowHeight(bool compact) =>
+            Mathf.Max(compact ? 44f : 50f, RoadUiStyle.LineHeight(GameFont.Tiny) * 2f + 12f);
 
         //绘制单个队员状态卡，包含选中反馈、伤势与流血警示、聚焦定位及角色信息按钮。
         private static void DrawBattlePawnRow(Rect row, IRoadSession game, Pawn pawn, bool isLeader, bool compact)
@@ -151,27 +155,28 @@ namespace NingshaRaceLib.Rogue
                     RoadUiStyle.WithAlpha(NingshaPalette.Danger, bleedAlpha));
             }
 
-            float infoBtnW = compact ? 26f : 36f;
-            float infoBtnH = compact ? 24f : 28f;
+            float infoBtnW = compact ? 30f : 40f;
+            float infoBtnH = row.height - 6f;
             Rect infoBtn = new Rect(row.xMax - infoBtnW - 4f, row.y + (row.height - infoBtnH) * 0.5f, infoBtnW, infoBtnH);
-            if (RoadUiStyle.DrawButton(infoBtn, compact ? "详" : "信息",
-                tooltip: "打开队员档案", font: GameFont.Tiny))
+            if (RoadUiStyle.DrawButton(infoBtn, compact ? RoadText.Get("Ningsha_HUD_BattleHudSquad_11") : RoadText.Get("Ningsha_HUD_BattleHudSquad_12"),
+                tooltip: RoadText.Get("Ningsha_HUD_BattleHudSquad_13"), font: GameFont.Tiny))
             {
                 RoadPresentation.OpenPawnInfo(pawn);
             }
 
             Rect middle = new Rect(portraitRect.xMax + 5f, row.y + 3f,
                 Mathf.Max(36f, infoBtn.x - portraitRect.xMax - 9f), row.height - 6f);
-            float statusW = compact ? 30f : 34f;
-            Rect nameRect = new Rect(middle.x, middle.y, Mathf.Max(18f, middle.width - statusW - 2f), 17f);
-            Rect statusRect = new Rect(middle.xMax - statusW, middle.y, statusW, 17f);
+            float textH = RoadUiStyle.LineHeight(GameFont.Tiny);
+            float statusW = Mathf.Min(compact ? 30f : 38f, middle.width * 0.49f);
+            Rect nameRect = new Rect(middle.x, middle.y, Mathf.Max(18f, middle.width - statusW - 2f), textH);
+            Rect statusRect = new Rect(middle.xMax - statusW, middle.y, statusW, textH);
             string nameText = (isLeader ? "★ " : string.Empty) + pawn.LabelShortCap;
             Color nameColor = (isLeader || selected) ? NingshaPalette.Sand : NingshaPalette.Ink;
             RoadUiStyle.DrawLabel(nameRect, nameText, nameColor, GameFont.Tiny, TextAnchor.MiddleLeft, false);
             RoadUiStyle.DrawLabel(statusRect, statusText, statusColor, GameFont.Tiny, TextAnchor.MiddleRight, false);
 
-            float barY = middle.y + (compact ? 18f : 21f);
-            float barH = compact ? 14f : 16f;
+            float barY = middle.y + textH + 2f;
+            float barH = middle.yMax - barY;
             Color hpColor = hp > 0.65f ? NingshaPalette.Jade : (hp > 0.3f ? NingshaPalette.Warning : NingshaPalette.Danger);
             string hpText = Mathf.RoundToInt(hp * 100f) + "%";
             bool showInjuryBadge = !compact && !injuryText.NullOrEmpty() && middle.width >= 108f;
@@ -194,19 +199,16 @@ namespace NingshaRaceLib.Rogue
                 RoadUiStyle.DrawBar(barRect, hp, hpColor, barLabel, GameFont.Tiny);
             }
 
-            Rect selectRect = new Rect(row.x, row.y, Mathf.Max(0f, infoBtn.x - row.x - 2f), row.height);
-            if (Mouse.IsOver(selectRect) && Event.current.type == EventType.Repaint)
-            {
-                Widgets.DrawBoxSolid(selectRect.ContractedBy(1f), RoadUiStyle.WithAlpha(NingshaPalette.Sand, 0.08f));
-            }
-
-            TooltipHandler.TipRegion(selectRect,
-                BuildPawnTooltip(pawn, statusText, injuryText, hp, bleedRate, pain, selected));
-            if (pawn.Spawned && Widgets.ButtonInvisible(selectRect, false))
-            {
-                RoadSand.Click(selectRect);
-                RoadPresentation.FocusBattlePawn(game, pawn);
-            }
+            //信息按钮独立占位，头像、名字和血量均可定位队员。
+            Rect selectRect = new(row.x, row.y, infoBtn.x - row.x, row.height);
+            bool clicked = RoadControlSkin.Interact(selectRect, pawn.thingIDNumber, pawn.Spawned,
+                out float hover, out bool pressed);
+            if (hover > 0f)
+                Widgets.DrawBoxSolid(selectRect.ContractedBy(1f), RoadUiStyle.WithAlpha(NingshaPalette.Jade, 0.12f * hover));
+            RoadControlSkin.DrawFocus(selectRect, NingshaPalette.Jade, hover, pressed);
+            if (Mouse.IsOver(selectRect))
+                TooltipHandler.TipRegion(selectRect, BuildPawnTooltip(pawn, statusText, injuryText, hp, bleedRate, pain, selected));
+            if (clicked) RoadPresentation.FocusBattlePawn(game, pawn);
         }
 
         //原版征召面板展开且高度紧张时，四个队员仍可直接点选，完整档案由右侧按钮进入。
@@ -215,7 +217,7 @@ namespace NingshaRaceLib.Rogue
             Rect inner = area.ContractedBy(4f);
             const float teamWidth = 34f, gap = 2f;
             Rect team = new(inner.xMax - teamWidth, inner.y, teamWidth, inner.height);
-            if (RoadUiStyle.DrawButton(team, "全队", tooltip: "打开队伍与角色档案", font: GameFont.Tiny))
+            if (RoadUiStyle.DrawButton(team, RoadText.Get("Ningsha_HUD_BattleHudSquad_14"), tooltip: RoadText.Get("Ningsha_HUD_BattleHudSquad_15"), font: GameFont.Tiny))
                 RoadPresentation.OpenInspector(game, RoadInspectTab.Team);
             int count = game.Team.Count;
             if (count == 0) return;
@@ -234,11 +236,10 @@ namespace NingshaRaceLib.Rogue
                         pawn.Downed || health < 0.45f ? NingshaPalette.Danger : NingshaPalette.Jade);
                 }
                 TooltipHandler.TipRegion(tile, pawn.LabelShortCap);
-                if (pawn.Spawned && Widgets.ButtonInvisible(tile))
-                {
-                    RoadSand.Click(tile);
-                    RoadPresentation.FocusBattlePawn(game, pawn);
-                }
+                bool clicked = RoadControlSkin.Interact(tile, pawn.thingIDNumber, pawn.Spawned,
+                    out float hover, out bool pressed);
+                RoadControlSkin.DrawFocus(tile, NingshaPalette.Jade, hover, pressed);
+                if (clicked) RoadPresentation.FocusBattlePawn(game, pawn);
             }
         }
     }

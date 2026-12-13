@@ -7,8 +7,8 @@ namespace NingshaRaceLib.Rogue
     //绘制关卡标题、游戏速度、资源和提示。
     internal static partial class RoadBattleHud
     {
-        private static readonly string[] SpeedLabels = { "暂停", "常速", "快速", "超快" };
-        private static readonly string[] SpeedTips = { "暂停或继续游戏", "游戏常速", "游戏快速", "游戏超快" };
+        private static readonly string[] SpeedLabels = { RoadText.Get("Ningsha_HUD_BattleHudCommand_01"), RoadText.Get("Ningsha_HUD_BattleHudCommand_02"), RoadText.Get("Ningsha_HUD_BattleHudCommand_03"), RoadText.Get("Ningsha_HUD_BattleHudCommand_04") };
+        private static readonly string[] SpeedTips = { RoadText.Get("Ningsha_HUD_BattleHudCommand_05"), RoadText.Get("Ningsha_HUD_BattleHudCommand_06"), RoadText.Get("Ningsha_HUD_BattleHudCommand_07"), RoadText.Get("Ningsha_HUD_BattleHudCommand_08") };
         private static readonly Color[] SpeedColors = { NingshaPalette.Warning, NingshaPalette.Jade, NingshaPalette.Sand, NingshaPalette.Erosion };
 
         //绘制顶部指挥栏：节点信息、战斗时钟、总体收起开关、四项资源与复苏提示。
@@ -50,9 +50,9 @@ namespace NingshaRaceLib.Rogue
         {
             float toggleW = compact ? 42f : 48f;
             Rect toggleRect = new Rect(rect.xMax - toggleW, rect.y, toggleW, rect.height);
-            if (RoadUiStyle.DrawButton(toggleRect, collapsed ? "展开" : "收起",
+            if (RoadUiStyle.DrawButton(toggleRect, collapsed ? RoadText.Get("Ningsha_HUD_BattleHudCommand_09") : RoadText.Get("Ningsha_HUD_BattleHudCommand_10"),
                 accent: collapsed ? NingshaPalette.Sand : (Color?)null,
-                tooltip: collapsed ? "展开资源、小队和战备" : "收起资源、小队和战备，保留流速控制",
+                tooltip: collapsed ? RoadText.Get("Ningsha_HUD_BattleHudCommand_11") : RoadText.Get("Ningsha_HUD_BattleHudCommand_12"),
                 font: GameFont.Tiny))
             {
                 ToggleMasterCollapse();
@@ -73,10 +73,10 @@ namespace NingshaRaceLib.Rogue
             RoadUiStyle.DrawLabel(titleRect, battleTitle, NingshaPalette.Sand,
                 compact ? GameFont.Tiny : GameFont.Small, TextAnchor.MiddleLeft, false);
             var manager = Find.TickManager;
-            string speed = manager.Paused ? "暂停" : $"{manager.TickRateMultiplier:0.##}×";
+            string speed = manager.Paused ? RoadText.Get("Ningsha_HUD_BattleHudCommand_01") : $"{manager.TickRateMultiplier:0.##}×";
             string diffHint = string.IsNullOrWhiteSpace(game.DifficultyHint) ? string.Empty : "\n" + game.DifficultyHint;
             TooltipHandler.TipRegion(new Rect(rect.x, rect.y, Mathf.Max(20f, speedRect.x - rect.x - 4f), rect.height),
-                $"{battleTitle}\n{game.LayerName} · {game.Difficulty}{diffHint}\n当前游戏速度：{speed}");
+                string.Format(RoadText.Get("Ningsha_HUD_BattleHudCommand_13"), battleTitle, game.LayerName, game.Difficulty, diffHint, speed));
         }
 
         //直接操作原版速度，系统强制暂停时沿用原版按钮的禁用规则。
@@ -116,20 +116,27 @@ namespace NingshaRaceLib.Rogue
             int soul = inventory.Soul, max = game.MaxSoul, ash = inventory.Ash, reason = inventory.Reason, echo = inventory.Echo;
             float soulPct = max > 0 ? Mathf.Clamp01((float)soul / max) : 0f;
 
-            RoadVisuals.DrawResourceChip(new Rect(rect.x, rect.y, chipW, rect.height), "soul",
-                shortLabel ? "魂" : "可塑之魂", soul + "/" + max, NingshaPalette.Jade,
-                "可塑之魂：" + soul + "/" + max, soulPct);
+            var soulRect = new Rect(rect.x, rect.y, chipW, rect.height);
+            if (game.CanUseSoul)
+            {
+                if (RoadUiStyle.DrawButton(soulRect, shortLabel ? string.Format(RoadText.Get("Ningsha_HUD_BattleHudCommand_14"), soul) : string.Format(RoadText.Get("Ningsha_HUD_BattleHudCommand_15"), soul, max),
+                    soul > 0, true, NingshaPalette.Jade, soul > 0 ? RoadText.Get("Ningsha_HUD_BattleHudCommand_16") : RoadText.Get("Ningsha_HUD_BattleHudCommand_17"),
+                    GameFont.Tiny)) game.UseSoul();
+            }
+            else RoadVisuals.DrawResourceChip(soulRect, "soul",
+                shortLabel ? RoadText.Get("Ningsha_HUD_BattleHudCommand_18") : RoadText.Get("Ningsha_HUD_BattleHudCommand_19"), soul + "/" + max, NingshaPalette.Jade,
+                string.Format(RoadText.Get("Ningsha_HUD_BattleHudCommand_20"), soul, max), soulPct);
             RoadVisuals.DrawResourceChip(new Rect(rect.x + (chipW + gap), rect.y, chipW, rect.height), "ash",
-                shortLabel ? "灰" : "未熄之灰", ash.ToString(), NingshaPalette.Warning,
-                "未熄之灰：" + ash);
+                shortLabel ? RoadText.Get("Ningsha_HUD_BattleHudCommand_21") : RoadText.Get("Ningsha_Shop_Merchant_03"), ash.ToString(), NingshaPalette.Warning,
+                RoadText.Get("Ningsha_HUD_BattleHudCommand_22") + ash);
             RoadVisuals.DrawResourceChip(new Rect(rect.x + (chipW + gap) * 2f, rect.y, chipW, rect.height), "reason",
-                shortLabel ? "理" : "蛇之理性", reason.ToString(), NingshaPalette.Sand,
-                "蛇之理性：" + reason);
+                shortLabel ? RoadText.Get("Ningsha_HUD_BattleHudCommand_23") : RoadText.Get("Ningsha_HUD_BattleHudCommand_24"), reason.ToString(), NingshaPalette.Sand,
+                RoadText.Get("Ningsha_HUD_BattleHudCommand_25") + reason);
             string echoTip = string.IsNullOrWhiteSpace(game.DifficultyHint)
-                ? "历史颤音：" + echo
-                : "历史颤音：" + echo + "\n" + game.DifficultyHint;
+                ? RoadText.Get("Ningsha_HUD_BattleHudCommand_26") + echo
+                : RoadText.Get("Ningsha_HUD_BattleHudCommand_26") + echo + "\n" + game.DifficultyHint;
             RoadVisuals.DrawResourceChip(new Rect(rect.x + (chipW + gap) * 3f, rect.y, chipW, rect.height), "echo",
-                shortLabel ? "音" : "历史颤音", echo.ToString(), NingshaPalette.Erosion,
+                shortLabel ? RoadText.Get("Ningsha_HUD_BattleHudCommand_27") : RoadText.Get("Ningsha_HUD_BattleHudCommand_28"), echo.ToString(), NingshaPalette.Erosion,
                 echoTip);
         }
     }

@@ -91,11 +91,11 @@ namespace NingshaRaceLib.Rogue
 
             int teamCount = game.Team.Count;
             float padY = layout.Compact ? 12f : 16f;
-            float headerH = layout.Compact ? 24f : 28f;
-            float rowH = layout.Compact ? 42f : 48f;
+            float headerH = SideHeaderHeight;
+            float rowH = SquadRowHeight(layout.Compact);
             float rowGap = 4f;
             int rows = Mathf.Max(1, teamCount);
-            float neededH = padY + headerH + rows * rowH + Mathf.Max(0, rows - 1) * rowGap + 4f;
+            float neededH = padY + headerH + rows * rowH + Mathf.Max(0, rows - 1) * rowGap + 5f;
             float height = Mathf.Min(maxH, Mathf.Max(layout.Compact ? 80f : 96f, neededH));
             float y = Mathf.Round(bandTop + Mathf.Max(0f, (availBand - height) * 0.5f));
             return new Rect(edgeX, y, Mathf.Round(width), Mathf.Round(height));

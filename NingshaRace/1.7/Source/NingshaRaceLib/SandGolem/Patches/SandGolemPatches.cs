@@ -193,9 +193,8 @@ namespace NingshaRaceLib.SandGolem.Patches
             }
 
             GameComponent_SandGolemTracker tracker = GameComponent_SandGolemTracker.Current;
-            SandGolemRenderState state = null;
-            if (tracker == null || !tracker.TryGetState(__instance, out state)) yield break;
-            if (tracker != null && tracker.TryGetState(__instance, out state) && state.phase != SandGolemPhase.Dissolving)
+            if (tracker == null || !tracker.TryGetState(__instance, out var state)) yield break;
+            if (state.phase != SandGolemPhase.Dissolving)
             {
                 yield return new Gizmo_SandGolemLifetime
                 {
@@ -210,11 +209,11 @@ namespace NingshaRaceLib.SandGolem.Patches
                 icon = RecallIcon,
                 action = delegate
                 {
-                    tracker?.BeginDissolve(__instance);
+                    tracker.BeginDissolve(__instance);
                 }
             };
 
-            if (state?.phase == SandGolemPhase.Dissolving)
+            if (state.phase == SandGolemPhase.Dissolving)
             {
                 command.Disabled = true;
                 command.disabledReason = "沙傀正在消散";

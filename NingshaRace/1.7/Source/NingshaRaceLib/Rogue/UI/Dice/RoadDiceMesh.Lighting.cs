@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NingshaRaceLib.Rogue;
 
-//为两枚骰子计算金属明暗、触地反光、沙粒和显点余晕。
+//为两枚骰子计算金属明暗、触地反光和显点余晕。
 internal static partial class RoadDiceMesh
 {
     //静态定向光照参数，模拟冷青沙漠夜色与暖灯主光
@@ -32,17 +32,6 @@ internal static partial class RoadDiceMesh
         new Color(0.48f, 0.82f, 0.78f),
         new Color(0.58f, 0.92f, 0.87f),
         new Color(0.40f, 0.66f, 0.68f));
-
-    //落地铜砂散射固定方向，避免随机与每帧分配
-    private static readonly Vector2[] SandDirections =
-    {
-        new Vector2(-0.94f, -0.34f),
-        new Vector2(-0.48f, -0.88f),
-        new Vector2(0.32f, -0.95f),
-        new Vector2(0.91f, -0.41f),
-        new Vector2(0.78f, 0.62f),
-        new Vector2(-0.66f, 0.75f)
-    };
 
     //按动态世界法线计算定向环境光、漫反射、暖硬高光与微弱补光，保持正面数字明亮可读
     private static RimUnity.Color ShadeFace(
@@ -153,58 +142,14 @@ internal static partial class RoadDiceMesh
         }
     }
 
-    //对应每次触地触发扩散尘环与少量飞散铜砂微粒
-    private static void DrawImpactDustAndSand(
-        Vector2 origin,
-        float dieDiameter,
-        DiePalette palette,
-        float elapsed,
-        float impactTime,
-        float strength,
-        float anglePhase)
+    //触地时在骰底扬起薄沙，保留始终可读的骰面。
+    private static void DrawImpactRing(Vector2 origin, float dieDiameter, DiePalette palette, float elapsed, float impactTime, float strength)
     {
-        float dt = elapsed - impactTime;
-        if (dt < 0f)
-        {
-            return;
-        }
-
-        const float burstDuration = 0.46f;
-        if (dt <= burstDuration)
-        {
-            float progress = dt / burstDuration;
-            RoadAtmosphere.Burst(origin, dieDiameter * 0.62f * strength, progress, palette.DustRing);
-        }
-
-        const float sandDuration = 0.50f;
-        if (dt > sandDuration)
-        {
-            return;
-        }
-
-        float sandT = dt / sandDuration;
-        float travel = 1f - (1f - sandT) * (1f - sandT);
-        float fade = (1f - sandT) * (1f - sandT) * 0.42f * strength;
-        if (fade <= 0.005f)
-        {
-            return;
-        }
-
-        float cosA = Mathf.Cos(anglePhase);
-        float sinA = Mathf.Sin(anglePhase);
-        float maxDist = dieDiameter * 0.68f * strength;
-
-        for (int i = 0; i < SandDirections.Length; i++)
-        {
-            Vector2 d = SandDirections[i];
-            float rx = d.x * cosA - d.y * sinA;
-            float ry = (d.x * sinA + d.y * cosA) * 0.66f;
-            float dist = maxDist * (0.48f + 0.11f * i) * travel;
-            float moteSize = Mathf.Lerp(5.8f, 2.2f, sandT) * (0.85f + 0.06f * (i % 3)) * strength;
-
-            Vector2 motePos = new Vector2(origin.x + rx * dist, origin.y + dieDiameter * 0.14f + ry * dist);
-            RoadAtmosphere.Bloom(motePos, (moteSize) * 0.5f, palette.LandingLight, fade);
-        }
+        float age = elapsed - impactTime;
+        RoadSandPlume.DrawImpact(origin, dieDiameter * 0.99f, age, strength);
+        float progress = age / 0.29f;
+        if (progress >= 0f && progress < 1f)
+            RoadAtmosphere.Burst(origin, dieDiameter * 0.72f * strength, progress, palette.DustRing);
     }
 
     //揭示时刻在骰底叠加克制的冷紫与金属余晕

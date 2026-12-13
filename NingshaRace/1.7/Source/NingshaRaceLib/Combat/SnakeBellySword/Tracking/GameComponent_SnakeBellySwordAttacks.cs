@@ -13,7 +13,7 @@ namespace NingshaRaceLib.Combat.SnakeBellySword.Tracking
     public class GameComponent_SnakeBellySwordAttacks : GameComponent
     {
         //字段职责：保存当前仍有伤害段尚未结算的蛇腹剑攻击。
-        private readonly List<SnakeBellySwordAttackSequence> attacks = new List<SnakeBellySwordAttackSequence>();
+        private readonly List<(Map map, SnakeBellySwordAttackSequence attack)> attacks = new();
 
         //构造函数职责：让 RimWorld 为当前游戏创建蛇腹剑攻击组件。
         public GameComponent_SnakeBellySwordAttacks(Game game)
@@ -32,16 +32,17 @@ namespace NingshaRaceLib.Combat.SnakeBellySword.Tracking
         //函数职责：登记一轮以当前 Tick 为动画首帧的蛇腹剑攻击。
         public void Register(Verb_SnakeBellySword verb, Vector3 attackDirection)
         {
-            attacks.Add(new SnakeBellySwordAttackSequence(verb, attackDirection, Find.TickManager.TicksGame));
+            attacks.Add((verb.CasterPawn.Map, new SnakeBellySwordAttackSequence(verb, attackDirection, Find.TickManager.TicksGame)));
         }
 
-        //函数职责：逐 Tick 结算到达指定动画帧的伤害并移除完成的序列。
+        //按游戏刻推进全部蛇腹剑攻击。
         public override void GameComponentTick()
         {
             int currentTick = Find.TickManager.TicksGame;
             for (int i = attacks.Count - 1; i >= 0; i--)
             {
-                if (attacks[i].Tick(currentTick))
+                var (map, attack) = attacks[i];
+                if (map.Disposed || attack.Tick(currentTick))
                 {
                     attacks.RemoveAt(i);
                 }

@@ -39,8 +39,8 @@ public sealed partial class RoadGame
     //跨层选项仅使用通关时已确定的目标。
     private IReadOnlyList<RoadCard> PassageCards() => new[]
     {
-        new RoadCard("advance", "继续深入", region.layers[pendingLayer - 1].label, "UI/Rogue/Route"),
-        new RoadCard("finish", CurrentLayer.ending.label, CurrentLayer.ending.description, "UI/Rogue/Final")
+        new RoadCard("advance", RoadText.Get("Ningsha_Run_Progression_01"), region.layers[pendingLayer - 1].label, "UI/Rogue/Route"),
+        new RoadCard("finish", CurrentLayer.ending.label, CurrentLayer.ending.Story, "UI/Rogue/Final")
     };
 
     //确认深入后才增加跨层涟漪和目标层配置的颤音。
@@ -63,6 +63,6 @@ public sealed partial class RoadGame
     private void GrantList(List<ThingDefCountClass> rewards)
     {
         foreach (var reward in rewards)
-            if (!obtainedRelics.Contains(reward.thingDef)) Grant(reward.thingDef, reward.count, reward.quality);
+            if (!AlreadyOwned(reward.thingDef)) Grant(reward.thingDef, reward.count, reward.quality);
     }
 }

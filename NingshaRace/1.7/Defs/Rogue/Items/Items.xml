@@ -15,7 +15,7 @@
   <ThingDef ParentName="NingshaRoad_Item">
     <defName>NingshaRoad_Soul</defName>
     <label>可塑之魂</label>
-    <description>潜入者遭遇致命伤时消耗一份，在原地复苏。可持有数量受策略影响。</description>
+    <description>潜入者倒地或眩晕时，可点击战斗栏的复苏按钮消耗一份，恢复战斗状态。濒死时自动使用。可持有数量受策略影响。</description>
     <graphicData><texPath>Things/Rogue/Soul</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <statBases><MarketValue>24</MarketValue></statBases>
     <modExtensions>
@@ -45,7 +45,7 @@
   <ThingDef ParentName="NingshaRoad_Item">
     <defName>NingshaRoad_Echo</defName>
     <label>历史颤音</label>
-    <description>封存的金色回声。持有总量达到二十或五十时，历史进入午夜或永暗。</description>
+    <description>封存的金色回声。持有总量达到当前历史区的阈值后，战斗难度随之提升。</description>
     <graphicData><texPath>Things/Rogue/Echo</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <statBases><MarketValue>8</MarketValue></statBases>
     <modExtensions>
@@ -55,7 +55,7 @@
   <ThingDef ParentName="NingshaRoad_Item">
     <defName>NingshaRoad_RecruitScroll</defName>
     <label>残影召唤卷</label>
-    <description>在节点图使用，唤出三名可供招募的残影。招募另需支付蛇之理性。</description>
+    <description>在节点图使用，唤出可供招募的残影。招募另需支付蛇之理性。</description>
     <graphicData><texPath>Things/Rogue/RecruitScroll</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <statBases><MarketValue>21</MarketValue></statBases>
     <modExtensions>
@@ -87,14 +87,14 @@
   <ThingDef ParentName="NingshaRoad_Item">
     <defName>NingshaRoad_SnakeRing</defName>
     <label>蛇蜕之环</label>
-    <description>获得时回复各处受伤部位两成生命，每次进入战斗清除一项可治愈的负面健康状态。携带者各部位生命上限提高 15%。</description>
+    <description>获得时治疗伤势，进场时清除可治愈的负面状态。携带者各部位生命上限提高。</description>
     <graphicData><texPath>Things/Rogue/SnakeRing</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
     <statBases><Mass>0.01</Mass><MarketValue>125</MarketValue></statBases>
     <stackLimit>1</stackLimit><tickerType>Rare</tickerType>
     <comps><li><compClass>NingshaRaceLib.Rogue.CompRoadCollectible</compClass></li></comps>
     <modExtensions>
       <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>2</exportValue></li>
-      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><relic>true</relic><carrierEffect>NingshaRoad_SnakeVitality</carrierEffect><healOnAcquire>0.2</healOnAcquire><cleanseOnEntry>true</cleanseOnEntry></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><relic>true</relic><carrierEffect>NingshaRoad_SnakeVitality</carrierEffect><healOnAcquire>0.2</healOnAcquire><cleanseOnEntry>true</cleanseOnEntry><cleanseCount>1</cleanseCount></li>
     </modExtensions>
   </ThingDef>
 </Defs>

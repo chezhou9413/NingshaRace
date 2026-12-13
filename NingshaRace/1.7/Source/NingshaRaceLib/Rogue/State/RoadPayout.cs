@@ -10,6 +10,7 @@ public sealed class RoadPayout : IThingHolder, IExposable
 {
     private readonly RoadGame game;
     private ThingOwner<Thing> contents;
+    private List<Thing> staged = new();
 
     //结算仓随当前游戏一起保存。
     public RoadPayout(RoadGame game)
@@ -38,8 +39,10 @@ public sealed class RoadPayout : IThingHolder, IExposable
                 var origin = item.holdingOwner;
                 int moved = origin.TryTransferToContainer(item, contents, count, out var stack, false);
                 if (moved > 0) transferred.Add((stack, origin));
-                if (moved != count) throw new InvalidOperationException("无法完整收取" + item.LabelCap + "。");
+                if (moved != count) throw new InvalidOperationException(RoadText.Get("Ningsha_Run_Payout_01") + item.LabelCap + "。");
             }
+            //只登记本次成功收取的实物，上一局未领取的堆叠留在仓内。
+            staged = transferred.Select(entry => entry.item).ToList();
         }
         catch
         {
@@ -57,16 +60,30 @@ public sealed class RoadPayout : IThingHolder, IExposable
     public bool Deliver(Map map, IntVec3 cell, Building_RoadAltar altar, out bool stored)
     {
         stored = false;
-        foreach (var item in contents.ToList())
+        bool delivered = true;
+        foreach (var item in staged)
         {
+            if (item.holdingOwner != contents) continue;
             RoadActors.ClearOrigin(item);
-            if (contents.TryDrop(item, cell, map, ThingPlaceMode.Near, out Thing _)) continue;
-            if (!altar.Spawned || !altar.StorePayout(item)) return false;
-            stored = true;
+            if (map != null && !item.def.destroyOnDrop && contents.TryDrop(item, cell, map, ThingPlaceMode.Near, out Thing _, nearPlaceValidator: pos =>
+                    pos.Standable(map) && map.reachability.CanReach(cell, pos, Verse.AI.PathEndMode.OnCell, TraverseParms.For(TraverseMode.NoPassClosedDoors)))) continue;
+            if (item.holdingOwner != contents) continue;
+            if (map != null && altar is { Spawned: true } && altar.Map == map && altar.StorePayout(item))
+            {
+                stored = true;
+                continue;
+            }
+            //两种放置方式都失败时，原堆叠仍在结算仓内，无需再次转移。
+            delivered = false;
         }
-        return true;
+        staged.Clear();
+        return delivered;
     }
 
     //仓内实物独立深存，不与队伍背包重复保存。
-    public void ExposeData() => Scribe_Deep.Look(ref contents, "contents", this);
+    public void ExposeData()
+    {
+        Scribe_Deep.Look(ref contents, "contents", this);
+        Scribe_Collections.Look(ref staged, "staged", LookMode.Reference);
+    }
 }

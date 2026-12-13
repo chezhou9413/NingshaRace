@@ -11,19 +11,19 @@
   </NingshaRaceLib.Rogue.RoadRegionDef>
   <NingshaRaceLib.Rogue.RoadStrategyDef>
     <defName>NingshaRoad_Ascetic</defName><label>苦修者的空囊</label>
-    <description>全队各部位生命提高 10%，可塑之魂上限从 3 提高至 5。携带 3 份可塑之魂、20 份未熄之灰进入历史。</description>
+    <description>提高全队各部位生命与可塑之魂的持有上限。</description>
     <soulCapacity>5</soulCapacity><startingSoul>3</startingSoul><startingAsh>20</startingAsh>
     <teamEffect>NingshaRoad_AsceticVitality</teamEffect>
   </NingshaRaceLib.Rogue.RoadStrategyDef>
   <NingshaRaceLib.Rogue.RoadStrategyDef>
     <defName>NingshaRoad_Scavenger</defName><label>拾荒者的家当</label>
-    <description>带入 60 份未熄之灰、2 份蛇之理性、1 张召唤卷及 1 份可塑之魂。可从节点图提前招募残影。</description>
+    <description>商店购物享受折扣，可从节点图提前招募残影。</description>
     <startingSoul>1</startingSoul><startingAsh>60</startingAsh><startingReason>2</startingReason>
-    <priceFactor>0.85</priceFactor><supplies><NingshaRoad_RecruitScroll>1</NingshaRoad_RecruitScroll></supplies>
+    <openingRecruit>true</openingRecruit><priceFactor>0.85</priceFactor><supplies><NingshaRoad_RecruitScroll>1</NingshaRoad_RecruitScroll></supplies>
   </NingshaRaceLib.Rogue.RoadStrategyDef>
   <NingshaRaceLib.Rogue.RoadStrategyDef>
     <defName>NingshaRoad_Faris</defName><label>法里斯的残刃</label>
-    <description>全队近战伤害提高 15%，可塑之魂上限降至 2。开局持有盖布巨剑、坠地斩技能书和 1 份可塑之魂。</description>
+    <description>提高全队近战伤害，降低可塑之魂的持有上限。</description>
     <soulCapacity>2</soulCapacity><startingSoul>1</startingSoul><teamEffect>NingshaRoad_FarisStrength</teamEffect>
     <supplies><NingshaRace_BurialMountainGreatsword>1</NingshaRace_BurialMountainGreatsword><NingshaRoad_BladeTablet>1</NingshaRoad_BladeTablet></supplies>
   </NingshaRaceLib.Rogue.RoadStrategyDef>

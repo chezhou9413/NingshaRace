@@ -1,7 +1,6 @@
 using UnityEngine;
 using Verse;
 using NingshaRaceLib.UI.Foundation;
-using NingshaRaceLib.UI.Motion;
 using NingshaRaceLib.UI.Windows;
 
 namespace NingshaRaceLib.Rogue
@@ -18,9 +17,9 @@ namespace NingshaRaceLib.Rogue
         private static readonly Color Bone = new Color(0.945f, 0.875f, 0.749f, 1f);
         private static readonly Color Turquoise = new Color(0.439f, 0.725f, 0.651f, 1f);
         private static readonly Color Erosion = new Color(0.690f, 0.506f, 0.671f, 1f);
-        private static readonly string[] TabLabels = { "队伍", "背包", "技能", "遗物", "策略" };
+        private static readonly string[] TabLabels = { RoadText.Get("Ningsha_HUD_BattleHudSquad_07"), RoadText.Get("Ningsha_HUD_BattleHudControls_09"), RoadText.Get("Ningsha_HUD_BattleHudControls_10"), RoadText.Get("Ningsha_HUD_BattleHudControls_14"), RoadText.Get("Ningsha_HUD_BattleHudControls_16") };
         private static readonly string[] TabIcons = { "Things/Rogue/RecruitScroll", "UI/Rogue/Extraction", "Things/Rogue/SandTablet", "UI/Rogue/Relic", "UI/Rogue/Strategy" };
-        private static readonly string[] TabTitles = { "潜入队伍与顺序", "潜入背包物资", "潜入技能书目", "已持有遗物详情", "全局策略与潜入总览" };
+        private static readonly string[] TabTitles = { RoadText.Get("Ningsha_Road_InspectWindow_01"), RoadText.Get("Ningsha_Road_InspectWindow_02"), RoadText.Get("Ningsha_Road_InspectWindow_03"), RoadText.Get("Ningsha_Road_InspectWindow_04"), RoadText.Get("Ningsha_Road_InspectWindow_05") };
 
         private IRoadSession session;
         private RoadInspectTab activeTab;
@@ -120,10 +119,10 @@ namespace NingshaRaceLib.Rogue
             if (repaint) { Widgets.DrawBoxSolid(new Rect(0f, 0f, inRect.width, h), RoadUiStyle.WithAlpha(Rock, 0.82f)); Widgets.DrawBoxSolid(new Rect(0f, h - 1f, inRect.width, 1f), RoadUiStyle.WithAlpha(Copper, 0.50f)); Widgets.DrawBoxSolid(new Rect(x, h - 3f, 20f, 2f), RoadUiStyle.WithAlpha(accent, 0.90f)); }
             GameFont btnFont = compact ? GameFont.Tiny : GameFont.Small;
             float btnH = compact ? 26f : 30f, iconSize = compact ? 20f : 26f;
-            string backLabel = compact ? "返回" : "返回旅途 (ESC)";
+            string backLabel = compact ? RoadText.Get("Ningsha_Road_DecisionWindow_03") : RoadText.Get("Ningsha_Road_InspectWindow_06");
             float backW = Mathf.Ceil(RoadUiStyle.CalcWidth(backLabel, btnFont)) + (compact ? 22f : 30f);
             Rect backRect = new Rect(x + w - backW, (h - btnH) * 0.5f, backW, btnH);
-            if (RoadUiStyle.DrawButton(backRect, backLabel, accent: Turquoise, tooltip: "退出详情图鉴返回当前阶段 (ESC)", font: btnFont)) { RoadAudio.Play(RoadCue.Turn); Close(false); }
+            if (RoadUiStyle.DrawButton(backRect, backLabel, accent: Turquoise, tooltip: RoadText.Get("Ningsha_Road_InspectWindow_07"), font: btnFont)) { RoadAudio.Play(RoadCue.Turn); Close(false); }
             Rect iconRect = new Rect(x, (h - iconSize) * 0.5f, iconSize, iconSize);
             if (repaint) RoadAtmosphere.Bloom(iconRect.center, compact ? 16f : 24f, accent, 0.34f);
             int idx = Mathf.Clamp((int)activeTab, 0, 4);
@@ -181,18 +180,15 @@ namespace NingshaRaceLib.Rogue
             {
                 Rect r = tabRects[i];
                 bool active = i == activeIdx;
-                float hv = repaint ? NingshaUiMotion.Hover("road_insp_tab_" + i, Mouse.IsOver(r)) : 0f;
+                bool clicked = RoadControlSkin.Interact(r, 31000 + i, true, out float hv, out bool pressed);
                 if (repaint && !active && hv > 0.01f) RoadUiStyle.DrawBox(r, RoadUiStyle.WithAlpha(Copper, hv * 0.14f), RoadUiStyle.WithAlpha(Copper, hv * 0.34f));
                 Texture2D tex = RoadVisuals.GetIcon(TabIcons[i]);
                 if (tex != null) RoadUiStyle.DrawIcon(new Rect(r.x + (sidebar ? 12f : 7f), r.y + (r.height - iconSz) * 0.5f, iconSz, iconSz), tex, Color.white);
                 string text = sidebar || string.IsNullOrEmpty(tabBadges[i]) ? TabLabels[i] : TabLabels[i] + " " + tabBadges[i];
                 RoadUiStyle.DrawLabel(new Rect(r.x + (sidebar ? 38f : iconSz + 11f), r.y, r.width - (sidebar ? 46f : iconSz + 14f), r.height), text, active ? Bone : RoadUiStyle.WithAlpha(Bone, 0.72f + hv * 0.24f), font: font, anchor: TextAnchor.MiddleLeft);
                 if (sidebar && !string.IsNullOrEmpty(tabBadges[i])) RoadUiStyle.DrawLabel(new Rect(r.x, r.y, r.width - 10f, r.height), tabBadges[i], active ? accent : RoadUiStyle.WithAlpha(Copper, 0.78f), font: GameFont.Tiny, anchor: TextAnchor.MiddleRight);
-                if (Widgets.ButtonInvisible(r))
-                {
-                    RoadSand.Click(r);
-                    SelectTab((RoadInspectTab)i);
-                }
+                RoadControlSkin.DrawFocus(r, active ? accent : Copper, hv, pressed);
+                if (clicked && !active) SelectTab((RoadInspectTab)i);
             }
         }
 
@@ -212,15 +208,15 @@ namespace NingshaRaceLib.Rogue
             switch (activeTab)
             {
                 case RoadInspectTab.Team: RoadInspectViews.DrawTeamTab(session, body, ref teamScroll); break;
-                case RoadInspectTab.Inventory: RoadInspectViews.DrawCardListTab(session.Inventory, body, ref inventoryScroll, "背包物资：" + inventory.Stacks + " 种 · 合计 " + inventory.Items + " 件 · 预算 " + session.Budget, "当前背包中还没有收集到的物资。", "UI/Rogue/Extraction", " 件", true); break;
-                case RoadInspectTab.Skills: RoadInspectViews.DrawCardListTab(session.Skills, body, ref skillsScroll, "技能书储备：共 " + inventory.SkillKinds + " 种 · 合计 " + inventory.SkillCopies + " 份", "当前尚未持有任何技能书。", "UI/Rogue/Strategy", " 份", false); break;
-                case RoadInspectTab.Relics: RoadInspectViews.DrawCardListTab(session.Relics, body, ref relicsScroll, "已持有遗物：共 " + session.RelicCount + " 件", "当前尚未获得任何潜入遗物。", "UI/Rogue/Relic", " 件", false); break;
+                case RoadInspectTab.Inventory: RoadInspectViews.DrawCardListTab(session.Inventory, body, ref inventoryScroll, RoadText.Get("Ningsha_Road_InspectWindow_08") + inventory.Stacks + (" " + RoadText.Get("Ningsha_Road_InspectWindow_09") + " ") + inventory.Items + (" " + RoadText.Get("Ningsha_Road_InspectWindow_10") + " ") + session.Budget, RoadText.Get("Ningsha_Road_InspectWindow_11"), "UI/Rogue/Extraction", (" " + RoadText.Get("Ningsha_Road_InspectWindow_12")), true); break;
+                case RoadInspectTab.Skills: RoadInspectViews.DrawCardListTab(session.Skills, body, ref skillsScroll, (RoadText.Get("Ningsha_Road_InspectWindow_13") + " ") + inventory.SkillKinds + (" " + RoadText.Get("Ningsha_Road_InspectWindow_09") + " ") + inventory.SkillCopies + (" " + RoadText.Get("Ningsha_HUD_BattleHudControls_13")), RoadText.Get("Ningsha_Road_InspectWindow_14"), "UI/Rogue/Strategy", (" " + RoadText.Get("Ningsha_HUD_BattleHudControls_13")), false); break;
+                case RoadInspectTab.Relics: RoadInspectViews.DrawCardListTab(session.Relics, body, ref relicsScroll, (RoadText.Get("Ningsha_Road_InspectWindow_15") + " ") + session.RelicCount + (" " + RoadText.Get("Ningsha_Road_InspectWindow_12")), RoadText.Get("Ningsha_Road_InspectWindow_16"), "UI/Rogue/Relic", (" " + RoadText.Get("Ningsha_Road_InspectWindow_12")), false); break;
                 case RoadInspectTab.Strategy: RoadInspectViews.DrawStrategyTab(session, body, ref strategyScroll); break;
             }
         }
 
         //返回页签标题、强调色，并维护铜印矩形插值与贴屏同步。
-        private static string GetTitle(RoadInspectTab tab) => (int)tab >= 0 && (int)tab < TabTitles.Length ? TabTitles[(int)tab] : "潜入详情";
+        private static string GetTitle(RoadInspectTab tab) => (int)tab >= 0 && (int)tab < TabTitles.Length ? TabTitles[(int)tab] : RoadText.Get("Ningsha_Road_InspectWindow_17");
         private static Color TabAccent(RoadInspectTab tab) => tab == RoadInspectTab.Relics ? Erosion : (tab == RoadInspectTab.Skills ? Turquoise : Copper);
         private static Rect LerpRect(Rect a, Rect b, float t) => new Rect(Mathf.Lerp(a.x, b.x, t), Mathf.Lerp(a.y, b.y, t), Mathf.Lerp(a.width, b.width, t), Mathf.Lerp(a.height, b.height, t));
         private void SyncScreenRect() { int w = Verse.UI.screenWidth, h = Verse.UI.screenHeight; if (w == lastScreenWidth && h == lastScreenHeight && Mathf.Approximately(windowRect.x, 0f) && Mathf.Approximately(windowRect.y, 0f) && Mathf.Approximately(windowRect.width, w) && Mathf.Approximately(windowRect.height, h)) return; lastScreenWidth = w; lastScreenHeight = h; windowRect = new Rect(0f, 0f, w, h); hasSealRect = false; }

@@ -27,7 +27,7 @@ namespace NingshaRaceLib.Rogue
         private int lastScreenWidth, lastScreenHeight;
         private readonly FooterItem[] resItems = new FooterItem[5];
         private int resourceCount;
-        private readonly FooterItem[] toolItems = new FooterItem[7];
+        private readonly FooterItem[] toolItems = new FooterItem[8];
 
         //配置为 GameUI 层全屏外壳，保留 ESC 菜单与上层对话框优先显示。
         public RoadModalWindow(IRoadSession session)
@@ -50,7 +50,12 @@ namespace NingshaRaceLib.Rogue
         //分辨率或 UI 缩放变化时即时同步贴屏边界。
         public override void WindowOnGUI() { SyncScreenRect(); base.WindowOnGUI(); }
         //将主窗口收到的 Esc 转交给原版可存档系统菜单。
-        public override void OnCancelKeyPressed() { RoadPresentation.OpenGameMenu(); Event.current?.Use(); }
+        public override void OnCancelKeyPressed()
+        {
+            if (Find.WindowStack.WindowOfType<Dialog_RoadNode>() is { } detail) detail.Close();
+            else RoadPresentation.OpenGameMenu();
+            Event.current?.Use();
+        }
         //关闭时通知展示协调器清理窗口引用。
         public override void PostClose() { base.PostClose(); RoadPresentation.NotifyClosed(this); }
 
@@ -59,7 +64,8 @@ namespace NingshaRaceLib.Rogue
         {
             if (session == null || session.Phase is RoadPhase.Idle or RoadPhase.Battle) { Close(false); return; }
             RoadPhase phase = session.Phase;
-            Color accent = PhaseAccent(phase);
+            Color accent = phase is RoadPhase.Route or RoadPhase.Passage && session is RoadGame run
+                ? run.RouteAccent ?? PhaseAccent(phase) : PhaseAccent(phase);
             bool repaint = Event.current != null && Event.current.type == EventType.Repaint;
             bool compact = inRect.width < 760f || inRect.height < 460f;
             float sidePad = Mathf.Clamp(inRect.width * 0.024f, 8f, 28f), headerH = compact ? 38f : 48f;
@@ -102,10 +108,10 @@ namespace NingshaRaceLib.Rogue
             }
             GameFont btnFont = compact ? GameFont.Tiny : GameFont.Small;
             float btnH = compact ? 25f : 30f, iconSize = compact ? 20f : 26f;
-            string menuLabel = compact ? "菜单" : "系统菜单";
+            string menuLabel = compact ? RoadText.Get("Ningsha_Road_ModalWindow_01") : RoadText.Get("Ningsha_Road_ModalWindow_02");
             float menuW = Mathf.Ceil(RoadUiStyle.CalcWidth(menuLabel, btnFont)) + (compact ? 20f : 28f);
             Rect menuRect = new Rect(x + w - menuW, (h - btnH) * 0.5f, menuW, btnH);
-            if (RoadUiStyle.DrawButton(menuRect, menuLabel, accent: Copper, tooltip: "打开系统菜单与存档 (ESC)", font: btnFont)) { RoadAudio.Play(RoadCue.Turn); RoadPresentation.OpenGameMenu(); }
+            if (RoadUiStyle.DrawButton(menuRect, menuLabel, accent: Copper, tooltip: RoadText.Get("Ningsha_Road_ModalWindow_03"), font: btnFont)) { RoadAudio.Play(RoadCue.Turn); Current.Game.GetComponent<RoadGame>().SystemOptions(); }
             Rect iconRect = new Rect(x, (h - iconSize) * 0.5f, iconSize, iconSize);
             if (repaint) RoadAtmosphere.Bloom(iconRect.center, compact ? 16f : 24f, accent, 0.34f);
             Texture2D icon = RoadVisuals.GetIcon(RoadVisuals.GetPhaseIconPath(phase));
@@ -136,24 +142,26 @@ namespace NingshaRaceLib.Rogue
             float gap = compact ? 4f : 7f, rowH = compact ? 25f : 30f, padV = compact ? 5f : 8f, btnPad = compact ? 28f : 38f;
             resourceCount = phase == RoadPhase.Extraction ? 5 : 4;
             var inventory = session.InventorySummary;
-            SetResource(0, "soul", compact ? "魂" : "可塑之魂", inventory.Soul + "/" + session.MaxSoul, "可塑之魂 · 遭受致命伤时消耗一份复活", Turquoise, font);
-            SetResource(1, "ash", compact ? "灰" : "未熄之灰", inventory.Ash.ToString(), "未熄之灰 · 往昔之路的货币", Copper, font);
-            SetResource(2, "reason", compact ? "理性" : "蛇之理性", inventory.Reason.ToString(), "蛇之理性 · 招募残影时支付", Bone, font);
+            SetResource(0, "soul", compact ? RoadText.Get("Ningsha_HUD_BattleHudCommand_18") : RoadText.Get("Ningsha_HUD_BattleHudCommand_19"), inventory.Soul + "/" + session.MaxSoul, RoadText.Get("Ningsha_Road_ModalWindow_04"), Turquoise, font);
+            SetResource(1, "ash", compact ? RoadText.Get("Ningsha_HUD_BattleHudCommand_21") : RoadText.Get("Ningsha_Shop_Merchant_03"), inventory.Ash.ToString(), RoadText.Get("Ningsha_Road_ModalWindow_05"), Copper, font);
+            SetResource(2, "reason", compact ? RoadText.Get("Ningsha_Road_ModalWindow_06") : RoadText.Get("Ningsha_HUD_BattleHudCommand_24"), inventory.Reason.ToString(), RoadText.Get("Ningsha_Road_ModalWindow_07"), Bone, font);
             string echoTip = string.IsNullOrWhiteSpace(session.DifficultyHint)
-                ? "历史颤音：" + inventory.Echo
-                : "历史颤音：" + inventory.Echo + "\n" + session.DifficultyHint;
-            SetResource(3, "echo", compact ? "颤音" : "历史颤音", inventory.Echo.ToString(), echoTip, Erosion, font);
-            if (resourceCount == 5) SetResource(4, "budget", "预算", session.Budget.ToString(), "可用于带出战利品的点数", Copper, font);
+                ? RoadText.Get("Ningsha_HUD_BattleHudCommand_26") + inventory.Echo
+                : RoadText.Get("Ningsha_HUD_BattleHudCommand_26") + inventory.Echo + "\n" + session.DifficultyHint;
+            SetResource(3, "echo", compact ? RoadText.Get("Ningsha_Road_ModalWindow_08") : RoadText.Get("Ningsha_HUD_BattleHudCommand_28"), inventory.Echo.ToString(), echoTip, Erosion, font);
+            if (resourceCount == 5) SetResource(4, "budget", RoadText.Get("Ningsha_Road_ModalWindow_09"), session.Budget.ToString(), RoadText.Get("Ningsha_Road_ModalWindow_10"), Copper, font);
             int team = session.Team.Count, relics = session.RelicCount;
             int inv = inventory.Items, skills = inventory.SkillCopies;
             toolCount = 0;
-            SetItem(toolItems, toolCount++, "Things/Rogue/RecruitScroll", compact ? "队" + team : "队伍 " + team + "/" + session.TeamLimit, "查看潜入队伍与顺位", Copper, font, btnPad, 0, RoadInspectTab.Team);
-            SetItem(toolItems, toolCount++, "UI/Rogue/Extraction", compact ? "包" + inv : "背包 " + inv, "查看背包物资与预算", Copper, font, btnPad, 0, RoadInspectTab.Inventory);
-            SetItem(toolItems, toolCount++, "Things/Rogue/SandTablet", compact ? "技" + skills : "技能 " + skills, "查看技能书储备", Copper, font, btnPad, 0, RoadInspectTab.Skills);
-            SetItem(toolItems, toolCount++, "UI/Rogue/Relic", compact ? "遗" + relics : "遗物 " + relics, "查看已持有遗物", Erosion, font, btnPad, 0, RoadInspectTab.Relics);
-            SetItem(toolItems, toolCount++, "UI/Rogue/Strategy", compact ? "策" : "策略", string.IsNullOrEmpty(session.Strategy) ? "查看全局策略与总览" : "当前策略：" + session.Strategy, Copper, font, btnPad, 0, RoadInspectTab.Strategy);
-            if (phase == RoadPhase.Route) SetItem(toolItems, toolCount++, "Things/Rogue/RecruitScroll", "招募", "招募同伴入队 (" + team + "/" + session.TeamLimit + ")", Turquoise, font, btnPad, 1, RoadInspectTab.Team);
-            if (RoadPresentation.CanEmergencyExit(phase)) SetItem(toolItems, toolCount++, "UI/Rogue/Gate", compact ? "撤离" : "紧急撤离", "立即中断潜入并结算撤离", Danger, font, btnPad, 2, RoadInspectTab.Team);
+            if (session.Diver != null)
+                SetItem(toolItems, toolCount++, "UI/Rogue/Route", RoadText.Get("Ningsha_Road_ModalWindow_11"), RoadText.Get("Ningsha_Road_ModalWindow_12"), Copper, font, btnPad, 3, RoadInspectTab.Team);
+            SetItem(toolItems, toolCount++, "Things/Rogue/RecruitScroll", compact ? RoadText.Get("Ningsha_HUD_BattleHudSquad_06") + team : (RoadText.Get("Ningsha_Road_ModalWindow_13") + " ") + team + "/" + session.TeamLimit, RoadText.Get("Ningsha_Road_ModalWindow_14"), Copper, font, btnPad, 0, RoadInspectTab.Team);
+            SetItem(toolItems, toolCount++, "UI/Rogue/Extraction", compact ? RoadText.Get("Ningsha_Road_ModalWindow_15") + inv : (RoadText.Get("Ningsha_HUD_BattleHudControls_09") + " ") + inv, RoadText.Get("Ningsha_Road_ModalWindow_16"), Copper, font, btnPad, 0, RoadInspectTab.Inventory);
+            SetItem(toolItems, toolCount++, "Things/Rogue/SandTablet", compact ? RoadText.Get("Ningsha_Road_ModalWindow_17") + skills : (RoadText.Get("Ningsha_HUD_BattleHudControls_10") + " ") + skills, RoadText.Get("Ningsha_Road_ModalWindow_18"), Copper, font, btnPad, 0, RoadInspectTab.Skills);
+            SetItem(toolItems, toolCount++, "UI/Rogue/Relic", compact ? RoadText.Get("Ningsha_Road_ModalWindow_19") + relics : (RoadText.Get("Ningsha_HUD_BattleHudControls_14") + " ") + relics, RoadText.Get("Ningsha_Road_ModalWindow_20"), Erosion, font, btnPad, 0, RoadInspectTab.Relics);
+            SetItem(toolItems, toolCount++, "UI/Rogue/Strategy", compact ? RoadText.Get("Ningsha_Road_ModalWindow_21") : RoadText.Get("Ningsha_HUD_BattleHudControls_16"), string.IsNullOrEmpty(session.Strategy) ? RoadText.Get("Ningsha_Road_ModalWindow_22") : RoadText.Get("Ningsha_Road_InspectViews_35") + session.Strategy, Copper, font, btnPad, 0, RoadInspectTab.Strategy);
+            if (phase == RoadPhase.Route) SetItem(toolItems, toolCount++, "Things/Rogue/RecruitScroll", (RoadText.Get("Ningsha_Road_ModalWindow_23") + " ") + Mathf.Max(0, team - 1) + " / +" + Mathf.Max(0, session.TeamLimit - team), RoadText.Get("Ningsha_Road_ModalWindow_24"), Turquoise, font, btnPad, 1, RoadInspectTab.Team);
+            if (RoadPresentation.CanEmergencyExit(phase)) SetItem(toolItems, toolCount++, "UI/Rogue/Gate", compact ? RoadText.Get("Ningsha_Road_ModalWindow_25") : RoadText.Get("Ningsha_HUD_BattleHudControls_20"), RoadText.Get("Ningsha_Road_ModalWindow_26"), Danger, font, btnPad, 2, RoadInspectTab.Team);
             float resSum = SumWidth(resItems, resourceCount, gap);
             toolSum = SumWidth(toolItems, toolCount, gap);
             singleRow = resSum + 16f + toolSum <= maxW;
@@ -189,6 +197,7 @@ namespace NingshaRaceLib.Rogue
                 {
                     if (it.Kind == 0) RoadPresentation.OpenInspector(session, it.Tab);
                     else if (it.Kind == 1) session.OpenRecruit();
+                    else if (it.Kind == 3) RoadPresentation.OpenPawnInfo(session.Diver);
                     else RoadPresentation.OpenConfirmExit(session);
                 }
                 cx += r.width + gap;

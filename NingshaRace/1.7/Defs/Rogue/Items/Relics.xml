@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_Heart</defName><label>千鳞之心</label><description>入场强化全体残影护甲。致死时优先复苏并击退周围敌人。</description>
+    <graphicData><texPath>UI/Rogue/Relic</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><Mass>0.01</Mass></statBases><stackLimit>1</stackLimit><tickerType>Rare</tickerType>
+    <comps><li><compClass>NingshaRaceLib.Rogue.CompRoadCollectible</compClass></li></comps>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>4</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible">
+        <relic>true</relic><category>生体意志</category><rarity>稀有</rarity>
+        <revive>true</revive><reviveCooldownDays>7</reviveCooldownDays>
+        <pushRadius>5</pushRadius><pushDistance>5</pushDistance>
+        <teamEffect>NingshaRoad_StoneArmor</teamEffect><carrierEffect>NingshaRoad_HeartCarrier</carrierEffect>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_Gears</defName><label>齿轮圣训</label><description>提升召唤沙傀的生命与移速，缩短凝砂之眼的冷却。</description>
+    <graphicData><texPath>UI/Rogue/Relic</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><Mass>0.01</Mass></statBases><stackLimit>1</stackLimit><tickerType>Rare</tickerType>
+    <comps><li><compClass>NingshaRaceLib.Rogue.CompRoadCollectible</compClass></li></comps>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>5</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible">
+        <relic>true</relic><category>灵械方程</category><rarity>普通</rarity>
+        <summonEffect>NingshaRoad_GearGuard</summonEffect><carrierEffect>NingshaRoad_GearCarrier</carrierEffect>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_Inverse</defName><label>逆解方程</label><description>降低全场远程命中，缩短己方武器冷却。携带者额外提高命中。</description>
+    <graphicData><texPath>UI/Rogue/Relic</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><Mass>0.01</Mass></statBases><stackLimit>1</stackLimit><tickerType>Rare</tickerType>
+    <comps><li><compClass>NingshaRaceLib.Rogue.CompRoadCollectible</compClass></li></comps>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>2</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible">
+        <relic>true</relic><category>灵械方程</category><rarity>稀有</rarity>
+        <fieldEffect>NingshaRoad_InverseField</fieldEffect><includeDiver>true</includeDiver><teamEffect>NingshaRoad_Rapid</teamEffect><carrierEffect>NingshaRoad_InverseCarrier</carrierEffect>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_Letter</defName><label>亡者的家书</label><description>取得时获得蛇之理性。生命垂危时激发濒死执念。</description>
+    <graphicData><texPath>UI/Rogue/Relic</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><Mass>0.01</Mass></statBases><stackLimit>1</stackLimit><tickerType>Rare</tickerType>
+    <comps><li><compClass>NingshaRaceLib.Rogue.CompRoadCollectible</compClass></li></comps>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible">
+        <relic>true</relic><category>彷徨故知</category><rarity>普通</rarity>
+        <gains><NingshaRoad_Reason>2</NingshaRoad_Reason></gains><carrierEffect>NingshaRoad_Tenacity</carrierEffect>
+      </li>
+    </modExtensions>
+  </ThingDef>
+  <ThingDef ParentName="NingshaRoad_Item">
+    <defName>NingshaRoad_Mirror</defName><label>旧王庭的铜镜</label><description>取得时获得未熄之灰，改变下一处非关底地点。携带时获得灰烬余温。</description>
+    <graphicData><texPath>UI/Rogue/Relic</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <statBases><Mass>0.01</Mass></statBases><stackLimit>1</stackLimit><tickerType>Rare</tickerType>
+    <comps><li><compClass>NingshaRaceLib.Rogue.CompRoadCollectible</compClass></li></comps>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>1</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible">
+        <relic>true</relic><category>彷徨故知</category><rarity>稀有</rarity>
+        <gains><NingshaRoad_Ash>50</NingshaRoad_Ash></gains><replacementNode>NingshaRoad_FindCache</replacementNode><carrierEffect>NingshaRoad_Embers</carrierEffect>
+      </li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

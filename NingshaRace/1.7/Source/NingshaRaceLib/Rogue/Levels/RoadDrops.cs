@@ -34,6 +34,8 @@ internal static class RoadDrops
         RoadGame game = Encounter(level, source, pawn, deathMap);
         if (game == null) return;
         if (pawn.Corpse is { Destroyed: false } corpse) corpse.Destroy(DestroyMode.Vanish);
+        if (pawn.health.hediffSet.HasHediff(Hediff_RoadEffect.Def("Summoned"))) return;
+        game.EnemyKilled(pawn);
         string id = source.Get(PoolKey, "None");
         if (id == "None") return;
         var pool = DefDatabase<RoadDropPoolDef>.GetNamed(id);

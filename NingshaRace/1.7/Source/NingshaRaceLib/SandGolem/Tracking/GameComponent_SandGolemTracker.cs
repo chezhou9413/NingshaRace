@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -13,14 +14,17 @@ namespace NingshaRaceLib.SandGolem.Tracking
     //维护召唤者、稳定沙傀和不依赖实体的聚散动画。
     public class GameComponent_SandGolemTracker : GameComponent
     {
+        private static readonly ConditionalWeakTable<Game, GameComponent_SandGolemTracker> Games = new();
         private List<SandGolemRenderState> states = new List<SandGolemRenderState>();
+        private readonly Dictionary<Pawn, SandGolemRenderState> byGolem = new();
         private List<PendingSandGolemSummon> pendingSummons = new List<PendingSandGolemSummon>();
 
         //供游戏创建跟踪组件。
-        public GameComponent_SandGolemTracker(Game game) { }
+        public GameComponent_SandGolemTracker(Game game) => Games.AddOrUpdate(game, this);
 
         //取得当前游戏中的跟踪组件。
-        public static GameComponent_SandGolemTracker Current => Verse.Current.Game?.GetComponent<GameComponent_SandGolemTracker>();
+        public static GameComponent_SandGolemTracker Current =>
+            Verse.Current.Game is { } game && Games.TryGetValue(game, out var tracker) ? tracker : null;
 
         //保存动画位置、截图、实体引用和延迟召唤。
         public override void ExposeData()
@@ -29,6 +33,9 @@ namespace NingshaRaceLib.SandGolem.Tracking
             Scribe_Collections.Look(ref pendingSummons, "pendingSummons", LookMode.Deep);
             if (Scribe.mode != LoadSaveMode.PostLoadInit) return;
             if (states == null) states = new List<SandGolemRenderState>();
+            byGolem.Clear();
+            foreach (var state in states)
+                if (state.golem != null) byGolem.Add(state.golem, state);
             if (pendingSummons == null) pendingSummons = new List<PendingSandGolemSummon>();
         }
 
@@ -38,11 +45,12 @@ namespace NingshaRaceLib.SandGolem.Tracking
         //纯动画逐帧绘制，游戏暂停时保持当前进度。
         public override void GameComponentUpdate()
         {
+            if (states.Count == 0) return;
             int tick = Find.TickManager.TicksGame;
             foreach (SandGolemRenderState state in states) SandGolemAnimationRenderer.Draw(state, tick);
         }
 
-        //聚拢完成才生成实体，消散阶段只推进画面。
+        //统一推进所有地图上的沙傀聚拢、存续和消散。
         public override void GameComponentTick()
         {
             int tick = Find.TickManager.TicksGame;
@@ -64,7 +72,7 @@ namespace NingshaRaceLib.SandGolem.Tracking
                     RemoveState(i);
                 else if (state.phase == SandGolemPhase.Stable)
                 {
-                    SandGolemUtility.MaintainIdentity(state.golem, tick);
+                    //身份维护由实体的沙傀标记负责，跟踪器只处理到期消散。
                     if (state.LifetimeExpiredAt(tick)) BeginDissolve(state.golem, notifyCaster: true);
                 }
             }
@@ -85,8 +93,8 @@ namespace NingshaRaceLib.SandGolem.Tracking
         //查询稳定实体对应的渲染状态。
         public bool TryGetState(Pawn golem, out SandGolemRenderState state)
         {
-            state = golem == null ? null : states.Find(item => item.golem == golem);
-            return state != null;
+            state = null;
+            return golem != null && byGolem.TryGetValue(golem, out state);
         }
 
         //返回召唤者当前可控制的实体。
@@ -107,10 +115,12 @@ namespace NingshaRaceLib.SandGolem.Tracking
         {
             GameComponent_SandGolemAutoSummon.Current.ClearRequest(caster);
             pendingSummons.RemoveAll(pending => pending.caster == caster);
-            int index = states.FindIndex(state => state.caster == caster);
-            if (index < 0) return;
-            if (states[index].golem != null) BeginDissolve(states[index].golem);
-            else if (states[index].phase == SandGolemPhase.Gathering) RemoveState(index);
+            for (int index = states.Count - 1; index >= 0; index--)
+            {
+                if (states[index].caster != caster) continue;
+                if (states[index].golem != null) BeginDissolve(states[index].golem);
+                else if (states[index].phase == SandGolemPhase.Gathering) RemoveState(index);
+            }
         }
 
         //替换召唤先等待旧沙傀消散，目标地图固定在施法时。
@@ -118,7 +128,9 @@ namespace NingshaRaceLib.SandGolem.Tracking
         {
             GameComponent_SandGolemAutoSummon.Current.ClearRequest(caster);
             pendingSummons.RemoveAll(pending => pending.caster == caster);
+            int capacity = NingshaRaceLib.Rogue.RoadGame.GolemCapacity(caster);
             int index = states.FindIndex(state => state.caster == caster);
+            if (capacity > 1 && states.FindAll(state => state.caster == caster).Count < capacity) index = -1;
             if (index >= 0 && states[index].phase == SandGolemPhase.Gathering)
             {
                 RemoveState(index);
@@ -140,6 +152,7 @@ namespace NingshaRaceLib.SandGolem.Tracking
         {
             if (!TryGetState(golem, out SandGolemRenderState state)) return;
             state.BeginDissolve();
+            byGolem.Remove(golem);
             state.golem = null;
             if (state.caster != null)
             {
@@ -173,7 +186,7 @@ namespace NingshaRaceLib.SandGolem.Tracking
         }
 
         //动画结束时复查地格，在原地图生成唯一实体并交接已有材质。
-        private static bool CompleteGathering(SandGolemRenderState state)
+        private bool CompleteGathering(SandGolemRenderState state)
         {
             IntVec3 cell = state.animationPosition.ToIntVec3();
             if (!SandGolemUtility.IsValidSandCell(cell, state.animationMap, out string reason))
@@ -181,10 +194,16 @@ namespace NingshaRaceLib.SandGolem.Tracking
                 Messages.Message("沙傀未能成形：" + reason, MessageTypeDefOf.RejectInput, false);
                 return false;
             }
+            if (NingshaRaceLib.Rogue.RoadGame.Active?.BattleLevel is { FreePawnSlots: 0 } level && level.map == state.animationMap)
+            {
+                Messages.Message("当前关卡的角色数量已达上限。", MessageTypeDefOf.RejectInput, false);
+                return false;
+            }
             try
             {
                 state.golem = SandGolemFactory.SpawnGolem(state.caster, state.animationMap, cell);
                 state.MarkStable();
+                byGolem.Add(state.golem, state);
                 SandGolemUtility.RestoreControlAfterMovementLock(state.golem);
                 return true;
             }
@@ -229,6 +248,7 @@ namespace NingshaRaceLib.SandGolem.Tracking
         //移除记录并释放它独占的截图和材质。
         private void RemoveState(int index)
         {
+            if (states[index].golem != null) byGolem.Remove(states[index].golem);
             states[index].DestroyRuntimeResources();
             states.RemoveAt(index);
         }

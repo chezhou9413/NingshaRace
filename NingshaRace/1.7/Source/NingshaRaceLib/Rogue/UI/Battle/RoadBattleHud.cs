@@ -23,9 +23,6 @@ namespace NingshaRaceLib.Rogue
             public Rect LastRect;
             public float EnterStartTime;
             public float EnterDelay;
-            public float EnterDuration;
-            public float SlideX;
-            public float SlideY;
         }
 
         //描述当前分辨率档位与三座边缘面板的目标屏幕区域。
@@ -80,7 +77,7 @@ namespace NingshaRaceLib.Rogue
             }
         }
 
-        //退出战斗界面时对历史全部可见面板出沙并清空记录。
+        //退出战斗界面时对历史全部可见面板收光并清空记录。
         internal static void Exit()
         {
             if (!sessionEntered) return;
@@ -107,13 +104,13 @@ namespace NingshaRaceLib.Rogue
             if (!sessionEntered)
             {
                 sessionEntered = true;
-                battleTitle = $"第{game.Layer}层 · {game.BattleNodeTitle}";
+                battleTitle = string.Format(RoadText.Get("Ningsha_HUD_BattleHud_01"), game.Layer, game.BattleNodeTitle);
                 nextLoadoutUpdate = 0f;
-                TriggerIslandEnter(IslandTop, 0f, 0.26f, 0f, -18f);
+                TriggerIslandEnter(IslandTop, 0f);
                 if (!collapsed)
                 {
-                    TriggerIslandEnter(IslandSquad, 0.04f, 0.28f, -24f, 0f);
-                    TriggerIslandEnter(IslandDock, 0.08f, 0.28f, 24f, 0f);
+                    TriggerIslandEnter(IslandSquad, 0.04f);
+                    TriggerIslandEnter(IslandDock, 0.08f);
                 }
             }
 
@@ -123,7 +120,7 @@ namespace NingshaRaceLib.Rogue
                 HudLayout layout = ComputeLayout(game);
 
                 float topEnter = GetEnterProgress(IslandTop);
-                Rect topDrawRect = GetAnimatedIslandRect(IslandTop, layout.TopRect);
+                Rect topDrawRect = layout.TopRect;
                 RecordIsland(IslandTop, topDrawRect);
                 Find.WindowStack.ImmediateWindow(WindowIdTop, topDrawRect, WindowLayer.GameUI,
                     () => DrawTopIsland(game, topDrawRect.AtZero(), topDrawRect, layout, topEnter), false, false, 0f);
@@ -138,20 +135,20 @@ namespace NingshaRaceLib.Rogue
                 }
 
                 float squadEnter = GetEnterProgress(IslandSquad);
-                Rect squadDrawRect = GetAnimatedIslandRect(IslandSquad, layout.SquadRect);
+                Rect squadDrawRect = layout.SquadRect;
                 RecordIsland(IslandSquad, squadDrawRect);
                 Find.WindowStack.ImmediateWindow(WindowIdSquad, squadDrawRect, WindowLayer.GameUI,
                     () => DrawSquadIsland(game, squadDrawRect.AtZero(), layout, squadEnter), false, false, 0f);
 
                 float dockEnter = GetEnterProgress(IslandDock);
-                Rect dockDrawRect = GetAnimatedIslandRect(IslandDock, layout.DockRect);
+                Rect dockDrawRect = layout.DockRect;
                 RecordIsland(IslandDock, dockDrawRect);
                 Find.WindowStack.ImmediateWindow(WindowIdDock, dockDrawRect, WindowLayer.GameUI,
                     () => DrawDockIsland(game, dockDrawRect.AtZero(), dockDrawRect, layout, dockEnter), false, false, 0f);
             }
         }
 
-        //切换战斗 HUD 总体收起与展开状态，并在区域消失时触发出沙。
+        //切换战斗 HUD 总体收起与展开状态，并在区域消失时触发收光。
         private static void ToggleMasterCollapse()
         {
             topMorphFromH = topCurrentH > 1f ? topCurrentH : (collapsed ? 36f : 66f);
@@ -167,61 +164,33 @@ namespace NingshaRaceLib.Rogue
             else
             {
                 collapsed = false;
-                TriggerIslandEnter(IslandSquad, 0.03f, 0.26f, -22f, 0f);
-                TriggerIslandEnter(IslandDock, 0.06f, 0.26f, 22f, 0f);
+                TriggerIslandEnter(IslandSquad, 0.03f);
+                TriggerIslandEnter(IslandDock, 0.06f);
             }
         }
 
-        //记录当前帧面板的实际屏幕位置以供消失与退出时出沙。
+        //记录当前帧面板的实际屏幕位置以供消失与退出时收光。
         private static void RecordIsland(int index, Rect screenRect)
         {
             islands[index].Visible = true;
             islands[index].LastRect = screenRect;
         }
 
-        //为指定面板启动带延迟与位移的沙金入场动效。
-        private static void TriggerIslandEnter(int index, float delay, float duration, float slideX, float slideY)
+        //入场时只沿固定面板边缘展开亮线，点击位置全程不变。
+        private static void TriggerIslandEnter(int index, float delay)
         {
             islands[index].EnterStartTime = Time.realtimeSinceStartup;
             islands[index].EnterDelay = delay;
-            islands[index].EnterDuration = Mathf.Max(0.08f, duration);
-            islands[index].SlideX = slideX;
-            islands[index].SlideY = slideY;
         }
 
-        //计算指定面板当前的缓动入场进度。
+        //三个面板错开少量时间入场。
         private static float GetEnterProgress(int index)
         {
             IslandTrack track = islands[index];
-            if (track.EnterDuration <= 0.001f)
-            {
-                return 1f;
-            }
-            float elapsed = Time.realtimeSinceStartup - track.EnterStartTime - track.EnterDelay;
-            if (elapsed <= 0f)
-            {
-                return 0f;
-            }
-            return EaseOutCubic(Mathf.Clamp01(elapsed / track.EnterDuration));
+            return EaseOutCubic((Time.realtimeSinceStartup - track.EnterStartTime - track.EnterDelay) / 0.24f);
         }
 
-        //根据入场进度计算带位移滑入的实际窗口屏幕区域。
-        private static Rect GetAnimatedIslandRect(int index, Rect targetRect)
-        {
-            float t = GetEnterProgress(index);
-            if (t >= 0.999f)
-            {
-                return targetRect;
-            }
-            float inv = 1f - t;
-            return new Rect(
-                Mathf.Round(targetRect.x + islands[index].SlideX * inv),
-                Mathf.Round(targetRect.y + islands[index].SlideY * inv),
-                targetRect.width,
-                targetRect.height);
-        }
-
-        //在指定面板消失时对其旧实际屏幕区域出沙并清除可见标记。
+        //在指定面板消失时对其旧实际屏幕区域收光并清除可见标记。
         private static void DepartIsland(int index)
         {
             if (islands[index].Visible && islands[index].LastRect.width > 1f && islands[index].LastRect.height > 1f)
@@ -232,7 +201,7 @@ namespace NingshaRaceLib.Rogue
             islands[index].LastRect = Rect.zero;
         }
 
-        //在顶部资源条收起消失时对其旧实际屏幕区域出沙。
+        //在顶部资源条收起消失时对其旧实际屏幕区域收光。
         private static void DepartResourceBand()
         {
             if (resourceVisible && lastResourceScreenRect.width > 1f && lastResourceScreenRect.height > 1f)
@@ -243,7 +212,7 @@ namespace NingshaRaceLib.Rogue
             lastResourceScreenRect = Rect.zero;
         }
 
-        //在右侧预览托盘折叠或清空消失时对其旧实际屏幕区域出沙。
+        //在右侧预览托盘折叠或清空消失时对其旧实际屏幕区域收光。
         private static void DepartPreviewTray()
         {
             if (previewVisible && lastPreviewScreenRect.width > 1f && lastPreviewScreenRect.height > 1f)

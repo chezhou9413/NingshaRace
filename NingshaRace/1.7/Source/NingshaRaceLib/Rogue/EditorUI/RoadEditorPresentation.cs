@@ -14,14 +14,14 @@ namespace NingshaRaceLib.Rogue
 
         private static readonly (string Key, string Label, string Fallback, bool Multi)[] Fields =
         {
-            ("road.title", "标题", "", false),
-            ("road.description", "描述", "", true),
-            ("road.difficulty", "难度", "", false),
-            ("road.reward", "奖励", "", false),
-            ("road.success", "成功", "base", false),
-            ("road.failure", "失败", "", false),
-            ("road.greatSuccess", "大成功", "", false),
-            ("road.greatFailure", "大失败", "", false)
+            ("road.title", RoadText.Get("Ningsha_Editor_EditorPresentation_01"), "", false),
+            ("road.description", RoadText.Get("Ningsha_Editor_EditorPresentation_02"), "", true),
+            ("road.difficulty", RoadText.Get("Ningsha_Editor_EditorPresentation_03"), "", false),
+            ("road.reward", RoadText.Get("Ningsha_Editor_EditorPresentation_04"), "", false),
+            ("road.success", RoadText.Get("Ningsha_Editor_EditorPresentation_05"), "base", false),
+            ("road.failure", RoadText.Get("Ningsha_Editor_EditorPresentation_06"), "", false),
+            ("road.greatSuccess", RoadText.Get("Ningsha_Editor_EditorPresentation_07"), "", false),
+            ("road.greatFailure", RoadText.Get("Ningsha_Editor_EditorPresentation_08"), "", false)
         };
 
         private static Vector2 scrollPosition;
@@ -65,7 +65,7 @@ namespace NingshaRaceLib.Rogue
         private static float LayoutContent(ClLevelNode draft, float width, Action changed, bool draw)
         {
             float y = 0f;
-            LayoutLabel("说明", width, ref y, 4f, NingshaPalette.Sand, draw);
+            LayoutLabel(RoadText.Get("Ningsha_Editor_EditorPresentation_09"), width, ref y, 4f, NingshaPalette.Sand, draw);
             foreach (var field in Fields)
             {
                 if (field.Key == "road.success")
@@ -76,8 +76,8 @@ namespace NingshaRaceLib.Rogue
                         Widgets.DrawBoxSolid(new Rect(0f, y, width, 1f), NingshaPalette.Brass);
                     }
                     y += FieldGap + 1f;
-                    LayoutLabel("骰面", width, ref y, 4f, NingshaPalette.Sand, draw);
-                    LayoutLabel("成功默认 base，其余留空按普通成功/失败/大成功/大失败回退", width, ref y, FieldGap, NingshaPalette.Muted, draw);
+                    LayoutLabel(RoadText.Get("Ningsha_Editor_EditorPresentation_10"), width, ref y, 4f, NingshaPalette.Sand, draw);
+                    LayoutLabel(RoadText.Get("Ningsha_Editor_EditorPresentation_11"), width, ref y, FieldGap, NingshaPalette.Muted, draw);
                 }
                 string current = draft.Get(field.Key, field.Fallback) ?? string.Empty;
                 LayoutLabel(field.Label, width, ref y, 2f, NingshaPalette.Ink, draw);

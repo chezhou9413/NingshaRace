@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UnityEngine;
 using Verse;
 
 namespace NingshaRaceLib.Rogue;
@@ -9,7 +8,7 @@ public sealed class RoadInventorySummary
 {
     private readonly Dictionary<ThingDef, int> counts = new();
     private readonly List<ThingDef> books = new();
-    private int frame = -1;
+    private int refreshAt = -1;
 
     public int Stacks { get; private set; }
     public int Items { get; private set; }
@@ -25,13 +24,13 @@ public sealed class RoadInventorySummary
     internal int CountOf(ThingDef def) => counts.GetValueOrDefault(def);
 
     //发放、支付和阶段切换可能发生在同一帧内。
-    internal void Invalidate() => frame = -1;
+    internal void Invalidate() => refreshAt = -1;
 
     //统计真实堆叠并保留技能书首次出现的顺序，打开背包详情时才读取物品说明。
-    internal void Refresh(Pawn diver)
+    internal void Refresh(Pawn diver, bool inBattle)
     {
-        int now = Time.frameCount;
-        if (frame == now) return;
+        int now = GenTicks.TicksGame;
+        if (refreshAt >= 0 && (!inBattle || now < refreshAt)) return;
         counts.Clear();
         books.Clear();
         Stacks = Items = SkillCopies = 0;
@@ -47,6 +46,7 @@ public sealed class RoadInventorySummary
             }
             foreach (ThingDef book in books) SkillCopies += counts[book];
         }
-        frame = now;
+        //战斗中原版换装和丢弃也会改变背包，定期补查这些外部操作。
+        refreshAt = now + 15;
     }
 }

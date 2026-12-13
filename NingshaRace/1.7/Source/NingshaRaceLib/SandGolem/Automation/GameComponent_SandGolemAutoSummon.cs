@@ -86,7 +86,7 @@ namespace NingshaRaceLib.SandGolem.Automation
                 if (queue[i].job.def == AutoJob) queue.Extract(queue[i].job).Cleanup(pawn, true);
         }
 
-        //函数职责：低频检查沙地与角色状态，暂停倒地、精神状态或离开地图的角色。
+        //按原版游戏刻定期检查所有召唤者。
         public override void GameComponentTick()
         {
             if (Find.TickManager.TicksGame % 250 != 0) return;

@@ -54,24 +54,12 @@ namespace NingshaRaceLib.Rogue
 
             if (enterT < 0.995f)
             {
-                float glow = 1f - enterT;
-                RoadUiStyle.DrawBox(rect, Color.clear, RoadUiStyle.WithAlpha(NingshaPalette.Sand, glow * 0.68f), 1f);
-                if (anchorTop)
-                {
-                    float bandH = Mathf.Max(8f, rect.height * 0.36f);
-                    float bandY = Mathf.Lerp(rect.y, rect.yMax - bandH, enterT);
-                    Widgets.DrawBoxSolid(new Rect(rect.x + 2f, bandY, Mathf.Max(0f, rect.width - 4f), bandH),
-                        RoadUiStyle.WithAlpha(NingshaPalette.Sand, glow * 0.22f));
-                }
-                else
-                {
-                    float bandW = Mathf.Max(10f, rect.width * 0.30f);
-                    float bandX = anchorRight
-                        ? Mathf.Lerp(rect.xMax - bandW, rect.x, enterT)
-                        : Mathf.Lerp(rect.x, rect.xMax - bandW, enterT);
-                    Widgets.DrawBoxSolid(new Rect(bandX, rect.y + 2f, bandW, Mathf.Max(0f, rect.height - 4f)),
-                        RoadUiStyle.WithAlpha(NingshaPalette.Sand, glow * 0.22f));
-                }
+                float reach = 0.12f + 0.88f * enterT;
+                float x = anchorRight ? rect.xMax - 3f : rect.x + 1f;
+                Rect edge = anchorTop
+                    ? new Rect(rect.center.x - rect.width * reach * 0.5f, rect.y + 1f, rect.width * reach, 2f)
+                    : new Rect(x, rect.center.y - rect.height * reach * 0.5f, 2f, rect.height * reach);
+                Widgets.DrawBoxSolid(edge, RoadUiStyle.WithAlpha(Color.Lerp(spineColor, Color.white, 0.54f), 1f - enterT));
             }
         }
 
@@ -88,33 +76,37 @@ namespace NingshaRaceLib.Rogue
                 RoadUiStyle.WithAlpha(NingshaPalette.Sand, 0.82f));
         }
 
-        //绘制可展开的边缘折叠标签，并在原生点击成功时触发点击沙。
+        //绘制可展开的边缘折叠标签，整个标签都能点击。
         private static bool DrawFoldedEdgeTab(Rect localRect, float enterT, string iconPath, string title,
             string badge, Color accent, bool alertPulse, string tooltip, bool isLeftEdge)
         {
             DrawSandIslandSurface(localRect, enterT, accent, false, isLeftEdge, !isLeftEdge);
 
-            if (Mouse.IsOver(localRect) && Event.current.type == EventType.Repaint)
+            bool clicked = RoadControlSkin.Interact(localRect, isLeftEdge ? 32001 : 32002, true, out float hover, out bool pressed);
+            if (hover > 0.01f && Event.current.type == EventType.Repaint)
             {
                 RoadUiStyle.DrawBox(localRect.ContractedBy(1f),
-                    RoadUiStyle.WithAlpha(NingshaPalette.Sand, 0.12f),
-                    RoadUiStyle.WithAlpha(NingshaPalette.Sand, 0.72f), 1f);
+                    RoadUiStyle.WithAlpha(NingshaPalette.Sand, 0.12f * hover),
+                    RoadUiStyle.WithAlpha(NingshaPalette.Sand, 0.72f * hover), 1f);
             }
 
+            float textH = Mathf.Max(18f, RoadUiStyle.LineHeight(GameFont.Tiny));
             float iconSize = Mathf.Min(18f, localRect.width - 14f);
             float y = localRect.y + 8f;
             Rect iconRect = new Rect(localRect.x + (localRect.width - iconSize) * 0.5f, y, iconSize, iconSize);
-            RoadUiStyle.DrawIcon(iconRect, RoadVisuals.GetIcon(iconPath), accent);
-            y = iconRect.yMax + 4f;
-
-            float textH = 18f;
+            if (iconRect.yMax + 4f + textH <= localRect.yMax)
+            {
+                RoadUiStyle.DrawIcon(iconRect, RoadVisuals.GetIcon(iconPath), accent);
+                y = iconRect.yMax + 4f;
+            }
+            else y = localRect.center.y - textH * 0.5f;
             Rect titleRect = new Rect(localRect.x + 2f, y, localRect.width - 4f, textH);
             RoadUiStyle.DrawLabel(titleRect, title, NingshaPalette.Sand, GameFont.Tiny, TextAnchor.MiddleCenter, false);
             y += textH;
 
-            if (localRect.yMax - y >= 16f && !badge.NullOrEmpty())
+            if (localRect.yMax - y >= textH && !badge.NullOrEmpty())
             {
-                Rect badgeRect = new Rect(localRect.x + 2f, y, localRect.width - 4f, 16f);
+                Rect badgeRect = new Rect(localRect.x + 2f, y, localRect.width - 4f, textH);
                 RoadUiStyle.DrawLabel(badgeRect, badge, accent, GameFont.Tiny, TextAnchor.MiddleCenter, false);
             }
 
@@ -127,12 +119,8 @@ namespace NingshaRaceLib.Rogue
             }
 
             TooltipHandler.TipRegion(localRect, tooltip);
-            if (Widgets.ButtonInvisible(localRect, true))
-            {
-                RoadSand.Click(localRect);
-                return true;
-            }
-            return false;
+            RoadControlSkin.DrawFocus(localRect, accent, hover, pressed);
+            return clicked;
         }
     }
 }

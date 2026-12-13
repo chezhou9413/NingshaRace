@@ -69,7 +69,7 @@ namespace NingshaRaceLib.SandGolem.Utility
         //函数职责：判断 Pawn 是否带有沙傀标记状态。
         public static bool IsSandGolem(Pawn pawn)
         {
-            return pawn?.def == DefOfRefs.NingshaRace_SandGolem || pawn?.health?.hediffSet?.HasHediff(DefOfRefs.NingshaRace_SandGolemMarker) == true;
+            return pawn != null && (pawn.def == DefOfRefs.NingshaRace_SandGolem || HediffComp_SandGolemMarker.IsMarked(pawn));
         }
 
         //函数职责：判断沙傀当前是否处于不可移动的动画阶段。

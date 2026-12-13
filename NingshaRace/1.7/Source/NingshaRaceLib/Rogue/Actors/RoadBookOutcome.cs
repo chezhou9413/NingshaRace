@@ -25,8 +25,8 @@ public sealed class RoadBookOutcome : BookOutcomeDoer
     //书籍检查面板显示已阅读比例和将解锁的研究。
     public override string GetBenefitsString(Pawn reader = null)
     {
-        if (Current.Game.GetComponent<RoadHistoryDiscovery>().Unlocked) return "已解读坠入历史。";
-        return "解锁研究「坠入历史」　" + (progress / Settings.readTicks).ToStringPercent();
+        if (Current.Game.GetComponent<RoadHistoryDiscovery>().Unlocked) return RoadText.Get("Ningsha_Road_BookOutcome_01");
+        return RoadText.Get("Ningsha_Road_BookOutcome_02") + (progress / Settings.readTicks).ToStringPercent();
     }
 
     //阅读过程中刷新收益文字。

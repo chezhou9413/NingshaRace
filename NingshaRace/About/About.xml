@@ -31,6 +31,7 @@
     <li>
       <packageId>Chezhou.RimUnity</packageId>
       <displayName>RimUnity</displayName>
+      <steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3819570122</steamWorkshopUrl>
     </li>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -67,7 +68,7 @@
   <modDependenciesByVersion>
     <v1.7>
       <li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077</steamWorkshopUrl></li>
-      <li><packageId>Chezhou.RimUnity</packageId><displayName>RimUnity</displayName></li>
+      <li><packageId>Chezhou.RimUnity</packageId><displayName>RimUnity</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3819570122</steamWorkshopUrl></li>
       <li><packageId>erdelf.HumanoidAlienRaces</packageId><displayName>Humanoid Alien Races 2.0</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=839005762</steamWorkshopUrl></li>
       <li><packageId>Chezhou.ChezhouLib.lib</packageId><displayName>ChezhouLib</displayName><steamWorkshopUrl>https://steamcommunity.com/sharedfiles/filedetails/?id=3595247479</steamWorkshopUrl></li>
       <li><packageId>ludeon.rimworld.biotech</packageId><displayName>RimWorld - Biotech</displayName></li>

@@ -21,7 +21,7 @@ namespace NingshaRaceLib.Rogue
             float btnH = compact ? 28f : 32f;
             Rect backRect = new Rect(chromeX, (headerH - btnH) * 0.5f, btnW, btnH);
             GUI.color = Color.white;
-            if (RoadControlSkin.Button(backRect, null, "返回", true, false))
+            if (RoadControlSkin.Button(backRect, null, RoadText.Get("Ningsha_Road_DecisionWindow_03"), true, false))
             {
                 Close(false);
             }
@@ -31,13 +31,13 @@ namespace NingshaRaceLib.Rogue
             float titleW = chromeX + chromeW - titleX - rightHintW;
             if (titleW > 60f)
             {
-                string titleText = "往昔之路 · 成员档案 · " + TabLabel(activeTab);
+                string titleText = (RoadText.Get("Ningsha_Road_PawnDossierProfile_01") + " ") + TabLabel(activeTab);
                 RoadUiStyle.DrawLabel(new Rect(titleX, 0f, titleW, headerH), titleText, Copper, compact ? GameFont.Small : GameFont.Medium, TextAnchor.MiddleLeft, false);
             }
             if (rightHintW > 0f)
             {
                 RoadUiStyle.DrawLabel(new Rect(chromeX + chromeW - rightHintW, 0f, rightHintW, headerH),
-                    "Esc 返回", RoadUiStyle.WithAlpha(Bone, 0.65f), GameFont.Small, TextAnchor.MiddleRight, false);
+                    RoadText.Get("Ningsha_Road_PawnDossierProfile_02"), RoadUiStyle.WithAlpha(Bone, 0.65f), GameFont.Small, TextAnchor.MiddleRight, false);
             }
         }
 
@@ -63,7 +63,7 @@ namespace NingshaRaceLib.Rogue
             string displayName = targetPawn.Name != null ? targetPawn.Name.ToStringFull : targetPawn.LabelCap.ToString();
             string pawnTitle = targetPawn.story != null && !targetPawn.story.TitleCap.NullOrEmpty() ? targetPawn.story.TitleCap : null;
             string headline = pawnTitle != null ? displayName + " · " + pawnTitle : displayName;
-            string meta = BuildPawnMeta(targetPawn);
+            string meta = RoadGame.Active?.RecruitLabel(targetPawn) ?? BuildPawnMeta(targetPawn);
 
             if (compact)
             {
@@ -104,27 +104,27 @@ namespace NingshaRaceLib.Rogue
             Color stateColor;
             if (targetPawn.Dead)
             {
-                stateLabel = "已阵亡";
+                stateLabel = RoadText.Get("Ningsha_Road_PawnDossierProfile_03");
                 stateColor = Erosion;
             }
             else if (targetPawn.Downed)
             {
-                stateLabel = "已倒地";
+                stateLabel = RoadText.Get("Ningsha_Road_PawnDossierProfile_04");
                 stateColor = Danger;
             }
             else if (healthPct < 0.55f)
             {
-                stateLabel = "重伤 " + Mathf.RoundToInt(healthPct * 100f) + "%";
+                stateLabel = (RoadText.Get("Ningsha_HUD_BattleHudHealth_08") + " ") + Mathf.RoundToInt(healthPct * 100f) + "%";
                 stateColor = Danger;
             }
             else if (healthPct < 0.9f)
             {
-                stateLabel = "轻伤 " + Mathf.RoundToInt(healthPct * 100f) + "%";
+                stateLabel = (RoadText.Get("Ningsha_HUD_BattleHudHealth_09") + " ") + Mathf.RoundToInt(healthPct * 100f) + "%";
                 stateColor = Copper;
             }
             else
             {
-                stateLabel = "健康 " + Mathf.RoundToInt(healthPct * 100f) + "%";
+                stateLabel = (RoadText.Get("Ningsha_Road_PawnDossierProfile_05") + " ") + Mathf.RoundToInt(healthPct * 100f) + "%";
                 stateColor = Turquoise;
             }
 
@@ -158,15 +158,15 @@ namespace NingshaRaceLib.Rogue
             }
             if (pawn.gender == Gender.Male)
             {
-                AppendMeta("男");
+                AppendMeta(RoadText.Get("Ningsha_Road_PawnDossierProfile_06"));
             }
             else if (pawn.gender == Gender.Female)
             {
-                AppendMeta("女");
+                AppendMeta(RoadText.Get("Ningsha_Road_PawnDossierProfile_07"));
             }
             if (pawn.ageTracker != null)
             {
-                AppendMeta(pawn.ageTracker.AgeBiologicalYears + "岁");
+                AppendMeta(pawn.ageTracker.AgeBiologicalYears + RoadText.Get("Ningsha_Road_PawnDossierProfile_08"));
             }
             if (pawn.Faction != null && !pawn.Faction.Name.NullOrEmpty())
             {

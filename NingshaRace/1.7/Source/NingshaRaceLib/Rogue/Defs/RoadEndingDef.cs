@@ -7,6 +7,11 @@ namespace NingshaRaceLib.Rogue;
 public sealed class RoadEndingDef : Def
 {
     public RoadEndingKind kind;
+    public RoadRegionDef unlockRegion;
+    public string textKey;
+
+    //结局正文允许由语言包提供，未指定键时使用定义说明。
+    public string Story => textKey.NullOrEmpty() ? description : RoadText.Get(textKey);
     public int ripples;
     public List<ThingDefCountClass> rewards = new();
 

@@ -11,7 +11,7 @@ public sealed class RoadPrize
     public ThingDef item;
     public List<ThingDef> items = new();
     public List<RoadRecruitDef> recruits = new();
-    public bool randomRelic;
+    public bool randomRelic, unique;
     public int declineAsh;
     public int weight = 1, min = 1, max = 1;
     public float chance = 1f;
@@ -22,6 +22,7 @@ public sealed class RoadPrize
 //每个被引用的池抽取一项，交给当前地点或节点展示。
 public sealed class RoadPrizePoolDef : Def
 {
+    public bool useBookWeight;
     public List<RoadPrize> entries = new();
 
     //检查奖励池及条目的抽取范围。

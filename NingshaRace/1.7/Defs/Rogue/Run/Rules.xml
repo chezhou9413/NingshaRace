@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- 关卡入口的正数上限优先。只在往昔之路战场使用这些默认值。 -->
+  <NingshaRaceLib.Rogue.RoadRulesDef Name="NingshaRoad_BaseRules" Abstract="True">
+    <maxPawns>64</maxPawns>
+    <maxLoot>128</maxLoot>
+    <maxFire>32</maxFire>
+    <maxParticles>256</maxParticles>
+
+    <!-- 以下计时单位均为游戏刻，沙暴间隔从上次开始时计算。 -->
+    <stormDelay>1200</stormDelay>
+    <stormInterval>600</stormInterval>
+    <stormDuration>600</stormDuration>
+    <stormEffect>NingshaRoad_Sandstorm</stormEffect>
+    <dustInterval>12</dustInterval>
+    <dustLifetime>120</dustLifetime>
+    <dustSize>3</dustSize>
+
+    <poisonDelay>300</poisonDelay>
+    <poisonInterval>300</poisonInterval>
+    <poisonDamageDef>ToxGas</poisonDamageDef>
+    <poisonDamage>1</poisonDamage>
+    <poisonResistance>NingshaRoad_Resistance</poisonResistance>
+
+    <defaultMerchant>NingshaRace_Wanderer</defaultMerchant>
+    <defaultTrader>NingshaRoad_MirrorKind</defaultTrader>
+    <!-- 倒地且无人能救治时，距失血死亡不足或等于此刻数即尝试复苏。 -->
+    <fatalBleedTicks>2500</fatalBleedTicks>
+    <openingRipples>1</openingRipples>
+    <revealCount>2</revealCount>
+    <environmentCooldownDays>6</environmentCooldownDays>
+  </NingshaRaceLib.Rogue.RoadRulesDef>
+
+  <NingshaRaceLib.Rogue.RoadRulesDef ParentName="NingshaRoad_BaseRules">
+    <defName>NingshaRoad_DefaultRules</defName>
+    <label>往昔之路默认规则</label>
+  </NingshaRaceLib.Rogue.RoadRulesDef>
+</Defs>

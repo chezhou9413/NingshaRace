@@ -191,7 +191,7 @@ namespace NingshaRaceLib.Rogue
             return rows * rowHeight + (rows - 1) * gap;
         }
 
-        //绘制交互分签并在更换分签时触发局部内容退场沙效。
+        //绘制交互分签并在更换分签时触发局部内容退场微光。
         private void DrawTabs(Rect localContentRect)
         {
             for (int i = 0; i < visibleTabs.Count; i++)
@@ -206,7 +206,7 @@ namespace NingshaRaceLib.Rogue
             }
         }
 
-        //切换当前分签并同步原版信息卡状态，仅在更换时播放散沙退场。
+        //切换当前分签并同步原版信息卡状态，仅在更换时播放收光效果。
         private void SwitchTab(InfoCardTab nextTab, Rect localContentRect)
         {
             if (activeTab == nextTab)

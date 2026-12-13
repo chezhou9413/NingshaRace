@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using Verse;
 using NingshaRaceLib.UI.Windows;
+using NingshaRaceLib.UI.Foundation;
 
 namespace NingshaRaceLib.Rogue
 {
@@ -124,7 +125,7 @@ namespace NingshaRaceLib.Rogue
                 Widgets.DrawBoxSolid(new Rect(0f, 0f, inRect.width, headerH), RoadUiStyle.WithAlpha(DarkRock, 0.88f));
                 Widgets.DrawBoxSolid(new Rect(0f, headerH - 1f, inRect.width, 1f), RoadUiStyle.WithAlpha(accent, 0.55f));
             }
-            RoadUiStyle.DrawLabel(new Rect(chromeX, 0f, chromeW, headerH), "往昔之路", Copper,
+            RoadUiStyle.DrawLabel(new Rect(chromeX, 0f, chromeW, headerH), RoadText.Get("Ningsha_Road_DecisionWindow_01"), Copper,
                 compact ? GameFont.Small : GameFont.Medium, TextAnchor.MiddleLeft);
         }
 
@@ -138,12 +139,12 @@ namespace NingshaRaceLib.Rogue
 
             GameFont titleFont = compact ? GameFont.Small : GameFont.Medium;
             float titleH = RoadUiStyle.CalcHeight(title, innerW, titleFont);
-            const string hint = "Enter 确认 · Esc 返回";
+            string hint = RoadText.Get("Ningsha_Road_DecisionWindow_02");
             float hintH = RoadUiStyle.CalcHeight(hint, innerW - 16f, GameFont.Small) + 8f;
 
-            float btnH = compact ? 34f : 40f;
+            float btnH = Mathf.Max(40f, RoadUiStyle.LineHeight() + 16f);
             float btnGap = compact ? 10f : 14f;
-            float backNeed = Mathf.Max(compact ? 88f : 108f, RoadUiStyle.CalcWidth("返回", GameFont.Small) + 34f);
+            float backNeed = Mathf.Max(compact ? 88f : 108f, RoadUiStyle.CalcWidth(RoadText.Get("Ningsha_Road_DecisionWindow_03"), GameFont.Small) + 34f);
             float acceptNeed = Mathf.Max(compact ? 116f : 148f, RoadUiStyle.CalcWidth(acceptLabel, GameFont.Small) + 34f);
             bool stackButtons = backNeed + btnGap + acceptNeed > innerW;
             float btnAreaH = stackButtons ? btnH * 2f + btnGap : btnH;
@@ -242,13 +243,13 @@ namespace NingshaRaceLib.Rogue
             }
 
             GUI.color = Color.white;
-            if (RoadControlSkin.Button(backRect, null, "返回", !decided, false))
+            if (RoadControlSkin.Button(backRect, null, RoadText.Get("Ningsha_Road_DecisionWindow_03"), !decided, false))
             {
                 Finish(false);
             }
 
             GUI.color = Color.white;
-            if (RoadControlSkin.Button(confirmRect, null, acceptLabel, !decided, true, destructive ? Danger : Copper))
+            if (RoadControlSkin.Button(confirmRect, null, acceptLabel, !decided, true, destructive ? Danger : NingshaPalette.Jade))
             {
                 Finish(true);
             }

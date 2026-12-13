@@ -17,7 +17,7 @@ internal static class RoadDiceTheatre
     private static readonly Color Erosion = new(0.690f, 0.506f, 0.671f);
     private static readonly Color Amber = new(0.761f, 0.545f, 0.357f);
 
-    private static readonly string[] TierNames = { "大失败", "失败", "成功", "大成功" };
+    private static readonly string[] TierNames = { RoadText.Get("Ningsha_Editor_EditorPresentation_08"), RoadText.Get("Ningsha_Editor_EditorPresentation_06"), RoadText.Get("Ningsha_Editor_EditorPresentation_05"), RoadText.Get("Ningsha_Editor_EditorPresentation_07") };
     private static readonly Color[] TierColors = { Erosion, Amber, Gold, Jade };
 
     private const float LandA = RoadDiceMesh.FirstImpact;
@@ -78,8 +78,8 @@ internal static class RoadDiceTheatre
                 DrawStageBackdrop(stageRect, reveal, activeTint);
                 RoadDiceMesh.Draw(stageRect, value / 10, value % 10, t);
                 float captionY = stageRect.yMax - 24f;
-                RoadUiStyle.DrawLabel(new Rect(stageRect.x + stageW * 0.32f - 40f, captionY, 80f, 24f), "十位", BoneDim, GameFont.Small, TextAnchor.MiddleCenter);
-                RoadUiStyle.DrawLabel(new Rect(stageRect.x + stageW * 0.68f - 40f, captionY, 80f, 24f), "个位", BoneDim, GameFont.Small, TextAnchor.MiddleCenter);
+                RoadUiStyle.DrawLabel(new Rect(stageRect.x + stageW * 0.32f - 40f, captionY, 80f, 24f), RoadText.Get("Ningsha_Dice_DiceTheatre_01"), BoneDim, GameFont.Small, TextAnchor.MiddleCenter);
+                RoadUiStyle.DrawLabel(new Rect(stageRect.x + stageW * 0.68f - 40f, captionY, 80f, 24f), RoadText.Get("Ningsha_Dice_DiceTheatre_02"), BoneDim, GameFont.Small, TextAnchor.MiddleCenter);
                 Rect plaqueRect = new(leftX, stageRect.yMax + 10f, stageW, 42f);
                 DrawResultPlaque(plaqueRect, value, tier, t >= RevealStart, reveal, activeTint);
                 DrawTierScale(new Rect(leftX, plaqueRect.yMax + 16f, stageW, scaleH), value, tier, rules, t, reveal, activeTint, narrow, cellH, labelH, pctH);

@@ -14,11 +14,30 @@ internal static class RoadSoulMassCapacity
     {
         if (p.health?.hediffSet.HasHediff(RoadActorDefs.NingshaRoad_DiverSoul) != true) return;
         __result += 5000f;
-        explanation?.Append("\n  灵魂态 +5000 kg");
+        explanation?.Append(RoadText.Get("Ningsha_Road_SoulRules_01"));
     }
 }
 
-//原版倒地时先掉装备再发倒地通知，只有潜入者须保留身上的物品等候复苏或结算。
+//仅保护战斗队伍中的残影，覆盖倒地、失去操作能力和倒地后重新落地三条掉武器路径。
+[HarmonyPatch(typeof(Pawn_EquipmentTracker), nameof(Pawn_EquipmentTracker.TryDropEquipment))]
+internal static class RoadEchoWeapon
+{
+    //正常换装、死亡以及关外沙傀消散仍按原规则处理。
+    private static bool Prefix(Pawn_EquipmentTracker __instance, ref ThingWithComps resultingEq)
+    {
+        var pawn = __instance.pawn;
+        if (pawn.MapHeld is not { } map || map.generatorDef != RoadActorDefs.NingshaRoad_Battlefield ||
+            pawn.Dead || pawn.health.isBeingKilled || (!pawn.Downed &&
+            pawn.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation))) return true;
+        //读档重新生成倒地队员时，程序尚未进入正常游玩阶段。
+        var game = Current.Game.GetComponent<RoadGame>();
+        if (game.LevelMap != map || pawn == game.Diver || !game.Roster.Contains(pawn)) return true;
+        resultingEq = null;
+        return false;
+    }
+}
+
+//潜入者倒地时保留身上的物品等候复苏或结算。
 [HarmonyPatch(typeof(Pawn), nameof(Pawn.DropAndForbidEverything))]
 internal static class RoadSoulDownedGear
 {

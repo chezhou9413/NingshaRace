@@ -12,15 +12,17 @@ public sealed class RoadOffer : IExposable
     public ThingDefCountClass item;
     public RoadRecruitDef recruit;
     public int declineAsh;
+    public bool received;
     public string Label => item == null ? recruit.LabelCap.ToString() : item.thingDef.HasComp(typeof(CompQuality))
         ? item.Label + "（" + item.quality.GetLabel() + "）" : item.Label;
-    public string RecruitTerms => $"招募消耗 {recruit.cost} 份蛇之理性。放弃招募可获 {declineAsh} 份未熄之灰。";
+    public string RecruitTerms => string.Format(RoadText.Get("Ningsha_Run_Prizes_01"), recruit.cost, declineAsh);
 
     //背包物品、品质、候选与拒绝补偿均属于同一份选择。
     public void ExposeData()
     {
         Scribe_Deep.Look(ref item, "item");
         Scribe_Defs.Look(ref recruit, "recruit");
+        Scribe_Values.Look(ref received, "received");
         Scribe_Values.Look(ref declineAsh, "declineAsh");
     }
 }
@@ -45,7 +47,7 @@ public sealed partial class RoadGame
             if (entry.item != null) items = new[] { entry.item };
             else if (entry.randomRelic) items = relicCatalog ??= DefDatabase<ThingDef>.AllDefsListForReading
                 .Where(d => d.GetModExtension<RoadCollectible>()?.relic == true).OrderBy(d => d.defName, StringComparer.Ordinal).ToList();
-            var validItems = items.Where(d => !obtainedRelics.Contains(d)).ToList();
+            var validItems = items.Where(d => !AlreadyOwned(d) && (!entry.unique || !acquiredTotals.ContainsKey(d.defName))).ToList();
             var recruits = entry.recruits.Where(d => d.minLayer <= layer && d.minEcho <= echo && d.weight > 0 &&
                 (region.recruits.Count == 0 || region.recruits.Contains(d)) && RoadRoll.Pass(random, d.chance)).ToList();
             if (validItems.Count + recruits.Count > 0) rolls.Add((entry, validItems, recruits));
@@ -57,7 +59,9 @@ public sealed partial class RoadGame
                 recruits: r.recruits.Where(d => !shown.Any(s => s.recruit == d)).ToList())).Where(r => r.items.Count + r.recruits.Count > 0).ToList();
             if (fresh.Count > 0) rolls = fresh;
         }
-        var pick = RoadRoll.Pick(random, rolls, r => r.entry.weight);
+        var pick = RoadRoll.Pick(random, rolls, r => r.entry.weight *
+            (pool.useBookWeight && r.items.Any(t => t.GetModExtension<RoadCollectible>()?.ability != null)
+                ? strategy.bookWeight : 1f));
         if (pick.recruits.Count > 0)
             return new RoadOffer { recruit = RoadRoll.Pick(random, pick.recruits, d => d.weight), declineAsh = pick.entry.declineAsh };
         var def = pick.items[pick.items.Count == 1 ? 0 : random.Next(pick.items.Count)];
@@ -66,8 +70,10 @@ public sealed partial class RoadGame
         {
             var range = pick.entry.qualityRange;
             int grade = RoadRoll.Count(quality, new IntRange((int)range.min, (int)range.max));
-            item.quality = (QualityCategory)Math.Min((int)QualityCategory.Legendary, grade + Band(tier).qualityBonus);
+            item.quality = (QualityCategory)Math.Min((int)QualityCategory.Legendary, grade + Band(tier).qualityBonus + strategy.qualityBonus);
         }
+        if (def.stackLimit > 1 && Band(tier).amountFactor != 1f)
+            item.count = Math.Max(1, (int)Math.Round(item.count * Band(tier).amountFactor));
         return new RoadOffer { item = item };
     }
 

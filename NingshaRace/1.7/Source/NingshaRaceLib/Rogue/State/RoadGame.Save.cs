@@ -7,6 +7,13 @@ public sealed partial class RoadGame
     //实物只由当前容器或关卡地图深存，其他关联使用引用。
     public override void ExposeData()
     {
+        Scribe_Collections.Look(ref previewPawns, "roadPreviewPawns", true, LookMode.Reference);
+        Scribe_Values.Look(ref profileId, "roadProfileId");
+        Scribe_Collections.Look(ref unlockedRegions, "roadUnlockedRegions", LookMode.Value);
+        Scribe_Collections.Look(ref permanent, "roadPermanent", LookMode.Value);
+        Scribe_References.Look(ref merchant, "roadMerchant");
+        Scribe_Collections.Look(ref recruitOrigins, "roadRecruitOrigins", LookMode.Value, LookMode.Value);
+        ExposeField();
         Scribe_Values.Look(ref phase, "roadPhase");
         Scribe_Defs.Look(ref region, "roadRegion");
         Scribe_Defs.Look(ref strategy, "roadStrategy");
@@ -47,21 +54,34 @@ public sealed partial class RoadGame
         Scribe_Values.Look(ref looseness, "roadLooseness");
         Scribe_Values.Look(ref lastDeathLayer, "roadLastDeathLayer");
         Scribe_Deep.Look(ref reserve, "roadReserve", this);
+        Scribe_Deep.Look(ref relics, "roadRelicHolder", this);
         Scribe_Deep.Look(ref payout, "roadPayout", this);
         Scribe_Collections.Look(ref roster, "roadRoster", true, LookMode.Reference);
         Scribe_Collections.Look(ref visited, "roadVisited", LookMode.Value);
         Scribe_Collections.Look(ref offers, "roadOffers", LookMode.Deep);
         Scribe_Collections.Look(ref candidates, "roadCandidates", LookMode.Def);
         Scribe_Collections.Look(ref obtainedRelics, "roadRelics", LookMode.Def);
+        Scribe_Collections.Look(ref acquiredTotals, "roadGains", LookMode.Value, LookMode.Value);
+        Scribe_Collections.Look(ref blockedStops, "roadBlocked", LookMode.Value);
+        Scribe_Values.Look(ref settlingId, "roadSettling");
+        Scribe_Values.Look(ref rewardNote, "roadRewardNote");
+        Scribe_Defs.Look(ref replacementNode, "roadReplacementNode");
+        Scribe_Values.Look(ref grantedCount, "roadGranted");
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
+            permanent ??= new();
+            unlockedRegions ??= new();
+            acquiredTotals ??= new();
+            blockedStops ??= new();
             reserve ??= new ThingOwner<Pawn>(this);
+            relics ??= new RoadRelicHolder(this);
             payout ??= new RoadPayout(this);
             extractionSelection ??= new();
             stops ??= new(); optionStock ??= new();
             stopIndex = null;
             roster ??= new(); visited ??= new(); offers ??= new();
-            candidates ??= new(); obtainedRelics ??= new();
+            previewPawns ??= new();
+            candidates ??= new(); obtainedRelics ??= new(); recruitOrigins ??= new();
         }
     }
 }

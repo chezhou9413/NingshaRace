@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Verse;
 
 using NingshaRaceLib.Core.Defs;
@@ -11,6 +12,14 @@ namespace NingshaRaceLib.SandGolem.Health
     //类职责：维护沙傀无需求、无关系和隐藏状态的标记行为。
     public class HediffComp_SandGolemMarker : HediffComp
     {
+        private static readonly ConditionalWeakTable<Pawn, HediffComp_SandGolemMarker> Marked = new();
+
+        //其他种族通过状态获得沙傀身份时也能直接查询。
+        internal static bool IsMarked(Pawn pawn) => Marked.TryGetValue(pawn, out _);
+
+        //标记移除后不再影响原角色。
+        public override void CompPostPostRemoved() => Marked.Remove(Pawn);
+
         //字段职责：记录沙傀累计承受的伤害量。
         private float absorbedDamage;
 
@@ -21,6 +30,7 @@ namespace NingshaRaceLib.SandGolem.Health
         public override void CompExposeData()
         {
             Scribe_Values.Look(ref absorbedDamage, "absorbedDamage");
+            if (Scribe.mode == LoadSaveMode.PostLoadInit) Marked.AddOrUpdate(Pawn, this);
         }
 
         //函数职责：隐藏健康面板里的沙傀标记状态。
@@ -32,6 +42,7 @@ namespace NingshaRaceLib.SandGolem.Health
         //函数职责：沙傀状态加入后立即清理不需要的需求和关系。
         public override void CompPostPostAdd(DamageInfo? dinfo)
         {
+            Marked.AddOrUpdate(Pawn, this);
             SandGolemIdentityCleaner.Clean(Pawn);
             Pawn.needs?.AddOrRemoveNeedsAsAppropriate();
             SandGolemUtility.StripNeedsAndRelations(Pawn);
@@ -51,7 +62,7 @@ namespace NingshaRaceLib.SandGolem.Health
         public override void CompPostTickInterval(ref float severityAdjustment, int delta)
         {
             SandGolemUtility.MaintainIdentity(Pawn, Find.TickManager.TicksGame);
-            if (!SandGolemUtility.IsMovementLockedSandGolem(Pawn) && Pawn?.pather?.debugDisabled == true)
+            if (Pawn?.pather?.debugDisabled == true && !SandGolemUtility.IsMovementLockedSandGolem(Pawn))
             {
                 SandGolemUtility.RestoreControlAfterMovementLock(Pawn);
             }

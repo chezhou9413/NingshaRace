@@ -11,7 +11,7 @@ public sealed partial class RoadGame
     public void Begin(Pawn pawn, Building_RoadAltar source)
     {
         if (phase != RoadPhase.Idle || !source.Ready || !pawn.Spawned || pawn.Map != source.Map) return;
-        if (DefDatabase<RoadRegionDef>.AllDefsListForReading.Count == 0) { Reject("没有可用的历史区。"); return; }
+        if (!DefDatabase<RoadRegionDef>.AllDefsListForReading.Any(RegionAvailable)) { Reject(RoadText.Get("Ningsha_Run_Opening_01")); return; }
         homeMap = source.Map;
         homeCell = source.Position;
         original = pawn;
@@ -30,10 +30,11 @@ public sealed partial class RoadGame
     {
         if (phase != RoadPhase.Depth || id == null) return;
         var choice = DefDatabase<RoadRegionDef>.GetNamedSilentFail(id);
-        if (choice == null) return;
+        if (choice == null || !RegionAvailable(choice)) return;
         string error = choice.ConfigErrors().FirstOrDefault() ?? choice.difficulty.ConfigErrors().FirstOrDefault();
         if (error != null) { Reject(choice.defName + "：" + error); return; }
         region = choice;
+        openings++;
         Go(RoadPhase.Strategy);
     }
 
@@ -50,7 +51,7 @@ public sealed partial class RoadGame
     {
         if (phase != RoadPhase.Strategy || id == null) return;
         var choice = DefDatabase<RoadStrategyDef>.GetNamedSilentFail(id);
-        if (choice == null || !altar.Ready || (region.strategies.Count > 0 && !region.strategies.Contains(choice))) return;
+        if (choice == null || !altar.Ready || !StrategyChoices().Contains(choice)) return;
         RoadTransferReceipt transfer = null;
         Pawn diver = null;
         try
@@ -58,21 +59,29 @@ public sealed partial class RoadGame
             strategy = choice;
             seed = Rand.Int;
             diver = RoadActors.CreateDiver(original);
-            if (!reserve.TryAdd(diver, false)) throw new InvalidOperationException("无法安置潜入者。");
+            if (!reserve.TryAdd(diver, false)) throw new InvalidOperationException(RoadText.Get("Ningsha_Run_Opening_02"));
             roster.Add(diver);
             transfer = RoadActors.TransferIn(original, diver, MaxSoul);
             ApplyStrategy(diver);
-            foreach (var item in RoadActors.Items(diver).ToList()) RegisterCollectible(item.def, false);
+            ApplyPermanent(diver);
+            foreach (var item in RoadActors.Items(diver).ToList()) { RegisterCollectible(item.def, false); StoreRelic(item); }
             Grant(RoadItems.Soul, strategy.startingSoul);
             Grant(RoadItems.Ash, strategy.startingAsh);
             Grant(RoadItems.Reason, strategy.startingReason);
             Grant(RoadItems.Echo, strategy.startingEcho);
             foreach (var supply in strategy.supplies) Grant(supply.thingDef, supply.count, supply.quality, equip: true);
+            if (strategy.randomBooks > 0)
+            {
+                var random = RollFor("books");
+                foreach (var book in DefDatabase<ThingDef>.AllDefsListForReading
+                    .Where(d => d.GetModExtension<RoadCollectible>()?.ability != null)
+                    .OrderBy(d => d.defName).OrderBy(_ => random.Next()).Take(strategy.randomBooks))
+                    Grant(book, 1);
+            }
             StartLayer(1);
             RoadActors.MarkOriginal(original, true, altar);
             altar.CommitCooldown();
-            openings++;
-            ripples++;
+            ripples += Rules.openingRipples;
             Go(RoadPhase.Route);
         }
         catch (Exception error)
@@ -82,8 +91,11 @@ public sealed partial class RoadGame
             if (diver != null) RoadActors.DisposePawn(diver);
             CancelOpening();
             Log.Error("[往昔之路] 开局已撤回：" + error);
-            Reject("潜入未开始：" + error.Message);
+            Reject(RoadText.Get("Ningsha_Run_Opening_03") + error.Message);
+            return;
         }
+        if (region.music != null) Find.MusicManagerPlay.ForcePlaySong(region.music, false);
+        if (strategy.openingRecruit && CountResource(RoadItems.Scroll) > 0) OpenRecruit();
     }
 
     //整队策略同时作用于先遣者和后来招募的残影。

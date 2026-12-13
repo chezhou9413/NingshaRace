@@ -14,8 +14,8 @@ public static partial class RoadPanels
     {
         LayoutStage(r, null, NingshaPalette.Muted, true, out Rect body, out Rect footer);
         RoadDiceTheatre.Draw(body, g.Dice, g.DiceRules, PhaseElapsed, ref scrollPos);
-        float width = Mathf.Min(160f, footer.width);
-        if (DrawButton(new Rect(footer.center.x - width * 0.5f, footer.y, width, footer.height), "继续"))
+        float width = Mathf.Min(254f, footer.width);
+        if (DrawButton(new Rect(footer.center.x - width * 0.5f, footer.y, width, footer.height), RoadText.Get("Ningsha_Road_PanelsStages_01")))
             g.ContinueDice();
     }
 
@@ -24,47 +24,69 @@ public static partial class RoadPanels
     {
         LayoutStage(r, null, NingshaPalette.Muted, false, out Rect body, out _);
         string rest = SpringRestText(g.SpringHealing);
-        const string leave = "带回队伍持有的全部可带出物品。";
+        string leave = RoadText.Get("Ningsha_Road_PanelsStages_02");
         bool wide = body.width >= 420f;
         float measureW = wide ? (body.width - 30f) * 0.5f : body.width - 18f;
         float descH = Mathf.Max(
             RoadUiStyle.CalcHeight(rest, measureW - 20f, GameFont.Small),
             RoadUiStyle.CalcHeight(leave, measureW - 20f, GameFont.Small));
         float titleH = Mathf.Max(28f, RoadUiStyle.LineHeight(GameFont.Medium) + 2f);
-        float h = Mathf.Max(wide ? 164f : 116f, titleH + 62f + descH);
+        float actionH = Mathf.Max(34f, RoadUiStyle.LineHeight() + 12f);
+        float h = Mathf.Max(wide ? 170f : 128f, titleH + descH + actionH + 44f);
         float waterH = Mathf.Clamp(body.height * 0.32f, 74f, 176f);
         float contentH = waterH + (wide ? h : h * 2f + 10f);
         float viewW = body.width - (contentH > body.height ? 18f : 0f);
         float w = wide ? (viewW - 12f) * 0.5f : viewW;
         float y = Mathf.Max(0f, (body.height - contentH) * 0.4f);
+        string stay = RoadText.Get("Ningsha_Road_PanelsStages_03");
+        string exit = RoadText.Get("Ningsha_Road_PanelsStages_04");
+        bool restClicked, leaveClicked;
         Widgets.BeginScrollView(body, ref scrollPos, new Rect(0f, 0f, viewW, Mathf.Max(body.height, contentH)));
-        RoadRituals.Spring(new Rect(0f, y, viewW, waterH), PhaseElapsed);
-        y += waterH;
-        DrawSpringOption(new Rect(0f, y, w, h), "休息继续", rest, "休息继续", NingshaPalette.Jade, () => { ClearInput(); g.VisitSpring(false); });
-        DrawSpringOption(wide ? new Rect(w + 12f, y, w, h) : new Rect(0f, y + h + 10f, w, h), "全额安全撤离", leave, "安全撤离", NingshaPalette.Brass,
-            () => RoadPresentation.OpenDecision(g, "全额安全撤离", "将全部可带出物资送回现实，并结束本次潜入。", "全额撤离", () => { ClearInput(); g.VisitSpring(true); }, false));
-        Widgets.EndScrollView();
+        try
+        {
+            RoadRituals.Spring(new Rect(0f, y, viewW, waterH), PhaseElapsed);
+            y += waterH;
+            restClicked = DrawSpringOption(new Rect(0f, y, w, h), stay, rest, stay, NingshaPalette.Jade, titleH, actionH);
+            Rect exitRect = wide ? new Rect(w + 12f, y, w, h) : new Rect(0f, y + h + 10f, w, h);
+            leaveClicked = DrawSpringOption(exitRect, exit, leave, RoadText.Get("Ningsha_Road_PanelsStages_05"),
+                NingshaPalette.Brass, titleH, actionH);
+        }
+        finally { Widgets.EndScrollView(); }
+        if (restClicked)
+        {
+            ClearInput();
+            g.VisitSpring(false);
+        }
+        else if (leaveClicked)
+            RoadPresentation.OpenDecision(g, exit, RoadText.Get("Ningsha_Road_PanelsStages_06"),
+                RoadText.Get("Ningsha_Road_PanelsStages_07"), () => { ClearInput(); g.VisitSpring(true); }, false);
     }
 
     //按当前沙泉配置的回复比例生成休整说明。
     private static string SpringRestText(float healing)
     {
         int percent = Mathf.RoundToInt(Mathf.Clamp01(healing) * 100f);
-        if (percent <= 0) return "稍作休整（不回复生命），然后继续前进。";
-        if (percent >= 100) return "回复队伍各受伤部位全部最大生命，然后继续前进。";
-        return $"回复队伍各受伤部位 {percent}% 的最大生命，然后继续前进。";
+        if (percent <= 0) return RoadText.Get("Ningsha_Road_PanelsStages_08");
+        if (percent >= 100) return RoadText.Get("Ningsha_Road_PanelsStages_09");
+        return string.Format(RoadText.Get("Ningsha_Road_PanelsStages_10"), percent);
     }
 
-    //绘制单个沙泉抉择卡片。
-    private static void DrawSpringOption(Rect rect, string title, string desc, string btn, Color accent, Action onClick)
+    //沙泉整张卡只有一个热区，标题、说明与底栏共用按压反馈。
+    private static bool DrawSpringOption(Rect rect, string title, string desc, string btn, Color accent, float titleH, float actionH)
     {
-        RoadUiStyle.DrawCard(rect, Mouse.IsOver(rect), accent);
-        Widgets.DrawBoxSolid(new Rect(rect.x + 1f, rect.y + 1f, rect.width - 2f, 3f), accent);
+        bool clicked = RoadControlSkin.Interact(rect, title.GetHashCode(), true, out float hover, out bool pressed);
+        if (clicked) RoadAudio.Play(RoadCue.Turn);
+        if (Event.current.type != EventType.Repaint) return clicked;
+        RoadUiStyle.DrawCard(rect, pressed || hover > 0.12f, accent);
         float w = rect.width - 20f;
-        float titleH = Mathf.Max(28f, RoadUiStyle.LineHeight(GameFont.Medium) + 2f);
+        Rect action = new(rect.x + 10f, rect.yMax - actionH - 10f, w, actionH);
         DrawText(new Rect(rect.x + 10f, rect.y + 10f, w, titleH), title, accent, GameFont.Medium);
-        DrawText(new Rect(rect.x + 10f, rect.y + 12f + titleH, w, Mathf.Max(22f, rect.height - titleH - 56f)), desc, NingshaPalette.Ink);
-        if (DrawButton(new Rect(rect.x + 10f, rect.yMax - 40f, w, 30f), btn)) onClick();
+        float textY = rect.y + 16f + titleH;
+        DrawText(new Rect(rect.x + 10f, textY, w, action.y - textY - 8f), desc, NingshaPalette.Ink);
+        RoadUiStyle.DrawBadge(action, btn, RoadUiStyle.WithAlpha(accent, 0.13f + 0.16f * hover),
+            RoadUiStyle.WithAlpha(accent, 0.56f + 0.36f * hover), NingshaPalette.Ink, GameFont.Small);
+        RoadControlSkin.DrawFocus(rect, accent, hover, pressed);
+        return clicked;
     }
 
     //绘制战利品逐件带出面板，校验总点数且零点物品仍手动选择。
@@ -73,46 +95,57 @@ public static partial class RoadPanels
         IReadOnlyList<RoadCard> choices = g.Choices;
         CollectExtraction(g, choices, null, out int totalItems, out long totalCost);
         bool over = totalCost > g.Budget;
-        LayoutStage(r, $"已选 {totalItems} 件  点数 {totalCost}/{g.Budget}",
+        LayoutStage(r, string.Format(RoadText.Get("Ningsha_Road_PanelsStages_11"), totalItems, totalCost, g.Budget),
             over ? NingshaPalette.Danger : (totalItems > 0 ? NingshaPalette.Jade : NingshaPalette.Sand), true, out Rect body, out Rect footer);
         float listY = body.y;
         if (over)
         {
-            Rect warn = new Rect(body.x, listY, body.width, 24f);
+            Rect warn = new Rect(body.x, listY, body.width, Mathf.Max(30f, RoadUiStyle.LineHeight() + 8f));
             Widgets.DrawBoxSolidWithOutline(warn, NingshaPalette.Recess, NingshaPalette.Danger, 1);
-            DrawText(warn, $"超出预算 {totalCost - g.Budget} 点，请调低数量", NingshaPalette.Danger, GameFont.Small, TextAnchor.MiddleCenter);
-            listY += 30f;
+            DrawText(warn, string.Format(RoadText.Get("Ningsha_Road_PanelsStages_12"), totalCost - g.Budget), NingshaPalette.Danger, GameFont.Small, TextAnchor.MiddleCenter);
+            listY = warn.yMax + 6f;
         }
-        DrawScrollList(new Rect(body.x, listY, body.width, Mathf.Max(40f, body.yMax - listY)), choices?.Count ?? 0, "当前无可带出战利品。",
+        DrawScrollList(new Rect(body.x, listY, body.width, Mathf.Max(40f, body.yMax - listY)), choices?.Count ?? 0, RoadText.Get("Ningsha_Road_PanelsStages_13"),
             (i, w) => choices[i] == null ? 0f : LayoutExtractRow(g, new Rect(0f, 0f, w, 0f), choices[i], false), (i, rect) => LayoutExtractRow(g, rect, choices[i], true));
-        DrawFooterPair(footer, "清空选择", totalItems > 0, () => { g.ClearExtractionSelection(); extractInputs.Clear(); },
-            "确认带出", !over, () => SubmitExtraction(g, choices));
+        DrawFooterPair(footer, RoadText.Get("Ningsha_Road_PanelsStages_14"), totalItems > 0, () => { g.ClearExtractionSelection(); extractInputs.Clear(); },
+            RoadText.Get("Ningsha_Road_PanelsStages_15"), !over, () => SubmitExtraction(g, choices));
     }
 
     //测算并绘制单栈战利品及数量输入控件。
     private static float LayoutExtractRow(IRoadSession g, Rect rect, RoadCard c, bool draw)
     {
-        float x = rect.x + 8f, y = rect.y + 8f, w = Mathf.Max(120f, rect.width - 16f), titleW = Mathf.Max(40f, w - 110f);
-        float titleH = Mathf.Max(26f, Text.CalcHeight(c.Title ?? string.Empty, titleW));
-        int max = Math.Max(0, c.Count); bool can = c.Enabled && max > 0 && !string.IsNullOrEmpty(c.Id);
+        float x = rect.x + 10f, y = rect.y + 10f, w = rect.width - 20f;
+        float size = Mathf.Max(34f, RoadUiStyle.LineHeight() + 10f);
+        float fieldW = Mathf.Max(58f, RoadUiStyle.CalcWidth("00000") + 14f), controlsW = 2f * size + fieldW + 10f;
+        bool stacked = w < controlsW + 130f;
+        float titleW = stacked ? w : w - controlsW - 12f;
+        float titleH = Mathf.Max(stacked ? RoadUiStyle.LineHeight() : size, RoadUiStyle.CalcHeight(c.Title ?? string.Empty, titleW));
+        float controlsY = stacked ? y + titleH + 6f : y;
+        int max = Math.Max(0, c.Count);
+        bool can = c.Enabled && max > 0 && !string.IsNullOrEmpty(c.Id);
         int qty = can && g.ExtractionSelection.TryGetValue(c.Id, out int cur) ? Mathf.Clamp(cur, 0, max) : 0;
         if (draw)
         {
-            RoadUiStyle.DrawCard(rect, qty > 0, can ? NingshaPalette.Brass : NingshaPalette.Muted);
-            DrawText(new Rect(x, y, titleW, titleH), c.Title, can ? (qty > 0 ? NingshaPalette.Brass : NingshaPalette.Ink) : NingshaPalette.Muted);
-            float cx = rect.xMax - 112f;
-            if (!can) DrawText(new Rect(cx, y, 104f, 26f), "不可带出", NingshaPalette.Muted, GameFont.Small, TextAnchor.MiddleRight);
+            RoadUiStyle.DrawCard(rect, qty > 0, can ? NingshaPalette.Jade : NingshaPalette.Muted);
+            DrawText(new Rect(x, y, titleW, titleH), c.Title, can ? (qty > 0 ? NingshaPalette.Jade : NingshaPalette.Ink)
+                : NingshaPalette.Muted, GameFont.Small, TextAnchor.MiddleLeft);
+            float cx = x + w - controlsW;
+            if (!can)
+                DrawText(new Rect(cx, controlsY, controlsW, size), RoadText.Get("Ningsha_Road_PanelsStages_16"),
+                    NingshaPalette.Muted, GameFont.Small, TextAnchor.MiddleRight);
             else
             {
-                if (DrawButton(new Rect(cx, y, 24f, 26f), "-", qty > 0)) SetQty(g, c.Id, qty - 1);
+                if (RoadUiStyle.DrawButton(new Rect(cx, controlsY, size, size), "−", qty > 0)) SetQty(g, c.Id, qty - 1);
                 string buf = extractInputs.TryGetValue(c.Id, out string saved) ? saved : qty.ToString();
-                string next = Widgets.TextField(new Rect(cx + 28f, y, 48f, 26f), buf);
+                string next = Widgets.TextField(new Rect(cx + size + 5f, controlsY, fieldW, size), buf);
                 if (next != buf) ParseQty(g, c.Id, next, max);
-                if (DrawButton(new Rect(cx + 80f, y, 24f, 26f), "+", qty < max)) SetQty(g, c.Id, qty + 1);
+                if (RoadUiStyle.DrawButton(new Rect(x + w - size, controlsY, size, size), "+", qty < max)) SetQty(g, c.Id, qty + 1);
             }
-            DrawText(new Rect(x, y + titleH + 2f, w, 22f), $"库存 {max}   单价 {c.Cost}" + (qty > 0 ? $"   小计 {(long)qty * Math.Max(0, c.Cost)}" : string.Empty), qty > 0 ? NingshaPalette.Sand : NingshaPalette.Muted);
         }
-        y += titleH + 24f;
+        y = Mathf.Max(y + titleH, controlsY + size);
+        string cost = string.Format(RoadText.Get("Ningsha_Road_PanelsStages_17"), max, c.Cost);
+        if (qty > 0) cost += "   " + string.Format(RoadText.Get("Ningsha_Road_PanelsStages_18"), (long)qty * Math.Max(0, c.Cost));
+        AppendWrapped(x, ref y, w, cost, qty > 0 ? NingshaPalette.Sand : NingshaPalette.Muted, draw);
         AppendWrapped(x, ref y, w, c.Description, can ? NingshaPalette.Ink : NingshaPalette.Muted, draw);
         AppendWrapped(x, ref y, w, c.Reason, c.Enabled ? NingshaPalette.Sand : NingshaPalette.Danger, draw);
         return Mathf.Max(60f, y - rect.y + 8f);
@@ -156,7 +189,7 @@ public static partial class RoadPanels
         if (sum > g.Budget) return;
         Action commit = () => { ClearInput(); g.ConfirmExtraction(picked); };
         if (picked.Count == 0 && (choices?.Count ?? 0) > 0)
-            RoadPresentation.OpenDecision(g, "空手撤离", "尚未选择任何战利品。继续撤离将放弃本次可选物资。", "确认空手撤离", commit, false);
+            RoadPresentation.OpenDecision(g, RoadText.Get("Ningsha_Road_PanelsStages_19"), RoadText.Get("Ningsha_Road_PanelsStages_20"), RoadText.Get("Ningsha_Road_PanelsStages_21"), commit, false);
         else commit();
     }
 
@@ -164,7 +197,7 @@ public static partial class RoadPanels
     private static void DrawSummary(IRoadSession g, Rect r)
     {
         LayoutStage(r, null, NingshaPalette.Muted, true, out Rect body, out Rect footer);
-        string text = string.IsNullOrEmpty(g.Outcome) ? "本次潜入已结束。" : g.Outcome;
+        string text = string.IsNullOrEmpty(g.Outcome) ? RoadText.Get("Ningsha_Road_PanelsStages_22") : g.Outcome;
         float width = Mathf.Min(body.width, 840f);
         Rect ledger = new Rect(body.center.x - width * 0.5f, body.y, width, body.height);
         float sealH = Mathf.Clamp(body.height * 0.27f, 72f, 136f);
@@ -175,7 +208,7 @@ public static partial class RoadPanels
                 RoadRituals.Settlement(new Rect(row.x, row.y, row.width, sealH), PhaseElapsed);
                 DrawText(new Rect(row.x + 12f, row.y + sealH + 6f, row.width - 24f, row.height - sealH - 12f), text, NingshaPalette.Ink);
             });
-        float btnW = Mathf.Min(160f, footer.width);
-        if (DrawButton(new Rect(footer.x + (footer.width - btnW) * 0.5f, footer.y, btnW, footer.height), "关闭结算")) { ClearInput(); g.CloseSummary(); }
+        float btnW = Mathf.Min(254f, footer.width);
+        if (DrawButton(new Rect(footer.x + (footer.width - btnW) * 0.5f, footer.y, btnW, footer.height), RoadText.Get("Ningsha_Road_PanelsStages_23"))) { ClearInput(); g.CloseSummary(); }
     }
 }

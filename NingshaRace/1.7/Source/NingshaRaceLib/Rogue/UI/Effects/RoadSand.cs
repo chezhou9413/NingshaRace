@@ -6,20 +6,19 @@ using Verse;
 
 namespace NingshaRaceLib.Rogue;
 
-//独立于往昔之路窗口保存短暂的触点和退场余沙，窗口移除后仍可画完。
+//点击扬沙和退场沙流跨窗口绘制，切换页面时保持运动连续。
 internal static class RoadSand
 {
-    //起点和范围使用屏幕比例，拖动窗口大小时沙流跟随对应位置。
+    //起点和范围使用屏幕比例，调整窗口大小时跟随对应位置。
     private struct Emission
     {
         internal Rect Bounds;
         internal float Started;
-        internal uint Seed;
+        internal int Seed;
     }
 
-    private static readonly Emission[] clicks = new Emission[8], departures = new Emission[5];
-    private static int clickCount, departureCount;
-    private static uint sequence;
+    private static readonly Emission[] clicks = new Emission[5], departures = new Emission[5];
+    private static int clickCount, departureCount, sequence;
     private static readonly System.WeakReference<Game> owner = new(null);
 
     //把滚动区、分组或窗口内的矩形变换为整个游戏界面的逻辑坐标。
@@ -51,7 +50,7 @@ internal static class RoadSand
         Add(clicks, ref clickCount, new Rect(screenPoint, Vector2.zero));
     }
 
-    //以旧面板的可见范围起沙，叠放的全屏面板同时关闭时只留一层。
+    //从旧面板的上下边缘卷起黄沙，叠放的全屏面板同时关闭时只留一层。
     internal static void Depart(Rect screenArea)
     {
         float w = Verse.UI.screenWidth, h = Verse.UI.screenHeight;
@@ -69,7 +68,7 @@ internal static class RoadSand
         Add(departures, ref departureCount, area);
     }
 
-    //只在有余沙时向前景提交几何，不建立窗口或接收地图事件。
+    //只在有反馈时向前景提交几何，不建立窗口或接收地图事件。
     internal static void Draw()
     {
         if (Event.current.type != EventType.Repaint || clickCount + departureCount == 0) return;
@@ -77,12 +76,13 @@ internal static class RoadSand
         if (clickCount + departureCount == 0) return;
         RoadSandCanvas canvas = new(ImGui.GetMainViewport());
         float now = Time.realtimeSinceStartup;
-        DrawActive(canvas, departures, ref departureCount, true, now);
-        DrawActive(canvas, clicks, ref clickCount, false, now);
+        DrawActive(ref canvas, departures, ref departureCount, true, now);
+        DrawActive(ref canvas, clicks, ref clickCount, false, now);
+        canvas.Flush();
     }
 
     //在绘制过程中紧凑保留仍可见的发射记录。
-    private static void DrawActive(RoadSandCanvas canvas, Emission[] buffer, ref int count, bool departure, float now)
+    private static void DrawActive(ref RoadSandCanvas canvas, Emission[] buffer, ref int count, bool departure, float now)
     {
         int visible = 0;
         for (int i = 0; i < count; ++i)
@@ -93,7 +93,12 @@ internal static class RoadSand
             buffer[visible++] = e;
             float w = Verse.UI.screenWidth, h = Verse.UI.screenHeight;
             Rect r = new(e.Bounds.x * w, e.Bounds.y * h, e.Bounds.width * w, e.Bounds.height * h);
-            RoadSandPlume.Draw(canvas, r, departure, age, e.Seed);
+            if (departure) RoadSandPlume.DrawDeparture(ref canvas, r, age, e.Seed);
+            else
+            {
+                canvas.DrawPulse(r.center, age);
+                RoadSandPlume.DrawClick(ref canvas, r.center, age, e.Seed);
+            }
         }
         count = visible;
     }
@@ -102,7 +107,7 @@ internal static class RoadSand
     private static Rect Normalize(Rect r) => new(r.x / Verse.UI.screenWidth, r.y / Verse.UI.screenHeight,
         r.width / Verse.UI.screenWidth, r.height / Verse.UI.screenHeight);
 
-    //记录本次触发的独立种子，避免改变局内骰点或战利品随机序列。
+    //操作密集时优先显示最近的反馈。
     private static void Add(Emission[] buffer, ref int count, Rect area)
     {
         if (count == buffer.Length)
@@ -110,10 +115,11 @@ internal static class RoadSand
             count--;
             Array.Copy(buffer, 1, buffer, 0, count);
         }
-        buffer[count++] = new Emission { Bounds = Normalize(area), Started = Time.realtimeSinceStartup, Seed = ++sequence };
+        sequence = (sequence + 73) & 511;
+        buffer[count++] = new Emission { Bounds = Normalize(area), Started = Time.realtimeSinceStartup, Seed = sequence };
     }
 
-    //同一存档退回殖民地时保留余沙，切换存档则清空。
+    //同一存档退回殖民地时保留触点，切换存档则清空。
     private static void BindCurrentGame()
     {
         if (owner.TryGetTarget(out Game previous) && ReferenceEquals(previous, Current.Game)) return;

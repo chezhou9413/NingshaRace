@@ -1,5 +1,4 @@
 using NingshaRaceLib.UI.Foundation;
-using NingshaRaceLib.UI.Motion;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -20,29 +19,25 @@ namespace NingshaRaceLib.Rogue
         private static readonly HoverSlot[] HoverSlots = new HoverSlot[16];
         private static int pressedSig;
         private static Vector2 pressedPos;
-        private struct HoverSlot { public bool Active; public int Sig; public Vector2 Pos; public float Seen, Hovered; public string Key; }
+        private struct HoverSlot { public bool Active; public int Sig; public Vector2 Pos; public float Seen, Hovered; public float Value; }
 
         //绘制嵌铜砂岩按钮，支持焦点追光、轻压沉降、选中刻痕与紧凑纯图模式。
         public static bool Button(Rect rect, Texture2D icon, string label, bool enabled = true, bool active = false,
             Color? accent = null, string tooltip = null, GameFont font = GameFont.Small)
         {
             Event evt = Event.current;
-            bool hovered = enabled && Mouse.IsOver(rect), hasLabel = !label.NullOrEmpty();
+            bool hasLabel = !label.NullOrEmpty();
             bool iconOnly = icon != null && (!hasLabel || rect.width <= rect.height + 12f);
             int sig = ComputeSig(rect, icon, label, tooltip);
-            Vector2 screenPos = evt == null ? rect.center : Verse.UI.MousePositionOnUIInverted - evt.mousePosition + rect.center;
-            if (evt != null && evt.type == EventType.MouseDown && evt.button == 0)
-                pressedSig = hovered ? SetPress(sig, screenPos) : (MatchesPress(sig, screenPos, rect) ? 0 : pressedSig);
-            else if (evt != null && (evt.type == EventType.MouseUp || evt.type == EventType.KeyDown)) pressedSig = 0;
-            if (evt != null && evt.type == EventType.Repaint)
+            bool clicked = Interact(rect, sig, enabled, out float hoverT, out bool pressed);
+            if (evt.type == EventType.Repaint)
             {
-                float hoverT = UpdateHover(sig, screenPos, rect, hovered, Time.realtimeSinceStartup);
-                bool pressed = hovered && MatchesPress(sig, screenPos, rect);
-                Rect box = pressed ? new Rect(rect.x, rect.y + 1f, rect.width, Mathf.Max(1f, rect.height - 1f)) : rect;
+                bool hovered = enabled && Mouse.IsOver(rect);
+                Rect box = rect;
                 Color tone = accent ?? OchreGold;
-                Color fill = !enabled ? WithA(Slate, 0.76f) : Color.Lerp(Slate, tone, active ? 0.22f + hoverT * 0.08f : hoverT * 0.16f);
+                Color fill = !enabled ? WithA(Slate, 0.76f) : Color.Lerp(Slate, tone, active ? 0.36f + hoverT * 0.12f : 0.035f + hoverT * 0.17f);
                 if (enabled && pressed) fill = Color.Lerp(fill, NingshaPalette.Recess, 0.28f);
-                Color border = !enabled ? WithA(NingshaPalette.Muted, 0.28f) : (active ? Color.Lerp(tone, BoneWhite, 0.34f + hoverT * 0.12f) : Color.Lerp(WithA(tone, 0.72f), BoneWhite, hoverT * 0.45f));
+                Color border = !enabled ? WithA(NingshaPalette.Muted, 0.28f) : (active ? Color.Lerp(tone, BoneWhite, 0.34f + hoverT * 0.12f) : Color.Lerp(WithA(tone, 0.53f), BoneWhite, hoverT * 0.68f));
                 Color fg = !enabled ? WithA(NingshaPalette.Muted, 0.54f) : (active || hoverT > 0.25f || !accent.HasValue ? BoneWhite : Color.Lerp(BoneWhite, tone, 0.20f));
                 Fill(box, fill);
                 if (enabled) { Fill(Strip(box, box.y + 1f, Mathf.Clamp(box.height * 0.42f, 3f, 13f)), WithA(BoneWhite, (pressed ? 0.02f : 0.045f) + hoverT * 0.045f)); Fill(Strip(box, box.yMax - 2f, 1f), WithA(NingshaPalette.Recess, 0.55f)); }
@@ -56,12 +51,14 @@ namespace NingshaRaceLib.Rogue
                     finally { Widgets.EndGroup(); }
                 }
                 DrawFrame(box, border, active ? 1.5f : 1f, WithA(enabled ? Color.Lerp(tone, BoneWhite, hoverT * 0.35f) : NingshaPalette.Muted, enabled ? 0.85f : 0.30f), Mathf.Min(4f, Mathf.Min(box.width, box.height) * 0.18f));
-                if (active)
+                if (active && enabled)
                 {
                     float nw = Mathf.Clamp(box.width * 0.42f, 10f, 34f); Color notch = enabled ? Color.Lerp(tone, BoneWhite, 0.55f) : WithA(tone, 0.45f);
                     Fill(new Rect(box.center.x - nw * 0.5f, box.yMax - 3f, nw, 2f), notch);
                     if (box.width >= 52f && box.height >= 20f) Fill(new Rect(box.x + 2f, box.y + 5f, 2f, box.height - 10f), WithA(notch, 0.88f));
                 }
+                if (hoverT > 0.01f || pressed)
+                    DrawFocus(box, tone, hoverT, pressed);
                 float padX = box.width > 42f ? 6f : 3f, innerW = Mathf.Max(0f, box.width - padX * 2f), textH = Mathf.Max(box.height - 4f, RoadUiStyle.LineHeight(font)), textY = box.center.y - textH * 0.5f;
                 if (iconOnly) { float s = Mathf.Max(10f, Mathf.Min(innerW, box.height - 6f)); RoadUiStyle.DrawIcon(new Rect(box.center.x - s * 0.5f, box.center.y - s * 0.5f, s, s), icon, fg); }
                 else if (icon != null && hasLabel)
@@ -74,9 +71,7 @@ namespace NingshaRaceLib.Rogue
             }
             string tip = !tooltip.NullOrEmpty() ? tooltip : (iconOnly && hasLabel ? label : null);
             if (!tip.NullOrEmpty()) TooltipHandler.TipRegion(rect, tip);
-            if (!enabled || !Widgets.ButtonInvisible(rect, true)) return false;
-            RoadSand.Click(rect);
-            pressedSig = 0;
+            if (!clicked) return false;
             SoundDefOf.Click.PlayOneShotOnCamera();
             return true;
         }
@@ -169,7 +164,7 @@ namespace NingshaRaceLib.Rogue
         }
 
         //按语义与屏幕位置匹配或过期回收悬停槽，避免滚动和动画新建字典项。
-        private static float UpdateHover(int sig, Vector2 pos, Rect rect, bool hovered, float now)
+        internal static float UpdateHover(int sig, Vector2 pos, Rect rect, bool hovered, float now)
         {
             float maxDx = Mathf.Clamp(rect.width * 0.48f, 10f, 32f), maxDy = Mathf.Clamp(rect.height * 0.48f, 8f, 32f), best = float.MaxValue;
             int match = -1, reuse = 0; bool reuseFree = false;
@@ -183,12 +178,19 @@ namespace NingshaRaceLib.Rogue
                 }
                 if (i == 0 || (expired && !reuseFree) || (expired == reuseFree && HoverSlots[i].Hovered < HoverSlots[reuse].Hovered)) { reuse = i; reuseFree = expired; }
             }
-            if (match < 0) { if (!hovered) return 0f; match = reuse; HoverSlots[match].Key = HoverSlots[match].Key ?? "road_ctrl_h" + match; HoverSlots[match].Active = true; HoverSlots[match].Sig = sig; }
+            if (match < 0)
+            {
+                if (!hovered) return 0f;
+                match = reuse;
+                HoverSlots[match] = new HoverSlot { Active = true, Sig = sig, Seen = now, Value = 0.12f };
+            }
+            float delta = Mathf.Clamp(now - HoverSlots[match].Seen, 0f, 0.075f);
             HoverSlots[match].Pos = pos; HoverSlots[match].Seen = now;
             if (hovered) HoverSlots[match].Hovered = now;
-            float val = NingshaUiMotion.Hover(HoverSlots[match].Key, hovered);
+            float val = Mathf.MoveTowards(HoverSlots[match].Value, hovered ? 1f : 0f, delta * (hovered ? 8.5f : 6.5f));
+            HoverSlots[match].Value = val;
             if (!hovered && (val <= 0.004f || now - HoverSlots[match].Hovered > HoverFadeLimit)) HoverSlots[match].Active = false;
-            return val;
+            return val * val * (3f - 2f * val);
         }
 
         //生成非零控件语义签名并校验按下源。
@@ -202,8 +204,50 @@ namespace NingshaRaceLib.Rogue
             }
         }
 
-        private static int SetPress(int sig, Vector2 pos) { pressedPos = pos; return sig; }
-        private static bool MatchesPress(int sig, Vector2 pos, Rect rect) => pressedSig == sig && Mathf.Abs(pressedPos.x - pos.x) <= Mathf.Max(rect.width * 0.5f, 16f) && Mathf.Abs(pressedPos.y - pos.y) <= Mathf.Max(rect.height * 0.5f, 16f);
+        //只让左键在同一控件内完成点击，滚动区和弹窗的遮挡沿用原版判定。
+        internal static bool Interact(Rect rect, int id, bool enabled, out float hover, out bool pressed)
+        {
+            hover = 0f;
+            pressed = false;
+            var ev = Event.current;
+            if (!enabled || ev == null) return false;
+            var type = ev.type;
+            bool inside = Mouse.IsOver(rect);
+            int sig = id == 0 ? 1 : id;
+            if (type == EventType.Repaint)
+            {
+                Vector2 center = RoadSand.ScreenRect(rect).center;
+                hover = UpdateHover(sig, center, rect, inside, Time.realtimeSinceStartup);
+                pressed = inside && pressedSig == sig &&
+                    (pressedPos - center).sqrMagnitude < 64f && Input.GetMouseButton(0);
+                return false;
+            }
+            if (!inside || ev.button != 0 || type is not (EventType.MouseDown or EventType.MouseUp)) return false;
+            bool activated = Widgets.ButtonInvisible(rect, false);
+            if (type == EventType.MouseDown)
+            {
+                pressedSig = ev.type == EventType.Used ? sig : 0;
+                pressedPos = RoadSand.ScreenRect(rect).center;
+                return false;
+            }
+            bool same = pressedSig == sig && (pressedPos - RoadSand.ScreenRect(rect).center).sqrMagnitude < 64f;
+            pressedSig = 0;
+            if (!activated || !same) return false;
+            RoadSand.Click(rect);
+            return true;
+        }
+
+        //短促的内沿压暗与双向亮线都留在原有边框以内。
+        internal static void DrawFocus(Rect rect, Color tone, float hover, bool pressed)
+        {
+            if (Event.current.type != EventType.Repaint || hover <= 0f && !pressed) return;
+            if (pressed) Fill(rect.ContractedBy(1f), WithA(NingshaPalette.Recess, 0.24f));
+            float length = (rect.width - 6f) * (pressed ? 0.95f : hover * 0.72f);
+            float y = rect.yMax - 3f;
+            Fill(new Rect(rect.center.x - length * .5f, y, length, 1.5f),
+                WithA(Color.Lerp(tone, BoneWhite, pressed ? 0.82f : 0.38f), pressed ? 1f : hover * .86f));
+        }
+
         private static Color WithA(Color c, float a) => RoadUiStyle.WithAlpha(c, a);
         private static void Fill(Rect r, Color c) => Widgets.DrawBoxSolid(r, c);
         private static Rect Strip(Rect r, float y, float h, float pad = 1f) => new Rect(r.x + pad, y, Mathf.Max(0f, r.width - pad * 2f), h);

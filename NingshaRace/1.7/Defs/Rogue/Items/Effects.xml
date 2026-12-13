@@ -7,19 +7,19 @@
   </HediffDef>
   <HediffDef>
     <defName>NingshaRoad_AsceticVitality</defName><label>苦修者的空囊</label>
-    <description>全队各部位生命提高 10%。</description>
+    <description>提高全队各部位的生命上限。</description>
     <isBad>false</isBad>
     <stages><li><statFactors><HealthMultiplier>1.10</HealthMultiplier></statFactors></li></stages>
   </HediffDef>
   <HediffDef>
     <defName>NingshaRoad_FarisStrength</defName><label>法里斯的残刃</label>
-    <description>全队近战伤害提高 15%。</description>
+    <description>提高全队近战伤害。</description>
     <isBad>false</isBad>
     <stages><li><statFactors><MeleeDamageFactor>1.15</MeleeDamageFactor></statFactors></li></stages>
   </HediffDef>
   <HediffDef>
     <defName>NingshaRoad_SnakeVitality</defName><label>蛇蜕之环</label>
-    <description>携带蛇蜕之环时，各部位生命提高 15%。</description>
+    <description>携带蛇蜕之环时，各部位的生命上限提高。</description>
     <hediffClass>NingshaRaceLib.Rogue.Hediff_RoadRelic</hediffClass>
     <isBad>false</isBad>
     <stages><li><statFactors><HealthMultiplier>1.15</HealthMultiplier></statFactors></li></stages>

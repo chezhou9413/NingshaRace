@@ -29,12 +29,17 @@ public sealed partial class RoadGame
     public void RequestExtraction()
     {
         if (phase is RoadPhase.Route or RoadPhase.Battle)
-            BeginExtraction(false, "紧急脱出");
+            BeginExtraction(false, RoadText.Get("Ningsha_Run_Extraction_01"));
     }
 
     //所有出口统一决定全额或限额结算，死亡现场保留到玩家确定带出物。
     private void BeginExtraction(bool all, string reason)
     {
+        //外部卸载战斗地图后，已被原版丢弃的队员没有可清点的实物。
+        if (phase == RoadPhase.Battle && region != null && strategy != null) FlushPickups();
+        if (merchant != null) LeaveShop();
+        EndField();
+        roster.RemoveAll(pawn => pawn == null || pawn.Discarded);
         foreach (var pawn in roster)
         {
             RoadActors.KeepForExtraction(pawn, reserve);
@@ -49,7 +54,7 @@ public sealed partial class RoadGame
     }
 
     //从实物持有者读取可带出物；局内队员间换装不改变来源或成本。
-    private IEnumerable<Thing> ExportItems() => roster.SelectMany(RoadActors.Items).Where(RoadActors.Exportable);
+    private IEnumerable<Thing> ExportItems() => roster.SelectMany(RoadActors.Items).Concat(relics.Items).Where(RoadActors.Exportable);
 
     //来自现实的同一件实物按零点计费，只有勾选后才发还。
     private int UnitCost(Thing thing) =>
@@ -62,6 +67,7 @@ public sealed partial class RoadGame
         if (!payoutCommitted)
         {
             var eligible = ExportItems().ToDictionary(t => t.ThingID);
+            extractionCards = null;
             var selection = new List<(Thing item, int count)>();
             if (fullReturn) selection.AddRange(eligible.Values.Select(t => (t, t.stackCount)));
             else
@@ -72,11 +78,11 @@ public sealed partial class RoadGame
                 {
                     if (pair.Value == 0) continue;
                     if (!eligible.TryGetValue(pair.Key, out var thing) || pair.Value < 0 || pair.Value > thing.stackCount)
-                    { Reject("所选堆叠或数量已变化，请重新选择。"); return; }
+                    { Reject(RoadText.Get("Ningsha_Run_Extraction_02")); return; }
                     price += (long)UnitCost(thing) * pair.Value;
                     selection.Add((thing, pair.Value));
                 }
-                if (price > Budget) { Reject("所选物品超出本层带出点数。"); return; }
+                if (price > Budget) { Reject(RoadText.Get("Ningsha_Run_Extraction_03")); return; }
             }
             var receipt = selection.GroupBy(e => e.item.LabelNoCount).Select(g => g.Key + " ×" + g.Sum(e => e.count)).ToList();
             try { payout.Stage(selection); }
@@ -86,27 +92,27 @@ public sealed partial class RoadGame
                 Reject(error.Message);
                 return;
             }
-            outcome = exitReason + "　·　第 " + layer + " 层\n已踏足地点 " + visited.Count + " 处\n\n" +
-                (completedEnding?.description.NullOrEmpty() == false ? completedEnding.description + "\n\n" : "") +
-                (receipt.Count == 0 ? "没有带出物品。" : "带回祭坛\n" + string.Join("\n", receipt));
+            outcome = exitReason + (RoadText.Get("Ningsha_Run_Extraction_04") + " ") + layer + (" " + RoadText.Get("Ningsha_Run_Extraction_05") + " ") + visited.Count + (" " + RoadText.Get("Ningsha_Run_Extraction_06")) +
+                (completedEnding?.Story.NullOrEmpty() == false ? completedEnding.Story + "\n\n" : "") +
+                (receipt.Count == 0 ? RoadText.Get("Ningsha_Run_Extraction_07") : RoadText.Get("Ningsha_Run_Extraction_08") + string.Join("\n", receipt));
+            outcome += GainReport();
             payoutCommitted = true;
             extractionSelection.Clear();
         }
-        bool delivered = payout.Deliver(homeMap, homeCell, altar, out bool stored);
-        const string storageNote = "祭坛周围已满，剩余物资已寄存在祭坛中，可右键取回。";
+        bool canReturn = homeMap is { Disposed: false } && Find.Maps.Contains(homeMap) && homeCell.InBounds(homeMap);
+        bool delivered = payout.Deliver(canReturn ? homeMap : null, homeCell, altar, out bool stored);
+        string storageNote = RoadText.Get("Ningsha_Run_Extraction_09");
         if (stored && !outcome.Contains(storageNote)) outcome += "\n\n" + storageNote;
-        if (!delivered)
-        {
-            Reject("祭坛附近暂时无法放下全部物品。待发还的物品已保留，确认可继续投放。");
-            return;
-        }
+        string pendingNote = RoadText.Get("Ningsha_Run_Extraction_10");
+        if (!delivered && !outcome.Contains(pendingNote)) outcome += "\n\n" + pendingNote;
         RoadEncounter.Release(this);
         foreach (var pawn in roster) RoadActors.DisposePawn(pawn);
         roster.Clear();
-        RoadActors.MarkOriginal(original, false);
+        if (original is { Discarded: false, Destroyed: false }) RoadActors.MarkOriginal(original, false);
         if (!fullReturn) lastDeathLayer = layer;
         else if (completedEnding != null)
         {
+            if (completedEnding.unlockRegion != null) unlockedRegions.Add(completedEnding.unlockRegion.defName);
             ripples += completedEnding.ripples;
             if (completedEnding.kind == RoadEndingKind.Tutorial) lessons++;
             else
@@ -116,8 +122,14 @@ public sealed partial class RoadGame
                 if (completedEnding.kind == RoadEndingKind.False) falseEndings++;
             }
         }
+        if (region?.music != null && Find.MusicManagerPlay.CurrentSong == region.music)
+        {
+            Find.MusicManagerPlay.Stop();
+            Find.MusicManagerPlay.ScheduleNewSong();
+        }
         Go(RoadPhase.Summary);
-        CameraJumper.TryJump(homeCell, homeMap);
+        WriteProgress();
+        if (canReturn) CameraJumper.TryJump(homeCell, homeMap);
     }
 
     //回执在玩家关闭前可随存档重建。

@@ -149,6 +149,13 @@ namespace NingshaRaceLib.Combat.GroundSpike.Tracking
                 for (int thingIndex = things.Count - 1; thingIndex >= 0; thingIndex--)
                 {
                     Thing target = things[thingIndex];
+                    if (target is Pawn ally && ally != attacker && ally.Faction != null && ally.Faction == attacker.Faction &&
+                        damagedTargets.Add(ally))
+                    {
+                        GroundSpikeCombatUtility.ApplyPawnFlyerKnockback(ally,
+                            GroundSpikeCombatUtility.HorizontalDirection(origin.ToVector3Shifted(), ally.Position.ToVector3Shifted()), knockbackCells);
+                        continue;
+                    }
                     if (damagedTargets.Contains(target)
                         || !GroundSpikeCombatUtility.IsDamageTarget(attacker, target))
                     {

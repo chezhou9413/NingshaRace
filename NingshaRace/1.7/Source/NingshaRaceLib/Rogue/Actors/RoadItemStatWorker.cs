@@ -26,7 +26,7 @@ public sealed class RoadItemStatWorker : StatWorker
     //布尔属性使用设计中的真伪文字，价格使用整数。
     public override string ValueToString(float val, bool finalized, ToStringNumberSense numberSense = ToStringNumberSense.Absolute)
     {
-        return stat == RoadActorDefs.NingshaRoad_ExportValue ? ((int)val).ToString() : val > 0f ? "真" : "伪";
+        return stat == RoadActorDefs.NingshaRoad_ExportValue ? ((int)val).ToString() : val > 0f ? RoadText.Get("Ningsha_Road_ItemStatWorker_01") : RoadText.Get("Ningsha_Road_ItemStatWorker_02");
     }
 
     //说明直接取自属性定义，避免原版通用基础值面板列出错误的零。

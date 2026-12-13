@@ -17,13 +17,13 @@ public static partial class RoadActors
         var existing = original.health.hediffSet.GetFirstHediffOfDef(def);
         if (!diving)
         {
-            if (original.ParentHolder is Building_RoadAltar holder) holder.ReleaseOriginal();
+            if (original.ParentHolder is Building_RoadAltar { Spawned: true } holder) holder.ReleaseOriginal();
             if (existing != null) original.health.RemoveHediff(existing);
             return;
         }
         if (original.ParentHolder is Building_RoadAltar) return;
         altar ??= original.Position.GetThingList(original.Map).OfType<Building_RoadAltar>().FirstOrDefault();
-        if (altar == null) throw new InvalidOperationException("原小人未到深潜祭坛的中心。");
+        if (altar == null) throw new InvalidOperationException(RoadText.Get("Ningsha_Road_ActorsLifecycle_01"));
         altar.HoldOriginal(original);
         try
         {
@@ -37,14 +37,19 @@ public static partial class RoadActors
     }
 
     //区分一般可恢复倒地和需要消耗可塑之魂的临死状态。
-    public static bool IsFatallyDown(Pawn pawn)
+    public static bool IsFatallyDown(Pawn pawn, int fatalBleedTicks)
     {
         if (pawn.Dead) return true;
         if (!pawn.Downed) return false;
         if (pawn.health.ShouldBeDead()) return true;
-        if (pawn.MapHeld == null || WorkGiver_PatientGoToBedTreatment.AnyAvailableDoctorFor(pawn)) return false;
-        if (HealthUtility.TicksUntilDeathDueToBloodLoss(pawn) <= GenDate.TicksPerHour) return true;
-        return pawn.health.hediffSet.hediffs.Any(h => h.CurStage?.lifeThreatening == true && !h.FullyImmune());
+        if (pawn.MapHeld == null) return false;
+        //仅在确有致命风险时查询医生，避免普通倒地期间逐刻搜索路径。
+        if (HealthUtility.TicksUntilDeathDueToBloodLoss(pawn) <= fatalBleedTicks)
+            return !WorkGiver_PatientGoToBedTreatment.AnyAvailableDoctorFor(pawn);
+        foreach (var h in pawn.health.hediffSet.hediffs)
+            if (h.CurStage?.lifeThreatening == true && !h.FullyImmune())
+                return !WorkGiver_PatientGoToBedTreatment.AnyAvailableDoctorFor(pawn);
+        return false;
     }
 
     //优先使用尸体或倒地者当前所在格，尸体消失时读取死亡记录。
@@ -70,42 +75,47 @@ public static partial class RoadActors
         if (corpse is { Destroyed: false }) corpse.Destroy(DestroyMode.Vanish);
     }
 
-    //清除致死伤病并在原地复苏，短时间内由保护状态免受后续伤害。
+    //恢复本局角色的战斗状态，保留植入物、永久病症、种族和局内强化。
+    internal static void RestoreCondition(Pawn pawn)
+    {
+        var health = pawn.health;
+        var set = health.hediffSet;
+        if (pawn.needs?.food is { } food) food.CurLevelPercentage = 1f;
+        if (pawn.needs?.rest is { } rest) rest.CurLevelPercentage = 1f;
+        pawn.stances?.stunner.StopStun();
+        foreach (var missing in set.GetMissingPartsCommonAncestors().ToArray())
+            if (!set.PartOrAnyAncestorHasDirectlyAddedParts(missing.Part))
+                health.RestorePart(missing.Part, checkStateChange: false);
+        foreach (var h in set.hediffs.ToArray())
+        {
+            if (h is Hediff_Implant or Hediff_MissingPart || h.IsPermanent() || h.def.chronic || h.def.IsAddiction) continue;
+            if (h.def != HediffDefOf.Anesthetic && h.def != HediffDefOf.BloodLoss &&
+                h is not Hediff_Injury && !(h.def.isBad && h.def.everCurableByItem)) continue;
+            if (set.hediffs.Contains(h)) health.RemoveHediff(h);
+        }
+        health.CheckForStateChange(null, null);
+    }
+
+    //死亡时才调用原版复活流程，活着的潜入者直接解除战斗伤病。
     public static bool Revive(Pawn pawn, Map map, IntVec3 cell)
     {
         if (pawn.Discarded || map == null || !cell.InBounds(map)) return false;
-        bool wasDiver = pawn.health.hediffSet.HasHediff(RoadActorDefs.NingshaRoad_DiverSoul);
-        var injuries = pawn.health.hediffSet.hediffs.OfType<Hediff_Injury>().Where(h => !h.IsPermanent()).ToList();
         if (pawn.Dead)
         {
             if (!ResurrectionUtility.TryResurrect(pawn, new ResurrectionParams { dontSpawn = true, noLord = true }))
                 return false;
-        }
-        else pawn.health.Notify_Resurrected();
-        if (pawn.Dead) return false;
-        if (!pawn.Spawned)
-        {
+            if (pawn.Dead) return false;
             if (Find.WorldPawns.Contains(pawn)) Find.WorldPawns.RemovePawn(pawn);
             pawn.holdingOwner?.Remove(pawn);
             GenSpawn.Spawn(pawn, cell, map);
-        }
-        if (wasDiver)
-        {
             if (!pawn.health.hediffSet.HasHediff(RoadActorDefs.NingshaRoad_DiverSoul))
                 pawn.health.AddHediff(RoadActorDefs.NingshaRoad_DiverSoul);
-            foreach (var injury in injuries)
-            {
-                if (pawn.health.hediffSet.hediffs.Contains(injury) || !pawn.health.hediffSet.HasBodyPart(injury.Part)) continue;
-                var remaining = HediffMaker.MakeHediff(injury.def, pawn, injury.Part);
-                remaining.Severity = injury.Severity * 0.5f;
-                if (pawn.health.WouldBeDownedAfterAddingHediff(remaining) || pawn.health.WouldDieAfterAddingHediff(remaining)) continue;
-                pawn.health.AddHediff(remaining);
-                remaining.Tended(1f, 1f);
-            }
+            pawn.health.hediffSet.GetFirstHediff<Hediff_RoadSoul>()?.RestoreGear();
         }
-        pawn.health.hediffSet.GetFirstHediff<Hediff_RoadSoul>()?.RestoreGear();
+        RestoreCondition(pawn);
+        if (pawn.Dead || pawn.Downed) return false;
         pawn.health.AddHediff(RoadActorDefs.NingshaRoad_ReviveProtection);
-        if (pawn.drafter != null) pawn.drafter.Drafted = true;
+        if (pawn.Spawned && pawn.drafter != null) pawn.drafter.Drafted = true;
         return true;
     }
 

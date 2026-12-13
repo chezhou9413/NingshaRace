@@ -7,6 +7,8 @@ namespace NingshaRaceLib.Rogue;
 [DefOf]
 public static class RoadActorDefs
 {
+    public static RoadRulesDef NingshaRoad_DefaultRules;
+    public static MapGeneratorDef NingshaRoad_Battlefield;
     public static HediffDef NingshaRoad_DiverSoul;
     public static HediffDef NingshaRoad_OriginalDiving;
     public static HediffDef NingshaRoad_ReviveProtection;

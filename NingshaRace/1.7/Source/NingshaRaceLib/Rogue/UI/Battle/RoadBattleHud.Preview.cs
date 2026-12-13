@@ -26,32 +26,27 @@ namespace NingshaRaceLib.Rogue
             invTotal = inventory.Items;
         }
 
-        //绘制战备栏内的已持有遗物与技能书图标快览区，支持独立折叠与出沙。
+        //预览图标、计数和滚动区共用同一尺寸。
+        private static float PreviewTileSize(bool compact) =>
+            Mathf.Max(compact ? 28f : 32f, RoadUiStyle.LineHeight(GameFont.Tiny) + 10f);
+
+        //绘制战备栏内的已持有遗物与技能书图标快览区，支持独立折叠与边缘收光。
         private static float DrawDockPreviewSection(IRoadSession game, float y, float viewWidth,
             Rect bodyRect, Rect screenRect, bool compact, int previewCount)
         {
             DrawAmberSeparator(0f, y + 1f, viewWidth);
             y += 4f;
 
-            float headH = 18f;
-            float toggleW = 26f;
-            Rect toggleRect = new Rect(viewWidth - toggleW, y, toggleW, headH);
-            if (RoadUiStyle.DrawButton(toggleRect, previewFolded ? "展" : "折",
-                tooltip: previewFolded ? "展开遗物与技能图标预览" : "收起图标预览", font: GameFont.Tiny))
+            float headH = SideHeaderHeight;
+            string toggle = RoadText.Get("Ningsha_HUD_BattleHudPreview_05") + " " + previewCount + "  " +
+                RoadText.Get(previewFolded ? "Ningsha_HUD_BattleHudPreview_01" : "Ningsha_HUD_BattleHudPreview_02");
+            if (RoadUiStyle.DrawButton(new Rect(0f, y, viewWidth, headH), toggle,
+                tooltip: RoadText.Get(previewFolded ? "Ningsha_HUD_BattleHudPreview_03" : "Ningsha_HUD_BattleHudPreview_04"),
+                font: GameFont.Tiny))
             {
-                if (!previewFolded)
-                {
-                    DepartPreviewTray();
-                    previewFolded = true;
-                }
-                else
-                {
-                    previewFolded = false;
-                }
+                if (!previewFolded) DepartPreviewTray();
+                previewFolded = !previewFolded;
             }
-
-            RoadUiStyle.DrawLabel(new Rect(0f, y, Mathf.Max(20f, toggleRect.x - 4f), headH),
-                "预览 " + previewCount, NingshaPalette.Muted, GameFont.Tiny, TextAnchor.MiddleLeft, false);
             y += headH + 3f;
 
             if (previewFolded)
@@ -60,7 +55,7 @@ namespace NingshaRaceLib.Rogue
                 return y;
             }
 
-            float tileSize = compact ? 22f : 24f;
+            float tileSize = PreviewTileSize(compact);
             float tileGap = 4f;
             int cols = Mathf.Max(1, Mathf.FloorToInt((viewWidth + tileGap) / (tileSize + tileGap)));
             float gridTop = y;
@@ -77,7 +72,7 @@ namespace NingshaRaceLib.Rogue
             return gridTop + gridH;
         }
 
-        //按网格依次绘制单个分类的预览图标与计数角标，点击触发点击沙并打开对应页签。
+        //按网格依次绘制单个分类的预览图标与计数角标，点击打开对应页签。
         private static void DrawPreviewCardGrid(IReadOnlyList<RoadCard> cards, ref int index, int cols,
             float gridTop, float tileSize, float tileGap, string fallbackIcon, Color rimColor,
             RoadInspectTab targetTab, IRoadSession game)
@@ -100,31 +95,30 @@ namespace NingshaRaceLib.Rogue
                 index++;
 
                 Rect tile = new Rect(col * (tileSize + tileGap), gridTop + row * (tileSize + tileGap), tileSize, tileSize);
-                bool hovered = Mouse.IsOver(tile);
-                Color border = hovered
-                    ? NingshaPalette.Sand
-                    : RoadUiStyle.WithAlpha(Color.Lerp(NingshaPalette.Brass, rimColor, 0.45f), 0.78f);
+                bool clicked = RoadControlSkin.Interact(tile, card.Id?.GetHashCode() ?? index, true,
+                    out float hover, out bool pressed);
+                if (clicked) RoadPresentation.OpenInspector(game, targetTab);
+                if (Event.current.type != EventType.Repaint) continue;
+                Color border = Color.Lerp(RoadUiStyle.WithAlpha(Color.Lerp(NingshaPalette.Brass, rimColor, 0.45f), 0.78f),
+                    NingshaPalette.Sand, hover);
                 RoadUiStyle.DrawBox(tile, NingshaPalette.Recess, border, 1f);
                 RoadUiStyle.DrawIcon(tile.ContractedBy(2f), RoadVisuals.GetIcon(card.Icon, fallbackIcon), NingshaPalette.Ink);
 
                 if (card.Count > 1)
                 {
-                    Rect countRect = new Rect(tile.xMax - 13f, tile.yMax - 11f, 12f, 10f);
-                    if (Event.current.type == EventType.Repaint)
-                    {
-                        Widgets.DrawBoxSolid(countRect, RoadUiStyle.WithAlpha(NingshaPalette.Recess, 0.88f));
-                    }
-                    RoadUiStyle.DrawLabel(countRect, card.Count.ToString(), NingshaPalette.Sand,
-                        GameFont.Tiny, TextAnchor.LowerRight, false);
+                    string number = card.Count.ToString();
+                    float h = RoadUiStyle.LineHeight(GameFont.Tiny);
+                    float w = Mathf.Min(tile.width - 2f, RoadUiStyle.CalcWidth(number, GameFont.Tiny) + 4f);
+                    Rect countRect = new(tile.xMax - w - 1f, tile.yMax - h - 1f, w, h);
+                    Widgets.DrawBoxSolid(countRect, RoadUiStyle.WithAlpha(NingshaPalette.Recess, 0.88f));
+                    RoadUiStyle.DrawLabel(countRect, number, NingshaPalette.Sand, GameFont.Tiny, TextAnchor.MiddleCenter);
                 }
-
-                string tip = card.Title + (card.Count > 1 ? " ×" + card.Count : string.Empty)
-                    + (card.Description.NullOrEmpty() ? string.Empty : "\n" + card.Description);
-                TooltipHandler.TipRegion(tile, tip);
-                if (Widgets.ButtonInvisible(tile, true))
+                RoadControlSkin.DrawFocus(tile, rimColor, hover, pressed);
+                if (Mouse.IsOver(tile))
                 {
-                    RoadSand.Click(tile);
-                    RoadPresentation.OpenInspector(game, targetTab);
+                    string tip = card.Title + (card.Count > 1 ? " ×" + card.Count : string.Empty)
+                        + (card.Description.NullOrEmpty() ? string.Empty : "\n" + card.Description);
+                    TooltipHandler.TipRegion(tile, tip);
                 }
             }
         }
@@ -159,11 +153,11 @@ namespace NingshaRaceLib.Rogue
             float h = 4f * (btnH + gap);
             if (previewCount > 0)
             {
-                h += 25f;
+                h += SideHeaderHeight + 7f;
                 if (!previewFolded)
                 {
                     int rows = ComputePreviewRowCount(previewCount, width, compact);
-                    float tileSize = compact ? 22f : 24f;
+                    float tileSize = PreviewTileSize(compact);
                     h += rows * (tileSize + 4f) - 4f;
                 }
                 h += gap;
@@ -182,7 +176,7 @@ namespace NingshaRaceLib.Rogue
             {
                 return 0;
             }
-            float tileSize = compact ? 22f : 24f;
+            float tileSize = PreviewTileSize(compact);
             float tileGap = 4f;
             int cols = Mathf.Max(1, Mathf.FloorToInt((width + tileGap) / (tileSize + tileGap)));
             return (count + cols - 1) / cols;

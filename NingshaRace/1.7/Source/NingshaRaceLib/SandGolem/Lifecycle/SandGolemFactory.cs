@@ -43,6 +43,7 @@ namespace NingshaRaceLib.SandGolem.Lifecycle
                 golem.Rotation = Rot4.South;
 
                 MarkAsGolem(golem);
+                NingshaRaceLib.Rogue.RoadGame.ApplySummonEffects(caster, golem);
                 SandGolemIdentityCleaner.Clean(golem);
                 SandGolemUtility.StripNeedsAndRelations(golem);
                 SandGolemUtility.EnsurePlayerControlComponents(golem, skillSource: caster);

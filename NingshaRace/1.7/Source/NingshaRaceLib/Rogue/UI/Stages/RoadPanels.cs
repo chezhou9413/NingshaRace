@@ -82,8 +82,8 @@ public static partial class RoadPanels
         LayoutStage(r, null, NingshaPalette.Muted, true, out Rect body, out Rect footer);
         RoadCard first = choices[0];
         RoadStageDeck.DrawOpening(body, first, ref scrollPos, PhaseElapsed);
-        DrawFooterPair(footer, "取消", true, () => { ClearInput(); g.CancelOpening(); },
-            "确认深入", first?.Enabled == true, () =>
+        DrawFooterPair(footer, RoadText.Get("Ningsha_Road_Panels_01"), true, () => { ClearInput(); g.CancelOpening(); },
+            RoadText.Get("Ningsha_Road_Panels_02"), first?.Enabled == true, () =>
             {
                 RoadPhase phase = g.Phase;
                 g.ChooseDepth(first.Id);
@@ -97,8 +97,13 @@ public static partial class RoadPanels
         RoadPhase phase = g.Phase;
         IReadOnlyList<RoadCard> choices = g.Choices;
         int count = choices?.Count ?? 0;
-        LayoutStage(r, count > 0 ? $"共 {count} 项" : string.Empty, NingshaPalette.Muted, true, out Rect body, out Rect footer);
-        if (FindEnabledCard(choices, selectedId) == null) selectedId = null;
+        RoadCard prior = FindEnabledCard(choices, selectedId);
+        if (prior == null && count == 1 && g is RoadGame { IsShopping: true } && choices[0]?.Enabled == true)
+            prior = choices[0];
+        selectedId = prior?.Id;
+        string hint = prior != null ? string.Format(RoadText.Get("Ningsha_Road_Choice_Selected"), prior.Title)
+            : count > 0 ? string.Format(RoadText.Get("Ningsha_Road_Panels_03"), count) : null;
+        LayoutStage(r, hint, prior != null ? NingshaPalette.Jade : NingshaPalette.Muted, true, out Rect body, out Rect footer);
         RoadStageDeck.Draw(g, body, choices, ref selectedId, ref scrollPos, PhaseElapsed);
         RoadCard selected = FindEnabledCard(choices, selectedId);
 
@@ -108,7 +113,7 @@ public static partial class RoadPanels
             DrawFooterPair(footer, altLabel, true, () => { ClearInput(); onAlt(); }, confirmLabel, selected != null, onConfirm);
         else
         {
-            float btnW = Mathf.Min(160f, footer.width);
+            float btnW = Mathf.Min(254f, footer.width);
             if (DrawButton(new Rect(footer.center.x - btnW * 0.5f, footer.y, btnW, footer.height), confirmLabel, selected != null))
                 onConfirm();
         }
@@ -134,28 +139,28 @@ public static partial class RoadPanels
         switch (phase)
         {
             case RoadPhase.Depth:
-                altLabel = "取消"; onAlt = g.CancelOpening;
-                confirmLabel = "确认深入"; onPick = g.ChooseDepth; playClaim = false;
+                altLabel = RoadText.Get("Ningsha_Road_Panels_01"); onAlt = g.CancelOpening;
+                confirmLabel = RoadText.Get("Ningsha_Road_Panels_02"); onPick = g.ChooseDepth; playClaim = false;
                 return;
             case RoadPhase.Strategy:
-                altLabel = "取消"; onAlt = g.CancelOpening;
-                confirmLabel = "确认策略"; onPick = g.ChooseStrategy; playClaim = false;
+                altLabel = RoadText.Get("Ningsha_Road_Panels_01"); onAlt = g.CancelOpening;
+                confirmLabel = RoadText.Get("Ningsha_Road_Panels_04"); onPick = g.ChooseStrategy; playClaim = false;
                 return;
             case RoadPhase.Recruit:
-                altLabel = "跳过"; onAlt = () => g.ChooseRecruit(null);
-                confirmLabel = "确认招募"; onPick = g.ChooseRecruit; playClaim = true;
+                altLabel = RoadText.Get("Ningsha_Road_Panels_05"); onAlt = () => g.ChooseRecruit(null);
+                confirmLabel = RoadText.Get("Ningsha_Road_Panels_06"); onPick = g.ChooseRecruit; playClaim = true;
                 return;
             case RoadPhase.Location:
-                altLabel = "离开"; onAlt = () => g.ChooseNodeOption(null);
-                confirmLabel = "确认选择"; onPick = g.ChooseNodeOption; playClaim = true;
+                altLabel = RoadText.Get("Ningsha_Road_Panels_07"); onAlt = () => g.ChooseNodeOption(null);
+                confirmLabel = g is RoadGame { IsShopping: true } ? RoadText.Get("Ningsha_Road_Panels_08") : RoadText.Get("Ningsha_Road_Panels_09"); onPick = g.ChooseNodeOption; playClaim = true;
                 return;
             case RoadPhase.Passage:
                 altLabel = null; onAlt = null;
-                confirmLabel = "确认前往"; onPick = g.ChooseNodeOption; playClaim = true;
+                confirmLabel = RoadText.Get("Ningsha_Road_Panels_10"); onPick = g.ChooseNodeOption; playClaim = true;
                 return;
             default:
-                altLabel = "跳过"; onAlt = () => g.ChooseReward(null);
-                confirmLabel = "领取奖励"; onPick = g.ChooseReward; playClaim = true;
+                altLabel = RoadText.Get("Ningsha_Road_Panels_05"); onAlt = () => g.ChooseReward(null);
+                confirmLabel = RoadText.Get("Ningsha_Road_Panels_11"); onPick = g.ChooseReward; playClaim = true;
                 return;
         }
     }
@@ -184,27 +189,33 @@ public static partial class RoadPanels
             RoadAudio.Play(RoadCue.Claim);
     }
 
-    //主标题由全屏外壳绘制，只为选项数量或带出预算预留一行。
+    //主标题由全屏外壳绘制，只为选中提示或带出预算预留一行。
     private static void LayoutStage(Rect area, string detail, Color tint, bool actions, out Rect body, out Rect footer)
     {
         Rect inner = area.ContractedBy(Pad);
         float top = inner.y;
         if (!string.IsNullOrEmpty(detail))
         {
-            float height = Mathf.Max(24f, RoadUiStyle.LineHeight(GameFont.Small));
-            RoadUiStyle.DrawLabel(new Rect(inner.x, top, inner.width, height), detail, tint, GameFont.Small, TextAnchor.MiddleRight);
+            float height = Mathf.Max(26f, RoadUiStyle.LineHeight() + 4f);
+            Rect line = new(inner.x, top, inner.width, height);
+            RoadUiStyle.DrawLabel(line, detail, tint, GameFont.Small, TextAnchor.MiddleCenter);
+            if (Mouse.IsOver(line) && RoadUiStyle.CalcWidth(detail) > line.width) TooltipHandler.TipRegion(line, detail);
             top += height + 4f;
         }
-        footer = actions ? new Rect(inner.x, inner.yMax - 34f, inner.width, 34f) : Rect.zero;
-        body = new Rect(inner.x, top, inner.width, Mathf.Max(1f, (actions ? footer.y - 8f : inner.yMax) - top));
+        float actionH = Mathf.Max(40f, RoadUiStyle.LineHeight() + 16f);
+        footer = actions ? new Rect(inner.x, inner.yMax - actionH, inner.width, actionH) : Rect.zero;
+        if (actions && Event.current.type == EventType.Repaint)
+            RoadUiStyle.DrawDivider(new Rect(inner.x, footer.y - 8f, inner.width, 1f));
+        body = new Rect(inner.x, top, inner.width, Mathf.Max(1f, (actions ? footer.y - 15f : inner.yMax) - top));
     }
 
-    //绘制底部左右两个操作按钮。
+    //次要操作靠左，主操作靠右，宽屏下将两者集中在内容下方。
     private static void DrawFooterPair(Rect f, string l, bool lOn, Action onL, string r, bool rOn, Action onR)
     {
-        float w = Mathf.Min(140f, (f.width - 12f) * 0.48f);
-        if (DrawButton(new Rect(f.x, f.y, w, f.height), l, lOn)) onL();
-        if (DrawButton(new Rect(f.xMax - w, f.y, w, f.height), r, rOn)) onR();
+        float group = Mathf.Min(f.width, 462f), left = (group - 12f) * 0.42f;
+        float x = f.center.x - group * 0.5f;
+        if (RoadUiStyle.DrawButton(new Rect(x, f.y, left, f.height), l, lOn)) onL();
+        else if (DrawButton(new Rect(x + left + 12f, f.y, group - left - 12f, f.height), r, rOn)) onR();
     }
 
     //绘制凹槽滚动列表，按项动态测高后逐行渲染。
@@ -222,16 +233,23 @@ public static partial class RoadPanels
             if (h > 0f) totalH += h + 8f;
         }
         Widgets.BeginScrollView(outRect, ref scrollPos, new Rect(0f, 0f, viewW, Mathf.Max(0f, totalH - 8f)));
-        for (int i = 0; i < count; i++)
-            if (rowHeights[i] > 0f) { draw(i, new Rect(0f, y, viewW, rowHeights[i])); y += rowHeights[i] + 8f; }
-        Widgets.EndScrollView();
+        try
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (rowHeights[i] <= 0f) continue;
+                draw(i, new Rect(0f, y, viewW, rowHeights[i]));
+                y += rowHeights[i] + 8f;
+            }
+        }
+        finally { Widgets.EndScrollView(); }
     }
 
     //在卡片内追加自动换行文本并推进纵坐标。
     private static void AppendWrapped(float x, ref float y, float w, string text, Color color, bool draw)
     {
         if (string.IsNullOrEmpty(text)) return;
-        float h = Text.CalcHeight(text, w) + 2f;
+        float h = RoadUiStyle.CalcHeight(text, w, GameFont.Small) + 2f;
         if (draw) DrawText(new Rect(x, y + 4f, w, h), text, color);
         y += 4f + h;
     }
@@ -239,13 +257,11 @@ public static partial class RoadPanels
     //按指定样式绘制文本并恢复默认文本状态。
     private static void DrawText(Rect rect, string text, Color color, GameFont font = GameFont.Small, TextAnchor anchor = TextAnchor.UpperLeft)
     {
-        Text.Font = font; Text.Anchor = anchor; GUI.color = color;
-        Widgets.Label(rect, text ?? string.Empty);
-        GUI.color = Color.white; Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft;
+        RoadUiStyle.DrawLabel(rect, text ?? string.Empty, color, font, anchor, true);
     }
 
     //让阶段操作使用与地图和资料页相同的选中和按压反馈。
     private static bool DrawButton(Rect rect, string label, bool enabled = true) =>
-        RoadUiStyle.DrawButton(rect, label, enabled);
+        RoadUiStyle.DrawButton(rect, label, enabled, active: enabled, accent: NingshaPalette.Jade);
 
 }

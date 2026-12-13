@@ -17,7 +17,16 @@ public sealed class Building_RoadAltar : Building_Enterable
     public override Vector3 PawnDrawOffset => Vector3.zero;
     public Pawn HeldOriginal => innerContainer.OfType<Pawn>().FirstOrDefault();
     internal int WorkTicks => Settings.workTicks;
-    internal bool HasPayout => innerContainer.Any(item => item is not Pawn);
+    private static ThingOwner Unclaimed => Current.Game.GetComponent<RoadGame>().Unclaimed;
+    internal bool HasPayout => innerContainer.Any(item => item is not Pawn) || Unclaimed.Count > 0;
+
+    //读档只恢复潜入标记，祭坛冷却沿用存档中的到期刻。
+    internal void RestoreHold(Pawn pawn)
+    {
+        if (HeldOriginal != pawn) return;
+        if (!pawn.health.hediffSet.HasHediff(RoadActorDefs.NingshaRoad_OriginalDiving))
+            pawn.health.AddHediff(RoadActorDefs.NingshaRoad_OriginalDiving);
+    }
 
     //标准进入建筑命令仍须通过祭坛作业，避免未经深度选择就让角色进入容器。
     public override AcceptanceReport CanAcceptPawn(Pawn pawn) => string.IsNullOrEmpty(Unavailable(pawn));
@@ -43,19 +52,29 @@ public sealed class Building_RoadAltar : Building_Enterable
     internal void CollectPayout(Pawn pawn)
     {
         int carried = 0, dropped = 0;
-        foreach (var item in innerContainer.Where(item => item is not Pawn).ToList())
+        var pending = Unclaimed;
+        CollectFrom(innerContainer, pawn, ref carried, ref dropped);
+        CollectFrom(pending, pawn, ref carried, ref dropped);
+        int stored = innerContainer.Where(item => item is not Pawn).Sum(item => item.stackCount)
+            + pending.Sum(item => item.stackCount);
+        Messages.Message(string.Format(RoadText.Get("Ningsha_Altar_BuildingRoadAltar_01"), carried, dropped, stored), this,
+            stored == 0 ? MessageTypeDefOf.TaskCompletion : MessageTypeDefOf.NeutralEvent, false);
+    }
+
+    //原祭坛消失后，重建的祭坛也可以从结算仓直接交付实物。
+    private void CollectFrom(ThingOwner source, Pawn pawn, ref int carried, ref int dropped)
+    {
+        foreach (var item in source.Where(item => item is not Pawn).ToList())
         {
             int canCarry = item.GetStatValue(StatDefOf.Mass) <= 0f ? item.stackCount :
                 Math.Min(item.stackCount, Math.Max(0, MassUtility.CountToPickUpUntilOverEncumbered(pawn, item)));
             if (canCarry > 0)
-                carried += innerContainer.TryTransferToContainer(item, pawn.inventory.innerContainer, canCarry, false);
-            if (item.holdingOwner != innerContainer) continue;
+                carried += source.TryTransferToContainer(item, pawn.inventory.innerContainer, canCarry, false);
+            if (item.holdingOwner != source || item.def.destroyOnDrop) continue;
             int remaining = item.stackCount;
-            if (innerContainer.TryDrop(item, Position, Map, ThingPlaceMode.Near, out Thing _)) dropped += remaining;
+            if (source.TryDrop(item, Position, Map, ThingPlaceMode.Near, out Thing _)) dropped += remaining;
+            else if (item.holdingOwner == source) dropped += remaining - item.stackCount;
         }
-        int stored = innerContainer.Where(item => item is not Pawn).Sum(item => item.stackCount);
-        Messages.Message($"取回寄存物资：携带 {carried} 件，放在祭坛旁 {dropped} 件，仍寄存 {stored} 件。", this,
-            stored == 0 ? MessageTypeDefOf.TaskCompletion : MessageTypeDefOf.NeutralEvent, false);
     }
 
     //原人离开地图的工作与搬运系统；容器内仍保留同一个 Pawn。
@@ -83,13 +102,13 @@ public sealed class Building_RoadAltar : Building_Enterable
     //拒绝未解锁、冷却中、不能行动或已存在本局的开局请求。
     internal string Unavailable(Pawn pawn)
     {
-        if (!Current.Game.GetComponent<RoadHistoryDiscovery>().Unlocked) return "尚未读完余烬集";
-        if (GenTicks.TicksGame < readyAt) return "冷却剩余 " + (readyAt - GenTicks.TicksGame).ToStringTicksToPeriod();
-        if (HeldOriginal != null || Current.Game.GetComponent<RoadGame>().Phase != RoadPhase.Idle) return "已有进行中的深潜";
-        if (!pawn.IsFreeColonist || pawn.IsPrisoner || pawn.DevelopmentalStage.Baby()) return "仅可由能够行动的非婴儿殖民者操纵";
-        if (pawn.Downed || pawn.InMentalState) return "角色当前无法操纵祭坛";
+        if (!Current.Game.GetComponent<RoadHistoryDiscovery>().Unlocked) return RoadText.Get("Ningsha_Altar_BuildingRoadAltar_02");
+        if (GenTicks.TicksGame < readyAt) return (RoadText.Get("Ningsha_Altar_BuildingRoadAltar_03") + " ") + (readyAt - GenTicks.TicksGame).ToStringTicksToPeriod();
+        if (HeldOriginal != null || Current.Game.GetComponent<RoadGame>().Phase != RoadPhase.Idle) return RoadText.Get("Ningsha_Altar_BuildingRoadAltar_04");
+        if (!pawn.IsFreeColonist || pawn.IsPrisoner || pawn.DevelopmentalStage.Baby()) return RoadText.Get("Ningsha_Altar_BuildingRoadAltar_05");
+        if (pawn.Downed || pawn.InMentalState) return RoadText.Get("Ningsha_Altar_BuildingRoadAltar_06");
         if (pawn.health.hediffSet.HasHediff(RoadActorDefs.NingshaRoad_DiverSoul) ||
-            pawn.health.hediffSet.HasHediff(RoadActorDefs.NingshaRoad_OriginalDiving)) return "角色已在深潜";
+            pawn.health.hediffSet.HasHediff(RoadActorDefs.NingshaRoad_OriginalDiving)) return RoadText.Get("Ningsha_Altar_BuildingRoadAltar_07");
         return null;
     }
 
@@ -98,12 +117,14 @@ public sealed class Building_RoadAltar : Building_Enterable
     {
         foreach (var option in base.GetFloatMenuOptions(pawn)) yield return option;
         string reason = Unavailable(pawn);
-        if (reason == null && !pawn.CanReserveAndReach(this, PathEndMode.OnCell, Danger.Deadly)) reason = "无法到达或祭坛已被占用";
-        yield return new FloatMenuOption(reason == null ? "开启肉鸽（操纵祭坛）" : "开启肉鸽（" + reason + "）",
+        if (reason == null && !pawn.CanReserveAndReach(this, PathEndMode.OnCell, Danger.Deadly)) reason = RoadText.Get("Ningsha_Altar_BuildingRoadAltar_08");
+        yield return new FloatMenuOption(reason == null ? RoadText.Get("Ningsha_Altar_BuildingRoadAltar_09") : RoadText.Get("Ningsha_Altar_BuildingRoadAltar_10") + reason + "）",
             reason == null ? () => OrderAltarJob(pawn, RoadActorDefs.NingshaRoad_OperateAltar) : null);
+        if (pawn.IsFreeColonist && pawn.inventory != null)
+            foreach (var option in Current.Game.GetComponent<RoadGame>().UpgradesAt(this, pawn)) yield return option;
         if (!HasPayout || !pawn.IsFreeColonist || pawn.Downed || pawn.InMentalState || pawn.DevelopmentalStage.Baby()) yield break;
         bool reachable = pawn.CanReserveAndReach(this, PathEndMode.Touch, Danger.Deadly);
-        yield return new FloatMenuOption(reachable ? "取回寄存物资" : "取回寄存物资（无法到达或祭坛已被占用）",
+        yield return new FloatMenuOption(reachable ? RoadText.Get("Ningsha_Altar_BuildingRoadAltar_11") : RoadText.Get("Ningsha_Altar_BuildingRoadAltar_12"),
             reachable ? () => OrderAltarJob(pawn, RoadActorDefs.NingshaRoad_CollectPayout) : null);
     }
 
@@ -113,10 +134,13 @@ public sealed class Building_RoadAltar : Building_Enterable
         if (pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(job, this))) RoadSand.ClickAtPointer();
     }
 
-    //拆除或移走祭坛前释放原人，使其始终能安全回到现实。
+    //拆除祭坛前先释放原人，把寄存物转回结算仓，避免周围已满时随建筑消失。
     public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
     {
         if (HeldOriginal is { } original) RoadActors.MarkOriginal(original, false);
+        foreach (var item in innerContainer.Where(item => item is not Pawn).ToList())
+            if (!innerContainer.TryTransferToContainer(item, Unclaimed, canMergeWithExistingStacks: false))
+                throw new InvalidOperationException("拆除祭坛时无法转存物资：" + item.LabelCap);
         base.DeSpawn(mode);
     }
 

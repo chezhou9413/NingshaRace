@@ -10,22 +10,32 @@ public sealed partial class RoadGame
 {
     private RoadLayer CurrentLayer => region.layers[layer - 1];
 
+    internal List<PawnKindDef> EnemyPool => CurrentLayer.enemyPool.Count > 0 ? CurrentLayer.enemyPool : region.enemyPool;
+
     //先生成完整新图，再替换本层位置；以前踏过的节点仍用于全局回执。
     private void StartLayer(int depth)
     {
         var random = new Random(seed ^ GenText.StableStringHash(region.defName + "/layout/" + depth));
         var nextStops = RoadLayout.Build(region.layers[depth - 1], depth, random);
+        if (!RoadLayout.Connected(nextStops))
+        {
+            nextStops = RoadLayout.Build(region.layers[depth - 1], depth, new Random(random.Next()));
+            if (!RoadLayout.Connected(nextStops)) throw new InvalidOperationException(string.Format(RoadText.Get("Ningsha_Run_Route_01"), depth));
+        }
+        revealAll = false;
         layer = depth;
         stops = nextStops;
         stopIndex = null;
+        foreach (var stop in stops) stop.hidden = stop.node.hidden;
+        RevealLayer();
         currentId = null; selectedId = null; encounterOverride = null; pendingLayer = 0;
         nodeCache = null;
         Grant(RoadItems.Echo, CurrentLayer.enterEcho);
     }
 
     //入口和所有连线使用位置身份，同一模板在本层可以进入多次。
-    private bool CanReach(RoadStop stop) => !visited.Contains(stop.id) &&
-        (currentId == null ? stop == stops[0] : CurrentStop.next.Contains(stop.id));
+    private bool CanReach(RoadStop stop) => !blockedStops.Contains(stop.id) && !visited.Contains(stop.id) &&
+        (Prefs.DevMode && revealAll || (currentId == null ? stop == stops[0] : CurrentStop.next.Contains(stop.id)));
 
     //确认节点后锁定该位置的骰点、货架或事件选项。
     public void EnterNode(string id)
@@ -33,13 +43,19 @@ public sealed partial class RoadGame
         if (phase != RoadPhase.Route) return;
         var stop = FindStop(id);
         if (stop == null || !CanReach(stop)) return;
+        stop.hidden = false;
         selectedId = id;
         encounterOverride = null;
         encounterTier = 0;
         var node = stop.node;
         if (node.IsBattle) StartEncounter();
         else if (node.kind == "spring") Go(RoadPhase.Spring);
-        else if (node.IsChoice) { RollOptions(); Go(RoadPhase.Location); }
+        else if (node.IsChoice)
+        {
+            RollOptions();
+            if (node.kind == "shop" && !EnterShop()) return;
+            Go(RoadPhase.Location);
+        }
         else CompleteNode();
     }
 
@@ -68,24 +84,32 @@ public sealed partial class RoadGame
         {
             encounterTier = Tier;
             RoadEncounter.Enter(this, ActiveNode, dice, encounterTier);
+            BeginField();
             ApplyBattleOption();
             foreach (var relic in obtainedRelics)
             {
-                if (relic.GetModExtension<RoadCollectible>()?.cleanseOnEntry != true) continue;
-                var affliction = Diver.health.hediffSet.hediffs.FirstOrDefault(h => h.def.isBad && h.def.everCurableByItem &&
-                    !h.IsPermanent() && h is not Hediff_MissingPart);
-                if (affliction != null) Diver.health.RemoveHediff(affliction);
+                var data = relic.GetModExtension<RoadCollectible>();
+                if (!data.cleanseOnEntry) continue;
+                for (int i = 0; i < data.cleanseCount; i++)
+                {
+                    var affliction = Diver.health.hediffSet.hediffs.FirstOrDefault(h => h.def.isBad && h.def.everCurableByItem &&
+                        !h.IsPermanent() && h is not Hediff_MissingPart);
+                    if (affliction == null) break;
+                    Diver.health.RemoveHediff(affliction);
+                }
             }
         }
         catch (Exception error)
         {
+            EndField();
             RoadEncounter.Release(this);
             //已选择事件的结果不再发放；保留原选项与库存。
+            if (encounterOverride == null) blockedStops.Add(selectedId);
             Go(encounterOverride == null ? RoadPhase.Route : RoadPhase.Location);
             encounterOverride = null;
             pendingOption = -1;
             Log.Error("[往昔之路] 进入关卡失败：" + error);
-            Reject("关卡未能开启：" + error.Message);
+            Reject(RoadText.Get("Ningsha_Run_Route_02") + error.Message);
         }
     }
 
@@ -93,6 +117,11 @@ public sealed partial class RoadGame
     public void CompleteEncounter()
     {
         if (phase != RoadPhase.Battle) return;
+        FlushPickups();
+        EndField();
+        ReviveEchoes();
+        foreach (var pawn in roster)
+            if (!pawn.Dead) RoadActors.RestoreCondition(pawn);
         RoadEncounter.Release(this);
         if (recruitPrize != null) { ShowPrizeRecruit(RoadPhase.Battle); return; }
         CompleteNode();
@@ -105,18 +134,30 @@ public sealed partial class RoadGame
         var node = SelectedNode;
         int tier = encounterTier > 0 ? encounterTier : Tier;
         IEnumerable<RoadPrizePoolDef> pools = node.rewardPools;
+        if (settlingId != selectedId) { settlingId = selectedId; grantedCount = 0; }
+        var guaranteed = new List<ThingDefCountClass>();
         if (encounterOverride is { } encounter && encounter != node)
         {
             pools = pools.Concat(encounter.rewardPools);
-            GrantList(encounter.guaranteedRewards);
+            guaranteed.AddRange(encounter.guaranteedRewards);
         }
-        GrantList(node.guaranteedRewards);
-        BuildOffers(pools, tier);
+        guaranteed.AddRange(node.guaranteedRewards);
+        for (; grantedCount < guaranteed.Count; grantedCount++)
+        {
+            var reward = guaranteed[grantedCount];
+            if (!AlreadyOwned(reward.thingDef)) GivePrize(reward);
+        }
+        if (node.relicChoices > 0) RollRelics(node.relicChoices);
+        else BuildOffers(pools, tier);
+        rewardNote = null;
+        if (guaranteed.Count > 0 && offers.Count > 0)
+        {
+            if (guaranteed.Count + offers.Count <= 3)
+                offers.AddRange(guaranteed.Select(item => new RoadOffer { item = item, received = true }));
+            else rewardNote = RoadText.Get("Ningsha_Run_Route_03") + string.Join("、", guaranteed.Select(t => t.Label));
+        }
         encounterTier = 0;
         encounterOverride = null;
-        currentId = selectedId;
-        visited.Add(currentId);
-        nodeCache = null;
         optionStock.Clear();
         if (offers.Count > 0) Go(RoadPhase.Reward);
         else AfterNode();
@@ -144,6 +185,7 @@ public sealed partial class RoadGame
         {
             if (!int.TryParse(id, out int index) || index < 0 || index >= offers.Count) return;
             var selected = offers[index];
+            if (selected.received) return;
             if (selected.recruit != null)
             {
                 recruitPrize = selected;
@@ -169,6 +211,14 @@ public sealed partial class RoadGame
     //有出边继续探索，没有出边则进入层间流程。
     private void AfterNode()
     {
+        currentId = selectedId;
+        visited.Add(currentId);
+        nodeCache = null;
+        settlingId = null;
+        grantedCount = 0;
+        pendingAutosave = true;
+        rewardNote = null;
+        ApplyNextEvent();
         if (CurrentStop.next.Count == 0) { FinishLayer(); return; }
         Go(RoadPhase.Route);
         if (CurrentStop.node.recruitAfter && roster.Count < TeamLimit && CountResource(RoadItems.Scroll) > 0) OpenRecruit();
@@ -182,7 +232,7 @@ public sealed partial class RoadGame
         {
             currentId = selectedId;
             visited.Add(currentId);
-            BeginExtraction(true, "泉水安全撤离");
+            BeginExtraction(true, RoadText.Get("Ningsha_Run_Route_04"));
         }
         else
         {

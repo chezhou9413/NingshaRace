@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <AbilityDef>
+    <defName>NingshaRoad_ArtQuicksand</defName><label>流沙陷足</label>
+    <description>指定区域化为流沙，减缓移动。提前离开会受到一次钝伤。</description><iconPath>Things/Rogue/SandTablet</iconPath>
+    <gizmoClass>NingshaRaceLib.UI.Gizmos.Command_NingshaAbility</gizmoClass>
+    <targetRequired>true</targetRequired><showWhenDrafted>true</showWhenDrafted>
+    <aiCanUse>false</aiCanUse><hostile>true</hostile>
+    <cooldownTicksRange>1800~1800</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass><label>流沙陷足</label><violent>true</violent>
+      <range>9999</range>
+      <targetParams><canTargetSelf>false</canTargetSelf><canTargetPawns>false</canTargetPawns><canTargetLocations>true</canTargetLocations><canTargetBuildings>false</canTargetBuildings></targetParams>
+    </verbProperties>
+    <comps><li Class="NingshaRaceLib.Rogue.CompProperties_RoadArt">
+      <art>Quicksand</art>
+      <radius>1</radius><affectFlying>false</affectFlying><durationTicks>480</durationTicks>
+      <effect>NingshaRoad_Quicksand</effect><damageDef>Blunt</damageDef><damage>5</damage>
+    </li></comps>
+  </AbilityDef>
+  <ThingDef ParentName="NingshaRoad_Book">
+    <defName>NingshaRoad_QuicksandTablet</defName><label>技能书·流沙陷足</label>
+    <description>指定区域化为流沙，减缓移动。提前离开会受到一次钝伤。</description>
+    <graphicData><texPath>Things/Rogue/SandTablet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><ability>NingshaRoad_ArtQuicksand</ability></li>
+    </modExtensions>
+  </ThingDef>
+  <AbilityDef>
+    <defName>NingshaRoad_ArtCleave</defName><label>开山</label>
+    <description>剑气沿直线穿过目标，破坏沿途建筑。</description><iconPath>Things/Rogue/SandTablet</iconPath>
+    <gizmoClass>NingshaRaceLib.UI.Gizmos.Command_NingshaAbility</gizmoClass>
+    <targetRequired>true</targetRequired><showWhenDrafted>true</showWhenDrafted>
+    <aiCanUse>false</aiCanUse><hostile>true</hostile>
+    <cooldownTicksRange>600~600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass><label>开山</label><violent>true</violent>
+      <range>7</range>
+      <targetParams><canTargetSelf>false</canTargetSelf><canTargetPawns>false</canTargetPawns><canTargetLocations>true</canTargetLocations><canTargetBuildings>false</canTargetBuildings></targetParams>
+    </verbProperties>
+    <comps><li Class="NingshaRaceLib.Rogue.CompProperties_RoadArt">
+      <art>Cleave</art>
+      <particleSize>1</particleSize><particleLifetime>90</particleLifetime>
+      <damageDef>Cut</damageDef><damage>20</damage><buildingDamage>400</buildingDamage>
+      <affectAllies>true</affectAllies><affectFlying>true</affectFlying>
+    </li></comps>
+  </AbilityDef>
+  <ThingDef ParentName="NingshaRoad_Book">
+    <defName>NingshaRoad_CleaveTablet</defName><label>技能书·开山</label>
+    <description>剑气沿直线穿过目标，破坏沿途建筑。</description>
+    <graphicData><texPath>Things/Rogue/SandTablet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><ability>NingshaRoad_ArtCleave</ability></li>
+    </modExtensions>
+  </ThingDef>
+  <AbilityDef>
+    <defName>NingshaRoad_ArtBreath</defName><label>焚灰之息</label>
+    <description>向前方扇形区域喷出热浪，施加侵蚀灼烧并点燃可燃物。</description><iconPath>Things/Rogue/SandTablet</iconPath>
+    <gizmoClass>NingshaRaceLib.UI.Gizmos.Command_NingshaAbility</gizmoClass>
+    <targetRequired>true</targetRequired><showWhenDrafted>true</showWhenDrafted>
+    <aiCanUse>false</aiCanUse><hostile>true</hostile>
+    <cooldownTicksRange>1500~1500</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass><label>焚灰之息</label><violent>true</violent>
+      <range>6</range>
+      <targetParams><canTargetSelf>false</canTargetSelf><canTargetPawns>false</canTargetPawns><canTargetLocations>true</canTargetLocations><canTargetBuildings>false</canTargetBuildings></targetParams>
+    </verbProperties>
+    <comps><li Class="NingshaRaceLib.Rogue.CompProperties_RoadArt">
+      <art>Breath</art>
+      <particleSize>1</particleSize><particleLifetime>90</particleLifetime>
+      <angle>60</angle><damageDef>Burn</damageDef><damage>15</damage>
+      <effect>NingshaRoad_Scorch</effect><durationTicks>360</durationTicks>
+      <fireSize>0.1</fireSize><allowFireSpread>false</allowFireSpread>
+      <affectAllies>true</affectAllies><affectFlying>true</affectFlying>
+    </li></comps>
+  </AbilityDef>
+  <ThingDef ParentName="NingshaRoad_Book">
+    <defName>NingshaRoad_BreathTablet</defName><label>技能书·焚灰之息</label>
+    <description>向前方扇形区域喷出热浪，施加侵蚀灼烧并点燃可燃物。</description>
+    <graphicData><texPath>Things/Rogue/SandTablet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><ability>NingshaRoad_ArtBreath</ability></li>
+    </modExtensions>
+  </ThingDef>
+  <AbilityDef>
+    <defName>NingshaRoad_ArtCleanse</defName><label>净火</label>
+    <description>治疗附近友军，清除侵蚀转化状态，并灼伤侵蚀体。</description><iconPath>Things/Rogue/SandTablet</iconPath>
+    <gizmoClass>NingshaRaceLib.UI.Gizmos.Command_NingshaAbility</gizmoClass>
+    <targetRequired>false</targetRequired><showWhenDrafted>true</showWhenDrafted>
+    <aiCanUse>false</aiCanUse><hostile>false</hostile>
+    <cooldownTicksRange>3000~3000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass><label>净火</label><violent>false</violent>
+      <range>0.1</range>
+      <targetParams><canTargetSelf>true</canTargetSelf><canTargetPawns>true</canTargetPawns><canTargetLocations>false</canTargetLocations><canTargetBuildings>false</canTargetBuildings></targetParams>
+    </verbProperties>
+    <comps><li Class="NingshaRaceLib.Rogue.CompProperties_RoadArt">
+      <art>Cleanse</art>
+      <radius>4</radius><healFraction>0.25</healFraction><removeEffect>NingshaRace_ErosionTransformation</removeEffect>
+      <vulnerableEffect>NingshaRace_ErosionBody</vulnerableEffect><damageDef>Burn</damageDef><damage>15</damage>
+    </li></comps>
+  </AbilityDef>
+  <ThingDef ParentName="NingshaRoad_Book">
+    <defName>NingshaRoad_CleanseTablet</defName><label>技能书·净火</label>
+    <description>治疗附近友军，清除侵蚀转化状态，并灼伤侵蚀体。</description>
+    <graphicData><texPath>Things/Rogue/SandTablet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><ability>NingshaRoad_ArtCleanse</ability></li>
+    </modExtensions>
+  </ThingDef>
+  <AbilityDef>
+    <defName>NingshaRoad_ArtOath</defName><label>誓约之盾</label>
+    <description>为一名友军提供临时护盾，增强钝击防护。</description><iconPath>Things/Rogue/SandTablet</iconPath>
+    <gizmoClass>NingshaRaceLib.UI.Gizmos.Command_NingshaAbility</gizmoClass>
+    <targetRequired>true</targetRequired><showWhenDrafted>true</showWhenDrafted>
+    <aiCanUse>false</aiCanUse><hostile>false</hostile>
+    <cooldownTicksRange>2400~2400</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass><label>誓约之盾</label><violent>false</violent>
+      <range>9999</range>
+      <targetParams><canTargetSelf>true</canTargetSelf><canTargetPawns>true</canTargetPawns><canTargetLocations>false</canTargetLocations><canTargetBuildings>false</canTargetBuildings></targetParams>
+    </verbProperties>
+    <comps><li Class="NingshaRaceLib.Rogue.CompProperties_RoadArt">
+      <art>Oath</art>
+      <effect>NingshaRoad_Oath</effect><durationTicks>900</durationTicks><shield>180</shield>
+    </li></comps>
+  </AbilityDef>
+  <ThingDef ParentName="NingshaRoad_Book">
+    <defName>NingshaRoad_OathTablet</defName><label>技能书·誓约之盾</label>
+    <description>为一名友军提供临时护盾，增强钝击防护。</description>
+    <graphicData><texPath>Things/Rogue/SandTablet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><ability>NingshaRoad_ArtOath</ability></li>
+    </modExtensions>
+  </ThingDef>
+  <AbilityDef>
+    <defName>NingshaRoad_ArtShed</defName><label>蛇蜕</label>
+    <description>清除自身可移除的负面状态并疗伤，随后短暂虚弱。</description><iconPath>Things/Rogue/SandTablet</iconPath>
+    <gizmoClass>NingshaRaceLib.UI.Gizmos.Command_NingshaAbility</gizmoClass>
+    <targetRequired>false</targetRequired><showWhenDrafted>true</showWhenDrafted>
+    <aiCanUse>false</aiCanUse><hostile>false</hostile>
+    <cooldownTicksRange>3600~3600</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass><label>蛇蜕</label><violent>false</violent>
+      <range>0.1</range>
+      <targetParams><canTargetSelf>true</canTargetSelf><canTargetPawns>true</canTargetPawns><canTargetLocations>false</canTargetLocations><canTargetBuildings>false</canTargetBuildings></targetParams>
+    </verbProperties>
+    <comps><li Class="NingshaRaceLib.Rogue.CompProperties_RoadArt">
+      <art>Shed</art>
+      <removeBadEffects>true</removeBadEffects><healFraction>0.15</healFraction>
+      <effect>NingshaRoad_Weakened</effect><durationTicks>3000</durationTicks>
+    </li></comps>
+  </AbilityDef>
+  <ThingDef ParentName="NingshaRoad_Book">
+    <defName>NingshaRoad_ShedTablet</defName><label>技能书·蛇蜕</label>
+    <description>清除自身可移除的负面状态并疗伤，随后短暂虚弱。</description>
+    <graphicData><texPath>Things/Rogue/SandTablet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><ability>NingshaRoad_ArtShed</ability></li>
+    </modExtensions>
+  </ThingDef>
+  <AbilityDef>
+    <defName>NingshaRoad_ArtPupil</defName><label>竖瞳</label>
+    <description>暂时提高远程命中，对尚未锁定自己的目标造成额外伤害。</description><iconPath>Things/Rogue/SandTablet</iconPath>
+    <gizmoClass>NingshaRaceLib.UI.Gizmos.Command_NingshaAbility</gizmoClass>
+    <targetRequired>false</targetRequired><showWhenDrafted>true</showWhenDrafted>
+    <aiCanUse>false</aiCanUse><hostile>false</hostile>
+    <cooldownTicksRange>2000~2000</cooldownTicksRange>
+    <verbProperties>
+      <verbClass>Verb_CastAbility</verbClass><label>竖瞳</label><violent>false</violent>
+      <range>0.1</range>
+      <targetParams><canTargetSelf>true</canTargetSelf><canTargetPawns>true</canTargetPawns><canTargetLocations>false</canTargetLocations><canTargetBuildings>false</canTargetBuildings></targetParams>
+    </verbProperties>
+    <comps><li Class="NingshaRaceLib.Rogue.CompProperties_RoadArt">
+      <art>Pupil</art>
+      <effect>NingshaRoad_Pupil</effect><durationTicks>480</durationTicks>
+    </li></comps>
+  </AbilityDef>
+  <ThingDef ParentName="NingshaRoad_Book">
+    <defName>NingshaRoad_PupilTablet</defName><label>技能书·竖瞳</label>
+    <description>暂时提高远程命中，对尚未锁定自己的目标造成额外伤害。</description>
+    <graphicData><texPath>Things/Rogue/SandTablet</texPath><graphicClass>Graphic_Single</graphicClass></graphicData>
+    <modExtensions>
+      <li Class="NingshaRaceLib.Rogue.RoadItemExtension"><canEnter>true</canEnter><canExport>true</canExport><exportValue>3</exportValue></li>
+      <li Class="NingshaRaceLib.Rogue.RoadCollectible"><ability>NingshaRoad_ArtPupil</ability></li>
+    </modExtensions>
+  </ThingDef>
+</Defs>

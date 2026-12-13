@@ -58,6 +58,8 @@ public interface IRoadSession
     void OpenRecruit();
     void ReorderTeam(int from, int to);
     void VisitSpring(bool leave);
+    bool CanUseSoul { get; }
+    void UseSoul();
     void RequestExtraction();
     void SetExtractionCount(string id, int count);
     void ClearExtractionSelection();

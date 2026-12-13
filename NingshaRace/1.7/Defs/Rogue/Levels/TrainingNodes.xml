@@ -4,7 +4,10 @@
     <defName>NingshaRoad_Battlefield</defName>
     <label>往昔之路战场</label>
     <genSteps><li>CL_MapTemplateEditingGround</li></genSteps>
-    <customMapComponents><li>ChezhouLib.CustomMission.Levels.ClLevelMountHost</li></customMapComponents>
+    <customMapComponents>
+      <li>ChezhouLib.CustomMission.Levels.ClLevelMountHost</li>
+      <li>NingshaRaceLib.Rogue.RoadBattleHighlights</li>
+    </customMapComponents>
     <pocketMapProperties>
       <biome>CL_MapTemplateEditingBiome</biome>
       <temperature>21</temperature>

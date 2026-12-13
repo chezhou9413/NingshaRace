@@ -14,18 +14,64 @@ internal static class RoadDifficulty
     private const string EnemyEffectKey = "road.enemyEffect";
 
     //只调整本次实际挂载的节点副本，策划仍使用 CL 自带的生成区域和出口。
-    internal static void Prepare(List<ClLevelNode> nodes, IntVec3 entry, int tier, RoadDifficultyBand band, int seed)
+    internal static void Prepare(List<ClLevelNode> nodes, IntVec3 entry, int tier, RoadDifficultyBand band, int seed, string kind, int teamSize, List<PawnKindDef> enemyPool, RoadRulesDef rules)
     {
         var sources = nodes.Where(obj => obj.Type is "Once" or "Repeat" or "Npc").ToList();
-        foreach (var source in sources) SetBand(source, tier, band);
+        var poolRandom = new Random(seed);
+        foreach (var source in sources)
+        {
+            if (source.Flag("road.enemyPool"))
+            {
+                if (enemyPool.Count == 0) throw new InvalidOperationException("生成器使用的区域敌人池为空：" + source.Name);
+                source.Set("pawnKind", enemyPool[poolRandom.Next(enemyPool.Count)].defName);
+            }
+            string pool = source.Get(RoadDrops.PoolKey, "None");
+            if (pool != "None" && DefDatabase<RoadDropPoolDef>.GetNamedSilentFail(pool) == null)
+                throw new InvalidOperationException("关卡引用的掉落池不存在：" + pool);
+            SetBand(source, tier, band);
+        }
+        var entryNode = nodes.First(n => n.Type == "Entry");
+        SetDefault("cl.maxPawns", rules.maxPawns);
+        SetDefault("cl.maxLoot", rules.maxLoot);
+        SetDefault("cl.maxFire", rules.maxFire);
+        SetDefault("cl.maxParticles", rules.maxParticles);
+        entryNode.Set("cl.reserved", teamSize.ToString());
+        void SetDefault(string key, int value)
+        {
+            if (entryNode.Number(key) <= 0) entryNode.Set(key, value.ToString());
+        }
+        int slots = entryNode.Number("cl.maxPawns") - teamSize -
+            sources.Sum(s => s.Type == "Repeat" ? 0 : s.Number("count", 1));
+        if (slots < 0) throw new InvalidOperationException(RoadText.Get("Ningsha_Road_Difficulty_01"));
+        //首领关只替换清场出口，保留作者自定的剧情开门条件。
+        if (kind is "boss" or "final")
+        {
+            var keeper = sources.FirstOrDefault(s => s.Flag("road.boss")) ??
+                sources.FirstOrDefault(s => s.Get(RoadDrops.PoolKey) == "NingshaRoad_BossDrops");
+            if (keeper != null)
+            {
+                keeper.Set("road.keeper", "true");
+                foreach (var gate in nodes.Where(n => n.Type == "Exit" && n.Get("exit.condition") == "ExitAllDead"))
+                {
+                    gate.Watched.Clear();
+                    gate.Set("exit.condition", "ExitTag");
+                    gate.Set("tag.scope", "Local");
+                    gate.Set("tag.key", "road.bossDead");
+                    gate.Set("tag.compare", "GreaterOrEqual");
+                    gate.Set("tag.count", "1");
+                }
+            }
+            return;
+        }
+        if (kind is not ("battle" or "elite")) return;
         var random = new Random(seed);
-        int count = RoadRoll.Count(random, band.extraEnemies);
+        int count = Math.Min(slots, RoadRoll.Count(random, band.extraEnemies));
         if (count == 0) return;
         var anchors = nodes.Select(obj => obj.Position).ToHashSet();
         var cells = sources.Where(source => source.Get("faction") != "Player")
             .SelectMany(source => source.Cells.Select(offset => source.Position + offset)).Distinct()
             .Where(cell => cell.DistanceToSquared(entry) > (long)band.entryDistance * band.entryDistance && !anchors.Contains(cell)).ToList();
-        if (cells.Count < count) throw new InvalidOperationException($"「{band.label}」需要在入口 {band.entryDistance} 格以外留出 {count} 个增援格，已有 {cells.Count} 个。");
+        if (cells.Count < count) throw new InvalidOperationException(string.Format(RoadText.Get("Ningsha_Road_Difficulty_02"), band.label, band.entryDistance, count, cells.Count));
         for (int i = cells.Count - 1; i > 0; i--)
         {
             int j = random.Next(i + 1);
@@ -37,7 +83,7 @@ internal static class RoadDifficulty
             var enemy = RoadRoll.Pick(random, band.enemies, e => e.weight);
             var source = new ClLevelNode
             {
-                Id = "NingshaRoad_Reinforcement_" + i, Type = "Once", Name = enemy.pawnKind.label + "增援",
+                Id = "NingshaRoad_Reinforcement_" + i, Type = "Once", Name = enemy.pawnKind.label + RoadText.Get("Ningsha_Road_Difficulty_03"),
                 Position = cells[i]
             };
             //每个锚点都有同一生成区的备用格；CL 逐个排除不可站立或已经占用的位置。
@@ -63,6 +109,7 @@ internal static class RoadDifficulty
     {
         if (level.OwnerId != "NingshaRoad" || Current.Game?.GetComponent<RoadGame>()?.LevelMap != level.map
             || pawn.Faction == Faction.OfPlayer || (!pawn.HostileTo(Faction.OfPlayer) && source.Get(RoadDrops.PoolKey, "None") == "None")) return;
+        Current.Game.GetComponent<RoadGame>().RegisterEnemy(source, pawn);
         string effect = source.Get(EnemyEffectKey);
         if (!effect.NullOrEmpty()) pawn.health.AddHediff(DefDatabase<HediffDef>.GetNamed(effect));
     }

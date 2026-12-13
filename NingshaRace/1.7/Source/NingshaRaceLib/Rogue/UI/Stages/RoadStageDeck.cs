@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using NingshaRaceLib.UI.Motion;
 using UnityEngine;
 using Verse;
 
@@ -37,7 +36,7 @@ internal static partial class RoadStageDeck
             if (choices == null || choices.Count == 0)
             {
                 if (Event.current.type == EventType.Repaint)
-                    RoadUiStyle.DrawLabel(body, "无可选项", BoneDim, GameFont.Small, TextAnchor.MiddleCenter, false);
+                    RoadUiStyle.DrawLabel(body, RoadText.Get("Ningsha_Road_StageDeck_01"), BoneDim, GameFont.Small, TextAnchor.MiddleCenter, false);
                 return;
             }
             if (body.width >= 720f && body.height >= 360f)
@@ -147,6 +146,12 @@ internal static partial class RoadStageDeck
             float y = needScroll ? 18f : Mathf.Max(16f, (body.height - totalH) * 0.48f + 16f);
             for (int r = 0; r < rows; r++)
             {
+                if (needScroll && y > scroll.y + body.height) break;
+                if (needScroll && y + rowSizes[r] + 10f < scroll.y)
+                {
+                    y += rowSizes[r] + gap;
+                    continue;
+                }
                 int start = r * cols;
                 int rowCols = Mathf.Min(cols, choices.Count - start);
                 float rowW = rowCols * cardW + (rowCols - 1) * gap;
@@ -190,7 +195,9 @@ internal static partial class RoadStageDeck
             float y = 8f;
             for (int i = 0; i < choices.Count; i++)
             {
-                DrawChoiceCard(game, new Rect(x, y, rowW, rowSizes[i]), choices[i], i, true, inView, ref selectedId, elapsed);
+                if (y > scroll.y + body.height) break;
+                if (y + rowSizes[i] + 10f >= scroll.y)
+                    DrawChoiceCard(game, new Rect(x, y, rowW, rowSizes[i]), choices[i], i, true, inView, ref selectedId, elapsed);
                 y += rowSizes[i] + gap;
             }
         }
@@ -203,18 +210,11 @@ internal static partial class RoadStageDeck
     {
         if (card == null) return;
         bool selected = card.Enabled && string.Equals(selectedId, card.Id, StringComparison.Ordinal);
-        float stagger = Mathf.Min(index, 6) * 0.06f;
-        float enter = EaseOut(Mathf.Clamp01((elapsed + 0.04f - stagger) / 0.34f));
-        hit.y += (1f - enter) * 20f;
-        bool hovered = inView && Mouse.IsOver(hit);
-        string hoverKey = "road_card_" + (string.IsNullOrEmpty(card.Id) ? index.ToString() : card.Id);
-        float hover = card.Enabled ? NingshaUiMotion.Hover(hoverKey, hovered) : 0f;
-        float lift = card.Enabled ? (selected ? 7f : hover * 3.5f) : 0f;
-        Rect r = new(hit.x, hit.y - lift, hit.width, hit.height);
-        if (inView && card.Enabled && Widgets.ButtonInvisible(r, false))
+        Rect r = hit;
+        bool click = RoadControlSkin.Interact(hit, card.Id?.GetHashCode() ?? index, card.Enabled && inView,
+            out float hover, out bool pressed);
+        if (click && !selected)
         {
-            RoadSand.Click(r);
-            if (selected) return;
             selectedId = card.Id;
             burstCardId = card.Id;
             burstStart = Time.realtimeSinceStartup;
@@ -222,7 +222,11 @@ internal static partial class RoadStageDeck
             selected = true;
         }
         if (Event.current.type != EventType.Repaint) return;
-        float alpha = (0.28f + 0.72f * enter) * (card.Enabled ? 1f : 0.76f);
+        //标题和热区固定，只让投影和插画响应按压。
+        float stagger = Mathf.Min(index, 5) * 0.028f;
+        float enter = EaseOut(Mathf.Clamp01((elapsed + 0.04f - stagger) / 0.24f));
+        float lift = pressed ? -4f : 3f * hover;
+        float alpha = (0.48f + 0.52f * enter) * (card.Enabled ? 1f : 0.76f);
         Color border = !card.Enabled ? RoadUiStyle.WithAlpha(GoldDim, 0.35f * alpha)
             : selected ? RoadUiStyle.WithAlpha(Jade, 0.95f * alpha)
             : RoadUiStyle.WithAlpha(Color.Lerp(GoldDim, Gold, hover), (0.65f + hover * 0.35f) * alpha);
@@ -237,7 +241,12 @@ internal static partial class RoadStageDeck
         Rect artRect = compact
             ? new Rect(r.x + pad, r.y + pad, isStrategy ? Mathf.Clamp(r.width * 0.28f, 92f, 134f) : 66f, isStrategy ? Mathf.Round(Mathf.Clamp(r.width * 0.28f, 92f, 134f) * 0.58f) : 66f)
             : new Rect(r.x + pad, r.y + pad, innerW, isStrategy ? Mathf.Clamp(innerW * 0.56f, 112f, 168f) : Mathf.Clamp(innerW * 0.44f, 98f, 132f));
-        DrawShowcase(artRect, atlasPath, card.Icon, PhaseFallbackIcon(game), hover, selected, card.Enabled, elapsed, alpha);
+        Rect displayArt = artRect.ContractedBy((1f - enter) * 5f + (pressed ? 4f : (1f - hover) * 2f));
+        if (game is RoadGame { IsShopping: true } shop && shop.Merchant != null)
+            RoadUiStyle.DrawPawnPortrait(displayArt, shop.Merchant);
+        else if (game.Phase == RoadPhase.Recruit && game is RoadGame run && run.ShowPortrait(card.Id) && run.PreviewPawn(card.Id) is { } pawn)
+            RoadUiStyle.DrawPawnPortrait(displayArt, pawn);
+        else DrawShowcase(displayArt, atlasPath, card.Icon, PhaseFallbackIcon(game), hover, selected, card.Enabled, elapsed, alpha);
         float tx = compact ? artRect.xMax + 12f : r.x + pad;
         float tw = compact ? Mathf.Max(80f, r.xMax - pad - tx - 26f) : innerW;
         float ty = compact ? r.y + pad : artRect.yMax + 11f;
@@ -249,7 +258,7 @@ internal static partial class RoadStageDeck
         {
             float px = tx;
             if (game.Phase == RoadPhase.Recruit || card.Cost > 0)
-                px += DrawPill(px, ty, card.Cost > 0 ? "花费 " + card.Cost : "免费", Gold, alpha) + 6f;
+                px += DrawPill(px, ty, card.Cost > 0 ? (RoadText.Get("Ningsha_Road_StageDeck_02") + " ") + card.Cost : RoadText.Get("Ningsha_Road_StageDeck_03"), Gold, alpha) + 6f;
             if (card.Count > 1) DrawPill(px, ty, "×" + card.Count, Jade, alpha);
             ty += PillHeight + 4f;
         }
@@ -268,11 +277,13 @@ internal static partial class RoadStageDeck
             RoadUiStyle.DrawBox(rr, RoadUiStyle.WithAlpha(RockRecess, 0.85f * alpha), RoadUiStyle.WithAlpha(card.Enabled ? GoldDim : Rust, 0.55f * alpha), 1f);
             RoadUiStyle.DrawLabel(new Rect(rr.x + 6f, rr.y + 4f, rr.width - 12f, rh - 8f), card.Reason, RoadUiStyle.WithAlpha(card.Enabled ? Gold : Rust, alpha), GameFont.Tiny, TextAnchor.UpperLeft, true);
         }
-        if (selected)
+        if (card.Enabled)
         {
-            Widgets.DrawBoxSolid(new Rect(r.x + 2f, r.yMax - 3f, r.width - 4f, 2f), RoadUiStyle.WithAlpha(Jade, 0.9f * alpha));
+            RoadControlSkin.DrawFocus(r, selected ? Jade : Gold, hover, pressed);
             Vector2 seal = compact ? new Vector2(r.xMax - 18f, r.y + 20f) : new Vector2(r.xMax - 22f, r.y + 22f);
-            DrawJadeSeal(seal, card.Id, compact ? 42f : 68f, alpha);
+            if (selected) DrawJadeSeal(seal, card.Id, alpha);
+            else RoadUiStyle.DrawBox(new Rect(seal.x - 9f, seal.y - 9f, 18f, 18f),
+                RoadUiStyle.WithAlpha(RockRecess, 0.8f * alpha), border, 1.5f);
         }
     }
 

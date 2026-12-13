@@ -15,7 +15,7 @@ namespace NingshaRaceLib.Combat.GroundSpike.Tracking
     public class GameComponent_GroundSpikeAttacks : GameComponent
     {
         //字段职责：保存当前仍有横排尚未完成伤害结算的地刺攻击。
-        private readonly List<IGroundSpikeAttackSequence> attacks = new List<IGroundSpikeAttackSequence>();
+        private readonly List<(Map map, IGroundSpikeAttackSequence attack)> attacks = new();
 
         //构造函数职责：让 RimWorld 为当前游戏创建地刺攻击组件。
         public GameComponent_GroundSpikeAttacks(Game game)
@@ -34,31 +34,32 @@ namespace NingshaRaceLib.Combat.GroundSpike.Tracking
         //函数职责：登记从起点逐行推进到目标格的地刺攻击。
         public void Register(Verb_GroundSpikeSummoner verb, IntVec3 origin, IntVec3 targetCell, Vector3 attackDirection)
         {
-            attacks.Add(new GroundSpikeAttackSequence(
+            attacks.Add((verb.CasterPawn.Map, new GroundSpikeAttackSequence(
                 verb,
                 origin,
                 targetCell,
                 attackDirection,
-                Find.TickManager.TicksGame));
+                Find.TickManager.TicksGame)));
         }
 
         //函数职责：登记以固定圆心逐圈向外推进的砂岩棘环攻击。
         public void RegisterRing(Pawn caster, IntVec3 origin, CompProperties_AbilitySandstoneSpikeRing props)
         {
-            attacks.Add(new GroundSpikeRingAttackSequence(
+            attacks.Add((caster.Map, new GroundSpikeRingAttackSequence(
                 caster,
                 origin,
                 props,
-                Find.TickManager.TicksGame));
+                Find.TickManager.TicksGame)));
         }
 
-        //函数职责：生成到期横排的中心 Mote、结算三格伤害并移除完成的攻击序列。
+        //按游戏刻推进全部地刺。
         public override void GameComponentTick()
         {
             int currentTick = Find.TickManager.TicksGame;
             for (int i = attacks.Count - 1; i >= 0; i--)
             {
-                if (attacks[i].Tick(currentTick))
+                var (map, attack) = attacks[i];
+                if (map.Disposed || attack.Tick(currentTick))
                 {
                     attacks.RemoveAt(i);
                 }

@@ -15,7 +15,7 @@ internal static class RoadLevelRegistration
         ClLevelTypes.Register(new ClLevelObjectType
         {
             Id = RoadLevelData.MetadataType,
-            Label = "往昔之路 · 关卡说明与骰面",
+            Label = RoadText.Get("Ningsha_Editor_Metadata"),
             Category = ClLevelObjectCategory.Marker,
             Spatial = false,
             ObservesPresence = false,
@@ -23,9 +23,14 @@ internal static class RoadLevelRegistration
             CustomInspector = RoadEditorPresentation.DrawMetadata,
             CustomInspectorHeight = RoadEditorPresentation.Height
         });
+        ClLevelTypes.Get(RoadLevelData.MetadataType).Properties.Add(new ClLevelProperty("cl.requireGates", RoadText.Get("Ningsha_Editor_Gates"), ClLevelPropertyKind.Boolean, "True"));
         string[] pools = DefDatabase<RoadDropPoolDef>.AllDefsListForReading.Select(pool => pool.defName).OrderBy(id => id).Prepend("None").ToArray();
         foreach (string type in new[] { "Once", "Repeat", "Npc" })
-            ClLevelTypes.Get(type).Properties.Add(new ClLevelProperty(RoadDrops.PoolKey, "往昔之路 · 战斗掉落池", ClLevelPropertyKind.Choice, "None") { Choices = pools });
+            ClLevelTypes.Get(type).Properties.Add(new ClLevelProperty(RoadDrops.PoolKey, RoadText.Get("Ningsha_Editor_Drops"), ClLevelPropertyKind.Choice, "None") { Choices = pools });
+        foreach (string type in new[] { "Once", "Npc" })
+            ClLevelTypes.Get(type).Properties.Add(new ClLevelProperty("road.boss", RoadText.Get("Ningsha_Editor_Boss"), ClLevelPropertyKind.Boolean, "False"));
+        foreach (string type in new[] { "Once", "Repeat" })
+            ClLevelTypes.Get(type).Properties.Add(new ClLevelProperty("road.enemyPool", RoadText.Get("Ningsha_Editor_EnemyPool"), ClLevelPropertyKind.Boolean, "False"));
         ClLevelPawnProviders.Incapacitating += RoadDrops.RemoveGear;
         ClLevelPawnProviders.Killed += RoadDrops.Killed;
         ClLevelPawnProviders.Spawned += RoadDifficulty.ApplyToEnemy;

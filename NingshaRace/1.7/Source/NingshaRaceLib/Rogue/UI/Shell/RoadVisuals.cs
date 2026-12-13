@@ -75,6 +75,12 @@ namespace NingshaRaceLib.Rogue
             RecordDelta("echo", echo - lastEcho, now);
             RecordDelta("budget", session.Budget - lastBudget, now);
 
+            if (initialized && (lastSoul != soul || lastReason != reason || lastAsh != ash || lastEcho != echo))
+            {
+                bool crossed = (lastEcho >= 20) != (echo >= 20) || (lastEcho >= 50) != (echo >= 50);
+                if (crossed) Notice((RoadText.Get("Ningsha_Road_Visuals_01") + " ") + session.Difficulty);
+                RoadAudio.Play(crossed ? RoadCue.Impact : RoadCue.Claim);
+            }
             lastSoul = soul;
             lastAsh = ash;
             lastReason = reason;
@@ -112,15 +118,18 @@ namespace NingshaRaceLib.Rogue
         }
 
         //真实消耗可塑之魂并复活后才显示高光。
-        internal static void NotifyRevived(Pawn pawn)
+        internal static void NotifyRevived(Pawn pawn, ThingDef relic = null)
         {
             float now = UnityEngine.Time.realtimeSinceStartup;
             ReviveTimes[pawn.thingIDNumber] = now;
             RoadAudio.Play(RoadCue.Revive);
-            PushToast(pawn.LabelShortCap + " 消耗一份可塑之魂，在原地复苏。", NingshaPalette.Jade, now);
+            PushToast(pawn.LabelShortCap + (relic != null ? (" " + string.Format(RoadText.Get("Ningsha_Road_Visuals_02"), relic.label)) : (" " + RoadText.Get("Ningsha_Road_Visuals_03"))), NingshaPalette.Jade, now);
         }
 
         //记录单次资源增减动效。
+        internal static void Notice(string text) => PushToast(text, NingshaPalette.Jade, Time.realtimeSinceStartup);
+
+        //同一资源的连续变动合并显示。
         private static void RecordDelta(string key, int delta, float now)
         {
             if (delta == 0)
@@ -170,9 +179,9 @@ namespace NingshaRaceLib.Rogue
         //返回当前会话对应的窗口标题，遭遇与通道阶段优先展示场景标题。
         public static string GetPhaseTitle(IRoadSession session)
         {
-            if (session == null) return "凝砂潜入";
+            if (session == null) return RoadText.Get("Ningsha_Road_Visuals_04");
             if (session.Phase is RoadPhase.Location or RoadPhase.Passage && !session.LocationTitle.NullOrEmpty())
-                return "往昔之路 · " + session.LocationTitle;
+                return (RoadText.Get("Ningsha_Road_Visuals_05") + " ") + session.LocationTitle;
             return GetPhaseTitle(session.Phase);
         }
 
@@ -181,19 +190,19 @@ namespace NingshaRaceLib.Rogue
         {
             switch (phase)
             {
-                case RoadPhase.Depth: return "往昔之路 · 选择历史区";
-                case RoadPhase.Strategy: return "往昔之路 · 潜入策略";
-                case RoadPhase.Route: return "往昔之路 · 节点地图";
-                case RoadPhase.Dice: return "往昔之路 · 命途掷骰";
-                case RoadPhase.Battle: return "往昔之路 · 沙隙交锋";
-                case RoadPhase.Spring: return "往昔之路 · 回响之泉";
-                case RoadPhase.Reward: return "往昔之路 · 遗珍抉择";
-                case RoadPhase.Recruit: return "往昔之路 · 残影招募";
-                case RoadPhase.Location: return "往昔之路 · 沙隙遭遇";
-                case RoadPhase.Passage: return "往昔之路 · 深层通道";
-                case RoadPhase.Extraction: return "往昔之路 · 战利清点";
-                case RoadPhase.Summary: return "往昔之路 · 潜入终记";
-                default: return "凝砂潜入";
+                case RoadPhase.Depth: return RoadText.Get("Ningsha_Road_Visuals_06");
+                case RoadPhase.Strategy: return RoadText.Get("Ningsha_Road_Visuals_07");
+                case RoadPhase.Route: return RoadText.Get("Ningsha_Road_Visuals_08");
+                case RoadPhase.Dice: return RoadText.Get("Ningsha_Road_Visuals_09");
+                case RoadPhase.Battle: return RoadText.Get("Ningsha_Road_Visuals_10");
+                case RoadPhase.Spring: return RoadText.Get("Ningsha_Road_Visuals_11");
+                case RoadPhase.Reward: return RoadText.Get("Ningsha_Road_Visuals_12");
+                case RoadPhase.Recruit: return RoadText.Get("Ningsha_Road_Visuals_13");
+                case RoadPhase.Location: return RoadText.Get("Ningsha_Road_Visuals_14");
+                case RoadPhase.Passage: return RoadText.Get("Ningsha_Road_Visuals_15");
+                case RoadPhase.Extraction: return RoadText.Get("Ningsha_Road_Visuals_16");
+                case RoadPhase.Summary: return RoadText.Get("Ningsha_Road_Visuals_17");
+                default: return RoadText.Get("Ningsha_Road_Visuals_04");
             }
         }
 

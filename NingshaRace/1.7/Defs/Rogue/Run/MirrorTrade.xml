@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <TraderKindDef>
+    <defName>NingshaRoad_MirrorKind</defName><label>镜子大师</label>
+    <requestable>false</requestable><commonality>0</commonality>
+  </TraderKindDef>
+</Defs>

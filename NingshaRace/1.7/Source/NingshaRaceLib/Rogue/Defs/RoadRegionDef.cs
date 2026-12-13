@@ -2,27 +2,39 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Verse;
+using RimWorld;
+using UnityEngine;
 
 namespace NingshaRaceLib.Rogue;
 
 //历史区决定玩家可选的开局，以及按什么次序探索各层。
 public sealed class RoadRegionDef : Def
 {
-    public bool tutorial;
+    public bool tutorial, locked;
+    public string era, recommendedDifficulty = "黄昏";
+    public SongDef music;
+    public Color palette = Color.clear;
     public int order, teamLimit = 4, exportPointsPerLayer = 10, ripplesPerLayer = 3, overflowAshPerSoul = 10;
     public string iconPath = "UI/Rogue/Route";
+    public RoadRulesDef rules;
     public RoadDifficultyDef difficulty;
     public RoadDiceRules dice = new();
     public RoadEndingDef ending;
+    public List<PawnKindDef> enemyPool = new();
     public List<RoadStrategyDef> strategies = new();
     public List<RoadRecruitDef> recruits = new();
     public int recruitCandidates = 3;
+    public int maxLooseness = int.MaxValue;
+    public List<RoadShopStep> shopSteps = new();
     public List<RoadLayer> layers = new();
 
     //在祭坛使用区域之前报告会导致死路或无法结算的配置。
     public override IEnumerable<string> ConfigErrors()
     {
         foreach (string error in base.ConfigErrors()) yield return error;
+        var shared = rules ?? RoadActorDefs.NingshaRoad_DefaultRules;
+        if (shared == null) yield return "缺少往昔之路规则";
+        else foreach (var error in shared.ConfigErrors()) yield return shared.defName + " " + error;
         if (teamLimit < 1 || exportPointsPerLayer < 0 || ripplesPerLayer < 0 || overflowAshPerSoul < 0 || recruitCandidates < 1)
             yield return "编队上限、招募人数、带出点、涟漪或满魂折灰数值无效";
         if (difficulty == null || ending == null) yield return "缺少难度表或最终结局";
@@ -44,7 +56,9 @@ public sealed class RoadRegionDef : Def
 //每层可以使用固定连线，也可以按行抽取可重复出现的节点模板。
 public sealed class RoadLayer
 {
-    public string label;
+    public string label, style;
+    public HediffDef enemyEffect;
+    public List<PawnKindDef> enemyPool = new();
     public RoadNodeDef entry;
     public List<RoadNodeDef> nodes = new();
     public List<RoadRow> rows = new();

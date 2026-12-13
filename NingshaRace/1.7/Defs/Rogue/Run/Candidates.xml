@@ -13,6 +13,21 @@
   <NingshaRaceLib.Rogue.RoadRecruitDef>
     <defName>NingshaRoad_CandidateScout</defName><label>残影·沙哨</label>
     <description>使用沙瓶远程骚扰的斥候。</description>
-    <pawnKind>NingshaRoad_ScoutEcho</pawnKind><cost>3</cost><iconPath>Things/Rogue/Echo</iconPath>
+    <pawnKind>NingshaRoad_ScoutEcho</pawnKind><cost>3</cost><tier>中费</tier><iconPath>Things/Rogue/Echo</iconPath>
+  </NingshaRaceLib.Rogue.RoadRecruitDef>
+  <NingshaRaceLib.Rogue.RoadRecruitDef>
+    <defName>NingshaRoad_CandidateRookie</defName><label>残影·持刃新兵</label>
+    <description>携蛇腹剑，擅长近战群攻。</description>
+    <pawnKind>NingshaRoad_RookieEcho</pawnKind><cost>3</cost><tier>中费</tier>
+  </NingshaRaceLib.Rogue.RoadRecruitDef>
+  <NingshaRaceLib.Rogue.RoadRecruitDef>
+    <defName>NingshaRoad_CandidateFaris</defName><label>残影·法里斯遗影</label>
+    <description>披甲持盖布巨剑，能越过障碍切入后排。</description>
+    <pawnKind>NingshaRoad_FarisEcho</pawnKind><cost>5</cost><tier>高费</tier>
+  </NingshaRaceLib.Rogue.RoadRecruitDef>
+  <NingshaRaceLib.Rogue.RoadRecruitDef>
+    <defName>NingshaRoad_CandidatePriest</defName><label>残影·塑沙祭司</label>
+    <description>携带锐沙方块，掌握砂岩棘环。</description>
+    <pawnKind>NingshaRoad_PriestEcho</pawnKind><cost>4</cost><tier>高费</tier>
   </NingshaRaceLib.Rogue.RoadRecruitDef>
 </Defs>

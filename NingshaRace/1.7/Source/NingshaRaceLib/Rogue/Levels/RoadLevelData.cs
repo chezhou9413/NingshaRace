@@ -28,7 +28,7 @@ public sealed class RoadVariantIds
             _ => throw new ArgumentOutOfRangeException(nameof(tier)) };
         if (!string.IsNullOrWhiteSpace(chosen)) return chosen.Trim();
         return new[] { success, failure, greatSuccess, greatFailure }.FirstOrDefault(s => !string.IsNullOrWhiteSpace(s))?.Trim()
-            ?? throw new InvalidOperationException($"地图「{nodeName}」至少需要为一档骰面指定变体 ID。");
+            ?? throw new InvalidOperationException(string.Format(RoadText.Get("Ningsha_Road_LevelData_01"), nodeName));
     }
 }
 
@@ -42,7 +42,7 @@ public static class RoadLevelData
     private static ClLevelNode ReadMetadata(ClCompiledMapTemplate template)
     {
         var matches = ClLevelMounts.ReadNodes(template).Where(node => node.Type == MetadataType).ToList();
-        if (matches.Count != 1) throw new InvalidOperationException($"地图「{template.Name}」需要且只能放置一个往昔之路关卡说明，当前有 {matches.Count} 个。");
+        if (matches.Count != 1) throw new InvalidOperationException(string.Format(RoadText.Get("Ningsha_Road_LevelData_02"), template.Name, matches.Count));
         return matches[0];
     }
 

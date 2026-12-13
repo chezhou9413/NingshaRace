@@ -10,10 +10,10 @@
       <li><tier>2</tier><items><li>NingshaRoad_Ash</li></items><amount>5~9</amount></li>
       <li><tier>2</tier><items><li>NingshaRoad_Soul</li></items><chance>0.15</chance><overflowAshPerSoul>10</overflowAshPerSoul><onceTag>NingshaRoad_SoulAwarded</onceTag></li>
       <li><tier>2</tier><items><li>NingshaRoad_Reason</li></items><chance>0.12</chance></li>
-      <li><tier>2</tier><items><li>NingshaRoad_SandTablet</li></items><chance>0.03</chance></li>
+      <li><tier>2</tier><items><li>NingshaRoad_SandTablet</li><li>NingshaRoad_QuicksandTablet</li></items><chance>0.03</chance></li>
       <li><tier>3</tier><items><li>NingshaRoad_Ash</li></items><amount>8~14</amount></li>
       <li><tier>3</tier><items><li>NingshaRoad_Reason</li></items><chance>0.15</chance></li>
-      <li><tier>3</tier><items><li>NingshaRoad_SandTablet</li><li>NingshaRoad_BladeTablet</li></items><chance>0.06</chance></li>
+      <li><tier>3</tier><items><li>NingshaRoad_SandTablet</li><li>NingshaRoad_BladeTablet</li><li>NingshaRoad_QuicksandTablet</li><li>NingshaRoad_CleaveTablet</li><li>NingshaRoad_BreathTablet</li><li>NingshaRoad_CleanseTablet</li><li>NingshaRoad_OathTablet</li><li>NingshaRoad_ShedTablet</li><li>NingshaRoad_PupilTablet</li></items><chance>0.06</chance></li>
     </entries>
   </NingshaRaceLib.Rogue.RoadDropPoolDef>
   <NingshaRaceLib.Rogue.RoadDropPoolDef>
@@ -23,7 +23,7 @@
       <li><items><li>NingshaRoad_Ash</li></items><amount>8~14</amount></li>
       <li><items><li>NingshaRoad_Soul</li></items><chance>0.20</chance><amount>1~2</amount><onceTag>NingshaRoad_SoulAwarded</onceTag></li>
       <li><items><li>NingshaRoad_Reason</li></items><chance>0.15</chance></li>
-      <li><items><li>NingshaRoad_SandTablet</li><li>NingshaRoad_BladeTablet</li></items><chance>0.06</chance></li>
+      <li><items><li>NingshaRoad_SandTablet</li><li>NingshaRoad_BladeTablet</li><li>NingshaRoad_QuicksandTablet</li><li>NingshaRoad_CleaveTablet</li><li>NingshaRoad_BreathTablet</li><li>NingshaRoad_CleanseTablet</li><li>NingshaRoad_OathTablet</li><li>NingshaRoad_ShedTablet</li><li>NingshaRoad_PupilTablet</li></items><chance>0.06</chance></li>
       <li><items><li>NingshaRoad_RecruitScroll</li></items><chance>0.02</chance></li>
     </entries>
   </NingshaRaceLib.Rogue.RoadDropPoolDef>

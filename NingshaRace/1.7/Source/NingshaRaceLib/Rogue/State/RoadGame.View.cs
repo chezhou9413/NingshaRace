@@ -8,17 +8,22 @@ public sealed partial class RoadGame
 {
     private readonly RoadInventorySummary inventorySummary = new();
 
-    //界面按帧共享背包统计，交易和复苏直接检查实物。
+    private IReadOnlyList<RoadCard> extractionCards;
+
+    //界面共享背包统计，交易和复苏直接检查实物。
     public RoadInventorySummary InventorySummary
     {
         get
         {
-            inventorySummary.Refresh(Diver);
+            inventorySummary.Refresh(Diver, phase == RoadPhase.Battle);
             return inventorySummary;
         }
     }
 
     public int RelicCount => obtainedRelics.Count;
+    internal ThingDef RelicAt(int index) => obtainedRelics[index];
+    internal UnityEngine.Color? RouteAccent => region != null && region.palette.a > 0 ? region.palette : null;
+    internal string Illustration(string id) => FindStop(id)?.node?.illustration;
 
     //战斗 HUD 使用本次选择的关卡名称，优先读取编辑器发布的节点标题。
     public string BattleNodeTitle => ActiveNode is { } node ? RoadLevelData.Describe(node, "road.title", node.label) : "";
@@ -27,10 +32,23 @@ public sealed partial class RoadGame
     public IReadOnlyList<RoadNodeView> Nodes => nodeCache ??= stops.Select(s =>
     {
         var n = s.node;
-        return new RoadNodeView(s.id, RoadLevelData.Describe(n, "road.title", n.label),
-            RoadLevelData.Describe(n, "road.description", n.description), n.kind, RoadLevelData.Describe(n, "road.difficulty", n.difficulty),
-            RoadLevelData.Describe(n, "road.reward", n.rewardPreview), n.iconPath, s.row, s.lane, s.next,
-            phase == RoadPhase.Route && CanReach(s), visited.Contains(s.id), s.id == (currentId ?? stops[0].id));
+        if (s.hidden) return new RoadNodeView(s.id, RoadText.Get("Ningsha_Run_View_01"), RoadText.Get("Ningsha_Run_View_02"), "hidden", RoadText.Get("Ningsha_Run_View_03"), RoadText.Get("Ningsha_Run_View_03"),
+            "UI/Rogue/Route", s.row, s.lane, s.next, phase == RoadPhase.Route && CanReach(s), false, false);
+        try
+        {
+            if (!blockedStops.Contains(s.id))
+                return new RoadNodeView(s.id, RoadLevelData.Describe(n, "road.title", n.label),
+                    RoadLevelData.Describe(n, "road.description", n.description), n.kind, RoadLevelData.Describe(n, "road.difficulty", n.difficulty),
+                    RoadLevelData.Describe(n, "road.reward", n.rewardPreview), n.iconPath, s.row, s.lane, s.next,
+                    phase == RoadPhase.Route && CanReach(s), visited.Contains(s.id), s.id == (currentId ?? stops[0].id));
+        }
+        catch (System.Exception error)
+        {
+            blockedStops.Add(s.id);
+            Log.Error("[往昔之路] 读取关卡说明失败 " + n.defName + " " + error);
+        }
+        return new RoadNodeView(s.id, n.label, RoadText.Get("Ningsha_NodeMap_BadLevel"), n.kind, n.difficulty, n.rewardPreview,
+            n.iconPath, s.row, s.lane, s.next, false, visited.Contains(s.id), false);
     }).ToList();
 
     //常规背包保留每堆实物的身份和当前数量。
@@ -38,7 +56,9 @@ public sealed partial class RoadGame
         RoadActors.Items(Diver).Select(t => ItemCard(t, false)).ToList();
 
     //遗物栏按获得顺序显示其能力与带出说明。
-    public IReadOnlyList<RoadCard> Relics => CardsWithCounts(obtainedRelics);
+    public IReadOnlyList<RoadCard> Relics => obtainedRelics.Select(d => new RoadCard(d.defName, d.label,
+        d.GetModExtension<RoadCollectible>().category + "　" + d.GetModExtension<RoadCollectible>().rarity + "\n" +
+        ItemDescription(d), Icon(d), relics.Items.Count(t => t.def == d))).ToList();
 
     //同种技能书只占一行，数量来自当前背包。
     public IReadOnlyList<RoadCard> Skills => CardsWithCounts(InventorySummary.Books);
@@ -61,24 +81,25 @@ public sealed partial class RoadGame
             switch (phase)
             {
                 case RoadPhase.Depth:
-                    return DefDatabase<RoadRegionDef>.AllDefsListForReading.OrderBy(r => r.order).ThenBy(r => r.defName, System.StringComparer.Ordinal)
-                        .Select(r => new RoadCard(r.defName, r.label, $"{r.description}\n共 {r.layers.Count} 层" +
-                            (r.tutorial ? $" · 教学通关 {lessons} 次" : "") +
-                            (lastDeathLayer > 0 ? $"\n上次失败层 {lastDeathLayer}" : ""), r.iconPath)).ToList();
+                    return DefDatabase<RoadRegionDef>.AllDefsListForReading.Where(RegionAvailable).OrderBy(r => r.order).ThenBy(r => r.defName, System.StringComparer.Ordinal)
+                        .Select(r => new RoadCard(r.defName, r.era.NullOrEmpty() ? r.label : r.era + " · " + r.label, string.Format(RoadText.Get("Ningsha_Run_View_04"), r.description, r.layers.Count, r.recommendedDifficulty, clears) +
+                            (r.tutorial ? (" " + string.Format(RoadText.Get("Ningsha_Run_View_05"), lessons)) : "") +
+                            (lastDeathLayer > 0 ? string.Format(RoadText.Get("Ningsha_Run_View_06"), lastDeathLayer) : ""), r.iconPath)).ToList();
                 case RoadPhase.Strategy:
-                    return (region.strategies.Count > 0 ? region.strategies : DefDatabase<RoadStrategyDef>.AllDefsListForReading).Select(x =>
-                        new RoadCard(x.defName, x.label, x.description, x.iconPath)).ToList();
+                    return StrategyChoices().Select(x =>
+                        new RoadCard(x.defName, x.label, x.Preview, x.iconPath)).ToList();
                 case RoadPhase.Location: return LocationCards();
                 case RoadPhase.Passage: return PassageCards();
                 case RoadPhase.Reward:
                     return offers.Select(PrizeCard).ToList();
                 case RoadPhase.Recruit:
                     int reason = InventorySummary.Reason;
-                    return candidates.Select(c => new RoadCard(c.defName, c.label, c.description + (recruitPrize == null ? "" : "\n" + recruitPrize.RecruitTerms), c.iconPath, 1, c.cost,
-                        roster.Count < TeamLimit && reason >= c.cost, roster.Count >= TeamLimit ? "队伍已满" :
-                        reason < c.cost ? "还需 " + (c.cost - reason) + " 份蛇之理性" : "")).ToList();
+                    return candidates.Select(c => new RoadCard(c.defName, c.label, c.Preview() + (recruitPrize == null ? "" : "\n" + recruitPrize.RecruitTerms), c.portraitPath ?? c.iconPath, 1, c.cost,
+                        roster.Count < TeamLimit && reason >= c.cost, roster.Count >= TeamLimit ? RoadText.Get("Ningsha_Run_View_07") :
+                        reason < c.cost ? (RoadText.Get("Ningsha_Run_View_08") + " ") + (c.cost - reason) + (" " + RoadText.Get("Ningsha_Run_View_09")) : "")).ToList();
                 case RoadPhase.Extraction:
-                    return payoutCommitted ? System.Array.Empty<RoadCard>() : ExportItems().Select(t => ItemCard(t, true)).ToList();
+                    if (payoutCommitted) return System.Array.Empty<RoadCard>();
+                    return extractionCards ??= ExportItems().Select(t => ItemCard(t, true)).ToList();
                 default:
                     return System.Array.Empty<RoadCard>();
             }
@@ -91,11 +112,13 @@ public sealed partial class RoadGame
         if (offer.recruit != null) return new RoadCard(index.ToString(), offer.Label,
             offer.recruit.description + "\n" + offer.RecruitTerms, offer.recruit.iconPath);
         var item = offer.item;
-        string summary = item.thingDef.description;
+        if (offer.received) return new RoadCard(index.ToString(), RoadText.Get("Ningsha_Run_Route_03") + offer.Label,
+            ItemDescription(item.thingDef), Icon(item.thingDef), item.count, Enabled: false, Reason: RoadText.Get("Ningsha_Run_Received"));
+        string summary = (rewardNote.NullOrEmpty() ? "" : rewardNote + "\n") + ItemDescription(item.thingDef);
         if (item.thingDef == RoadItems.Soul)
         {
             int overflow = System.Math.Max(0, item.count - (MaxSoul - InventorySummary.Soul));
-            if (overflow > 0) summary += $"\n超出魂上限的 {overflow} 份折为 {overflow * region.overflowAshPerSoul} 份未熄之灰。";
+            if (overflow > 0) summary += string.Format(RoadText.Get("Ningsha_Run_View_10"), overflow, overflow * region.overflowAshPerSoul);
         }
         return new RoadCard(index.ToString(), offer.Label, summary, Icon(item.thingDef), item.count);
     }
@@ -104,8 +127,15 @@ public sealed partial class RoadGame
     private RoadCard ItemCard(Thing t, bool export) => new(t.ThingID, t.LabelNoCount, t.DescriptionDetailed,
         Icon(t.def), t.stackCount, export ? UnitCost(t) : 0);
 
+    //尚未生成实物的奖励与背包里的物品使用同样的配置说明。
+    private static string ItemDescription(ThingDef def)
+    {
+        string details = def.GetModExtension<RoadCollectible>()?.Details;
+        return details.NullOrEmpty() ? def.description : def.description + "\n" + details;
+    }
+
     //技能和遗物沿用定义上的图标。
-    private static RoadCard DefCard(ThingDef d, int count) => new(d.defName, d.label, d.description, Icon(d), count);
+    private static RoadCard DefCard(ThingDef d, int count) => new(d.defName, d.label, ItemDescription(d), Icon(d), count);
 
     //有专用信息卡图标时优先展示。
     private static string Icon(ThingDef d)

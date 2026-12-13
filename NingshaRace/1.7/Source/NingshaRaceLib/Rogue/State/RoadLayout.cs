@@ -9,6 +9,7 @@ namespace NingshaRaceLib.Rogue;
 public sealed class RoadStop : IExposable
 {
     public string id;
+    public bool hidden;
     public RoadNodeDef node;
     public int row, lane;
     public List<string> next = new();
@@ -16,6 +17,7 @@ public sealed class RoadStop : IExposable
     //已抽出的路线随局面保存，读档不会重抽。
     public void ExposeData()
     {
+        Scribe_Values.Look(ref hidden, "hidden");
         Scribe_Values.Look(ref id, "id");
         Scribe_Defs.Look(ref node, "node");
         Scribe_Values.Look(ref row, "row");
@@ -62,7 +64,26 @@ internal static class RoadLayout
         return result;
     }
 
-    //两方向各取最近的列，保证无死路、无孤点；相邻的可选分支再按概率添加。
+    //按有向边检查入口可达性、前进方向及非终点的出边。
+    internal static bool Connected(List<RoadStop> graph)
+    {
+        if (graph.Count == 0) return false;
+        var byId = graph.ToDictionary(s => s.id);
+        var seen = new HashSet<string> { graph[0].id };
+        int last = graph.Max(x => x.row);
+        foreach (var stop in graph.OrderBy(s => s.row))
+        {
+            if (!seen.Contains(stop.id) || stop.row < last && stop.next.Count == 0) return false;
+            foreach (var id in stop.next)
+            {
+                if (!byId.TryGetValue(id, out var target) || target.row <= stop.row) return false;
+                seen.Add(id);
+            }
+        }
+        return true;
+    }
+
+    //连接相邻两行并保证每个位置可达。
     private static void Connect(List<RoadStop> left, List<RoadStop> right, Random random, float chance)
     {
         for (int i = 0; i < right.Count; i++)

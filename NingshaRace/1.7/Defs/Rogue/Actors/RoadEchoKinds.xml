@@ -46,4 +46,28 @@
       <combatState>NingshaRoad_EchoScout</combatState>
     </li></modExtensions>
   </PawnKindDef>
+  <PawnKindDef ParentName="NingshaRoad_EchoBase">
+    <defName>NingshaRoad_RookieEcho</defName><label>持刃新兵</label>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadEchoLoadout">
+      <weapon>NingshaRace_SnakeBellySword</weapon>
+      <apparel><li>NingshaRace_Apparel_CombatLiner</li><li>NingshaRace_Apparel_AdvancedTacticalCloak</li></apparel>
+      <melee>6</melee>
+    </li></modExtensions>
+  </PawnKindDef>
+  <PawnKindDef ParentName="NingshaRoad_EchoBase">
+    <defName>NingshaRoad_FarisEcho</defName><label>法里斯遗影</label>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadEchoLoadout">
+      <weapon>NingshaRace_BurialMountainGreatsword</weapon>
+      <apparel><li>NingshaRace_Apparel_CombatLiner</li><li>NingshaRace_Apparel_AdvancedTacticalCloak</li></apparel>
+      <skills><li>NingshaRoad_ArtCleave</li><li>NingshaRace_Ability_FallingMountainSlash</li></skills>
+    </li></modExtensions>
+  </PawnKindDef>
+  <PawnKindDef ParentName="NingshaRoad_EchoBase">
+    <defName>NingshaRoad_PriestEcho</defName><label>塑沙祭司</label>
+    <modExtensions><li Class="NingshaRaceLib.Rogue.RoadEchoLoadout">
+      <weapon>NingshaRace_GroundSpikeSummoner</weapon>
+      <apparel><li>NingshaRace_Apparel_CombatLiner</li><li>NingshaRace_Apparel_AdvancedTacticalCloak</li></apparel>
+      <skills><li>NingshaRace_Ability_SandstoneSpikeRing</li></skills><combatState>NingshaRoad_EchoScout</combatState>
+    </li></modExtensions>
+  </PawnKindDef>
 </Defs>

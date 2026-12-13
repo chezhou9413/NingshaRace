@@ -25,7 +25,7 @@ namespace NingshaRaceLib.SandGolem.Rendering
         //字段职责：记录沙傀运行时四方向截图纹理。
         public Texture2D[] textures;
 
-        //字段职责：保存召唤时的四方向 PNG，不依赖召唤者读档后的状态。
+        //保存召唤时的四方向压缩像素，不依赖召唤者读档后的状态。
         public List<string> snapshotImages;
 
         //字段职责：记录主线程创建好的四方向沙偶材质，渲染线程只读取不创建。
@@ -67,7 +67,7 @@ namespace NingshaRaceLib.SandGolem.Rendering
         {
             Scribe_References.Look(ref caster, "caster");
             Scribe_References.Look(ref golem, "golem");
-            Scribe_Collections.Look(ref snapshotImages, "snapshotImages", LookMode.Value);
+            Scribe_Collections.Look(ref snapshotImages, "snapshotRgba", LookMode.Value);
             Scribe_Values.Look(ref phaseStartTick, "phaseStartTick");
             Scribe_Values.Look(ref expireTick, "expireTick", -1);
             Scribe_Values.Look(ref phase, "phase", SandGolemPhase.Gathering);
